@@ -3,6 +3,7 @@ import { CountdownPanel } from "@/components/home/CountdownPanel";
 import { DossierPanel } from "@/components/home/DossierPanel";
 import { Footer } from "components/home/Footer";
 import { Hero } from "components/home/Hero";
+import { Team } from "components/home/Team";
 import { FaqSection } from "components/home/faq/FaqSection";
 
 // TODO: drop the gate and render the countdown everywhere once the application
@@ -15,6 +16,7 @@ export default function Page() {
       <Hero />
       <ComingSoon>{showCountdown ? <CountdownPanel /> : <DossierPanel />}</ComingSoon>
       <FaqSection />
+      <Team />
       <Footer />
     </div>
   );
