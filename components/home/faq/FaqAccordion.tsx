@@ -64,14 +64,14 @@ function FaqAnswerContent({ answer }: { answer: FaqAnswer }) {
  */
 export function FaqAccordion() {
   return (
-    <Accordion type="single" collapsible className="gap-6">
+    <Accordion type="single" collapsible className="gap-6 lg:gap-[clamp(0.375rem,0.9svh,1.5rem)]">
       {FAQ_ITEMS.map((item) => (
         <AccordionItem
           key={item.id}
           value={item.id}
           className="bg-card shadow-[0_3px_5px_rgb(0_0_0/0.2)] not-last:border-b-0"
         >
-          <AccordionTrigger className="items-center gap-6 border-0 px-6 py-4 font-mono text-base font-normal after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-linear-to-r after:from-primary/40 after:via-primary after:to-primary/40 hover:bg-muted hover:no-underline **:data-[slot=accordion-trigger-icon]:size-7 **:data-[slot=accordion-trigger-icon]:text-primary">
+          <AccordionTrigger className="items-center gap-6 border-0 px-6 py-4 font-mono text-base font-normal lg:py-[clamp(0.25rem,0.9svh,1rem)] lg:text-[clamp(0.8125rem,1.9svh,1rem)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-linear-to-r after:from-primary/40 after:via-primary after:to-primary/40 hover:bg-muted hover:no-underline **:data-[slot=accordion-trigger-icon]:size-7 **:data-[slot=accordion-trigger-icon]:text-primary">
             <DiamondMarker />
             <span className="flex-1">{item.question}</span>
           </AccordionTrigger>

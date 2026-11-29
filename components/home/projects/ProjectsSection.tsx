@@ -7,17 +7,24 @@ import { ProjectsCarousel } from "./ProjectsCarousel";
 
 export function ProjectsSection() {
   return (
-    <section id="projects" className="relative scroll-mt-8 overflow-hidden py-10">
-      <SectionBar number="02" title="Projects" className="relative" />
+    <section
+      id="projects"
+      className="relative scroll-mt-8 overflow-hidden py-10 lg:flex lg:h-svh lg:flex-col"
+    >
+      <div className="relative shrink-0">
+        <SectionBar number="02" title="Projects" />
+      </div>
 
-      <div className="relative mx-auto mt-8 aspect-1280/1490 w-full max-w-7xl">
+      {/* Below lg the stage takes a ratio; on desktop it takes whatever the screen has left
+          under the bar, so the whole section is one screen tall. */}
+      <div className="@container-size relative mx-auto mt-8 aspect-square w-full max-w-7xl sm:aspect-16/10 lg:mt-[clamp(1rem,3svh,2rem)] lg:aspect-auto lg:min-h-0 lg:flex-1">
         <Image
           src="/home/projects-radar.svg"
           alt=""
           width={464}
           height={520}
           draggable={false}
-          className="absolute top-[13.15%] right-[calc((100%-100vw)/2)] z-0 w-[36.25%] max-w-none select-none"
+          className="absolute top-[8%] right-[calc((100%-100vw)/2)] z-0 hidden w-[min(36.25cqw,72cqh)] max-w-none select-none sm:block"
         />
 
         <Image
@@ -26,13 +33,13 @@ export function ProjectsSection() {
           width={543}
           height={1344}
           draggable={false}
-          className="absolute top-[6.58%] right-[calc((100%-100vw)/2)] z-1 w-[42.42%] max-w-none select-none"
+          className="absolute top-0 right-[calc((100%-100vw)/2)] z-1 hidden w-[min(42.42cqw,84cqh)] max-w-none select-none sm:block"
         />
 
         <HudMarkers />
 
-        <Stripes className="absolute top-[5.1%] left-[50.47%] z-20 w-[40.62%]" />
-        <Stripes className="absolute top-[89.4%] left-[7.81%] z-20 w-[40.62%]" />
+        <Stripes className="absolute top-0 right-[12%] z-20 w-[30%]" />
+        <Stripes className="absolute bottom-[3%] left-[3%] z-20 hidden w-[24%] lg:block" />
 
         <ProjectsCarousel className="absolute inset-0 z-30" />
       </div>
@@ -47,10 +54,9 @@ function HudMarkers() {
       <span className="absolute top-[27.65%] left-[67.34%] size-2.25 border-2 border-primary" />
       <span className="absolute top-[16.58%] left-[80.86%] size-2.25 border-2 border-primary" />
       <span className="absolute top-[17.38%] left-[63.28%] size-2.25 border-2 border-primary" />
-      <span className="absolute top-[94.3%] left-[49.38%] size-2.25 border-2 border-primary" />
+      <span className="absolute top-[85.6%] left-[27.6%] size-2.25 border-2 border-primary" />
       <span className="absolute top-[27.99%] left-[57.89%] h-px w-[6.64%] bg-foreground" />
-      <span className="absolute top-[94.56%] left-[32.89%] h-px w-[14.22%] bg-foreground" />
-      <span className="absolute top-[90.4%] left-[49.84%] h-[3.42%] w-px bg-foreground" />
+      <span className="absolute top-[86.1%] left-[3%] h-px w-[24%] bg-foreground" />
       <span className="absolute top-[6.58%] left-[81.17%] h-[9.46%] w-px bg-foreground" />
     </div>
   );

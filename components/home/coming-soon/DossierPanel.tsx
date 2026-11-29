@@ -22,7 +22,7 @@ export function DossierPanel() {
 
       <h2
         id="coming-soon-heading"
-        className="mx-auto my-8 w-fit text-center text-5xl leading-none font-bold text-primary uppercase sm:text-6xl md:my-10 md:text-8xl"
+        className="mx-auto my-8 w-fit text-center text-5xl leading-none font-bold text-primary uppercase sm:text-6xl md:my-[clamp(1.25rem,4svh,2.5rem)] md:text-[clamp(3.75rem,10svh,6rem)]"
       >
         <ScrambleText text="Coming soon" delay={400} duration={900} idle />
       </h2>

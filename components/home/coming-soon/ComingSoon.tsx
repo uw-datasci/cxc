@@ -66,7 +66,7 @@ interface ComingSoonProps {
 export function ComingSoon({ children }: Readonly<ComingSoonProps>) {
   return (
     
-      <main className="relative isolate min-h-svh overflow-hidden">
+      <main className="relative isolate min-h-[calc(100svh-var(--nav-h))] overflow-hidden">
         <div
           aria-hidden
           className="@container-size pointer-events-none absolute inset-0 overflow-hidden"
@@ -144,7 +144,8 @@ export function ComingSoon({ children }: Readonly<ComingSoonProps>) {
           </div>
         </div>
 
-        <div className="relative z-10 flex min-h-svh flex-col items-center gap-22 px-4 pt-32 pb-24">
+        {/* Header + hero fill exactly one screen, so spacing and the logo scale with height. */}
+        <div className="relative z-10 flex min-h-[calc(100svh-var(--nav-h))] flex-col items-center justify-center gap-[clamp(1.5rem,7svh,5.5rem)] px-4 py-[clamp(1.5rem,6svh,6rem)]">
           <h1>
             <Image
               src="/home/cxc-logo.svg"
@@ -152,7 +153,7 @@ export function ComingSoon({ children }: Readonly<ComingSoonProps>) {
               width={343}
               height={100}
               loading="eager"
-              className="h-auto w-60 md:w-85.75"
+              className="h-auto w-60 md:w-[clamp(12rem,32svh,21.4375rem)]"
             />
             <span className="sr-only"> — UWaterloo Data Science Club AI datathon</span>
           </h1>

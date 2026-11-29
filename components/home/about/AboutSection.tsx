@@ -19,15 +19,27 @@ interface Stat {
   label: string;
 }
 
-// Figma MAIN frame coordinates: the About section runs y=2112 to y=3736 at 1280 wide.
+// Figma MAIN frame coordinates. In Figma the lower collage runs y=2112 to y=3736 at 1280
+// wide, about two screens. It is tightened to about 1.5 screens (1280 x 1248) by trimming the
+// top margin and lifting the middle and bottom groups to close the gaps between them.
 const STAGE_W = 1280;
-const STAGE_TOP = 2112;
-const STAGE_H = 1624;
+const STAGE_TOP = 2152;
+const STAGE_H = 1248;
 
-function place(x: number, y: number, w: number, h?: number): CSSProperties {
+/** How far each group of the collage is lifted from its Figma y. */
+const LIFT = { middle: 150, bottom: 300 } as const;
+
+function place(
+  x: number,
+  y: number,
+  w: number,
+  h?: number,
+  group?: keyof typeof LIFT
+): CSSProperties {
+  const top = y - STAGE_TOP - (group ? LIFT[group] : 0);
   return {
     left: `${(x / STAGE_W) * 100}%`,
-    top: `${((y - STAGE_TOP) / STAGE_H) * 100}%`,
+    top: `${(top / STAGE_H) * 100}%`,
     width: `${(w / STAGE_W) * 100}%`,
     ...(h === undefined ? {} : { height: `${(h / STAGE_H) * 100}%` }),
   };
@@ -54,37 +66,46 @@ const STATS: Stat[] = [
 export function AboutSection() {
   return (
     <section id="about" className="relative scroll-mt-8 overflow-hidden py-10">
-      <div className="relative">
+      {/* First screen: the bar, the intro and the upper terrain. On desktop it is exactly one
+          screen tall (with the section's top padding) and the terrain takes what is left. */}
+      <div className="relative lg:flex lg:h-[calc(100svh-2.5rem)] lg:flex-col">
         <GridBackdrop />
         <HudMarkers />
 
-        <SectionBar number="01" title="About us" className="relative" />
+        <div className="relative shrink-0">
+          <SectionBar number="01" title="About us" />
+        </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-6 pt-16 sm:px-10">
-        <div className="ml-auto max-w-2xl text-right">
-          <AccentHeading className="flex-row-reverse">A fresh new start</AccentHeading>
-          <p className="mt-6 ml-auto max-w-[534px] font-mono text-base leading-snug sm:text-lg md:text-xl">
-            Since last year&rsquo;s iteration of CxC, we&rsquo;ve decided to switch things up
-            and pivot to a full in-person weekend experience. Hackers who are familiar with
-            past CxCs can enjoy a change of pace with an eventful weekend of in-person
-            connections, workshops, sponsor networking events, and activities!
-          </p>
+        <div className="relative mx-auto w-full max-w-7xl shrink-0 px-6 pt-16 sm:px-10 lg:pt-[clamp(1.5rem,6svh,4rem)]">
+          <div className="ml-auto max-w-2xl text-right">
+            <AccentHeading className="flex-row-reverse">A fresh new start</AccentHeading>
+            <p className="mt-6 ml-auto max-w-[534px] font-mono text-base leading-snug sm:text-lg md:text-xl lg:mt-[clamp(0.75rem,2.5svh,1.5rem)] lg:text-[clamp(1rem,2.2svh,1.25rem)]">
+              Since last year&rsquo;s iteration of CxC, we&rsquo;ve decided to switch things
+              up and pivot to a full in-person weekend experience. Hackers who are familiar
+              with past CxCs can enjoy a change of pace with an eventful weekend of in-person
+              connections, workshops, sponsor networking events, and activities!
+            </p>
+          </div>
+        </div>
+
+        {/* Crops from the bottom on short screens: the ridge line stays, and the dark base
+            runs on into the stats band below. */}
+        <div aria-hidden className="relative mt-4 lg:min-h-40 lg:flex-1">
+          <div className="relative w-[106.64%] -translate-x-[2.66%] lg:h-full">
+            <Image
+              src="/home/about-terrain.svg"
+              alt=""
+              width={1365}
+              height={467}
+              className="w-full select-none lg:h-full lg:object-cover lg:object-top"
+              draggable={false}
+              priority
+            />
+          </div>
         </div>
       </div>
 
-      <figure className="relative mt-4">
-        <div className="relative w-[106.64%] -translate-x-[2.66%]">
-          <Image
-            src="/home/about-terrain.svg"
-            alt=""
-            width={1365}
-            height={467}
-            className="w-full select-none"
-            draggable={false}
-            priority
-          />
-        </div>
-
+      <figure className="relative">
         <div
           className="relative -mt-2 pt-10 pb-16"
           style={{
@@ -109,11 +130,12 @@ export function AboutSection() {
           </dl>
         </div>
       </figure>
-      </div>
 
       <LowerCollageMobile />
 
-      <div className="@container relative hidden aspect-1280/1624 w-full overflow-hidden sm:block">
+      {/* About 1.5 screens tall on desktop: the stage keeps its ratio and narrows on wide,
+          short screens rather than growing past that. */}
+      <div className="@container relative mx-auto hidden aspect-1280/1248 w-full overflow-hidden sm:block lg:w-[min(100%,calc(150svh*1280/1248))]">
         <GridBackdrop style={place(-2, 2112, 1079, 628)} />
 
         {/* Frame 200: Figma's 180deg rotation plus a vertical flip is a horizontal mirror. */}
@@ -125,7 +147,7 @@ export function AboutSection() {
           style={place(350, 2331, 1365, 467)}
         />
 
-        <GridBackdrop style={place(294, 3033, 1079, 703)} />
+        <GridBackdrop style={place(294, 3033, 1079, 703, "bottom")} />
 
         <div className="absolute" style={place(100, 2193, 480)}>
           <AccentHeading className="text-[clamp(1rem,2.81cqw,2.25rem)]">About CxC</AccentHeading>
@@ -138,7 +160,7 @@ export function AboutSection() {
           {ABOUT_COPY}
         </p>
 
-        <div className="absolute" style={place(694, 3360, 480)}>
+        <div className="absolute" style={place(694, 3360, 480, undefined, "bottom")}>
           <AccentHeading className="flex-row-reverse justify-start text-[clamp(1rem,2.81cqw,2.25rem)]">
             You belong here
           </AccentHeading>
@@ -146,7 +168,7 @@ export function AboutSection() {
 
         <p
           className="absolute text-right font-mono text-[clamp(0.6875rem,1.72cqw,1.375rem)] leading-snug"
-          style={place(591, 3444, 585)}
+          style={place(591, 3444, 585, undefined, "bottom")}
         >
           {BELONG_COPY}
         </p>
@@ -157,15 +179,15 @@ export function AboutSection() {
           width={921}
           height={550}
           className="-rotate-[9.25deg]"
-          style={place(-108.83, 2739.48, 921.46, 549.84)}
+          style={place(-108.83, 2739.48, 921.46, 549.84, "middle")}
         />
 
-        <PhotoPlaceholder style={place(108, 3356, 392, 299.78)} />
+        <PhotoPlaceholder style={place(108, 3356, 392, 299.78, "bottom")} />
         <PhotoPlaceholder style={place(800, 2207, 392, 299.78)} />
-        <PhotoPlaceholder style={place(109, 2701.7, 395, 302.07)} />
-        <PhotoPlaceholder style={place(429, 2847, 317.46, 242.78)} />
+        <PhotoPlaceholder style={place(109, 2701.7, 395, 302.07, "middle")} />
+        <PhotoPlaceholder style={place(429, 2847, 317.46, 242.78, "middle")} />
 
-        <Chevrons style={place(779, 2851, 424, 59.81)} />
+        <Chevrons style={place(779, 2851, 424, 59.81, "middle")} />
       </div>
 
     </section>

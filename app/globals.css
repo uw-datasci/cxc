@@ -235,6 +235,17 @@ html {
   --sidebar-accent-foreground: var(--black);
   --sidebar-border: var(--grid-grey);
   --sidebar-ring: var(--blue);
+
+  /* Landing layout: the sticky header's height, and the space a section's top padding plus
+     its SectionBar take. Desktop sections size themselves to the viewport against these. */
+  --nav-h: 4.5rem;
+  --section-head: 7rem;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --nav-h: 6.25rem;
+  }
 }
 
 @layer base {
