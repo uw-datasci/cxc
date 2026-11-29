@@ -82,14 +82,14 @@ export function ComingSoon({ children }: Readonly<ComingSoonProps>) {
             </div>
 
             <div className="absolute" style={place(440, -184, TERRAIN.w, TERRAIN.h)}>
-              <Image src="/home/terrain.svg" alt="" fill unoptimized />
+              <Image src="/home/terrain.svg" alt="" fill unoptimized loading="eager" />
             </div>
             {/* Figma reuses the same terrain, mirrored, for the top-left landmass. */}
             <div
               className="absolute -scale-x-100"
               style={place(564.72 - TERRAIN.w, -553, TERRAIN.w, TERRAIN.h)}
             >
-              <Image src="/home/terrain.svg" alt="" fill unoptimized />
+              <Image src="/home/terrain.svg" alt="" fill unoptimized loading="eager" />
             </div>
 
             {/* The needle sits above the terrain; the compass rings stay below, as in Figma. */}
