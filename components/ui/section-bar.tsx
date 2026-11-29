@@ -14,7 +14,7 @@ export function SectionBar({
   titleFirst = false,
   className,
   titleClassName,
-}: SectionBarProps) {
+}: Readonly<SectionBarProps>) {
   return (
     <div
       aria-label={number ? `${number} ${title}` : title}

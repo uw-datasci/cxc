@@ -62,7 +62,7 @@ function HudMarkers() {
   );
 }
 
-function Stripes({ className }: { className?: string }) {
+function Stripes({ className }: Readonly<{ className?: string }>) {
   return (
     <svg
       aria-hidden
