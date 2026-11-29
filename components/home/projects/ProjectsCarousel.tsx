@@ -1,48 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRightIcon,
-  CaretLeftIcon,
-  CaretRightIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 
+import { ScrambleText } from "@/components/home/ScrambleText";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-interface Project {
-  title: string;
-  blurb: string;
-  team: string[];
-  /** The project's Devpost page. */
-  url: string;
-  /** Screenshot from that page's gallery. */
-  image: string;
-  summary: string;
-}
-
-interface Slot {
-  /** Horizontal shift from the centre, as a percentage of the card's own width. */
-  x: number;
-  scale: number;
-  z: string;
-  opacity: number;
-}
-
-interface Pending {
-  index: number;
-  /** Whether to open the card's dialog once it reaches the focus. */
-  open: boolean;
-}
+import {
+  easeInQuad,
+  easeOutCubic,
+  focusedIndex,
+  lookAt,
+  shortestSteps,
+  transformOf,
+  wrapOffset,
+} from "./coverflow";
+import { type Project, ProjectModal } from "./ProjectModal";
 
 const PROJECTS: Project[] = [
   {
@@ -107,149 +82,296 @@ const PROJECTS: Project[] = [
   },
 ];
 
-// A horizontal coverflow: the focused card sits in the centre, and its neighbours shrink and
-// fade the further out they are. The ±2 cards peek out past the ±1 cards just enough to read
-// as the next stop on either side.
-const SLOTS: Record<number, Slot> = {
-  [-2]: { x: -92, scale: 0.5, z: "z-10", opacity: 0.35 },
-  [-1]: { x: -56, scale: 0.7, z: "z-20", opacity: 0.6 },
-  [0]: { x: 0, scale: 1, z: "z-30", opacity: 1 },
-  [1]: { x: 56, scale: 0.7, z: "z-20", opacity: 0.6 },
-  [2]: { x: 92, scale: 0.5, z: "z-10", opacity: 0.35 },
-};
+const N = PROJECTS.length;
 
-const transformFor = (slot: Slot) =>
-  `translate(-50%, -50%) translateX(${slot.x}%) scale(${slot.scale})`;
+/** Time for the drift to carry the track along by one card. */
+const DRIFT_MS_PER_CARD = 6000;
 
-const ADVANCE_MS = 4000;
+/** After a pause, the drift ramps back up to full speed over this long. */
+const RAMP_MS = 600;
+
+/** Quiet time after the last input before the drift picks up again. */
+const RESUME_MS = 5000;
 
 /**
  * A wheel gesture is over once no event has arrived for this long.
  */
 const WHEEL_QUIET_MS = 140;
 
-/** How long after the pointer leaves before the carousel drives itself again. */
-const RESUME_MS = 3000;
+/** A press that travels less than this is a click, not a drag. */
+const DRAG_SLOP_PX = 5;
 
-const TURN_MS = 700;
+/** How far a released drag coasts on, as this many ms of its release speed. */
+const FLICK_MS = 120;
+
+/** One slot of travel, as a fraction of a card's width: the ±1 keyframe in `coverflow.ts`. */
+const SLOT_FRACTION = 0.56;
+
+type Mode =
+  | { kind: "drift"; since: number }
+  | {
+      kind: "tween";
+      from: number;
+      to: number;
+      start: number;
+      ms: number;
+      onArrive?: () => void;
+    }
+  | { kind: "drag" }
+  | { kind: "rest" };
+
+/** What holds the drift still regardless of the resume timer. */
+type Hold = "hover" | "drag" | "modal";
+
+interface Drag {
+  pointerId: number;
+  startX: number;
+  startPos: number;
+  moved: boolean;
+  lastX: number;
+  lastT: number;
+  /** Release speed, in cards per ms. */
+  velocity: number;
+}
+
+// The first frame, so the server render already shows the cards in place.
+const INITIAL_LOOKS = PROJECTS.map((_, index) => lookAt(wrapOffset(index, 0, N)));
 
 /**
- * Spacing between the turns a click takes to walk its card into focus.
+ * A coverflow that drifts continuously, one card every few seconds. Any input (the buttons,
+ * dots, arrow keys, a sideways swipe, dragging the track, or resting the pointer on the
+ * focused card) eases it onto the nearest card and holds it there; after a few quiet seconds
+ * it drifts on. Clicking the focused card grows it into the project's modal.
+ *
+ * Motion runs in one animation-frame loop that writes the cards' transforms directly, so the
+ * drift never re-renders React; only the focused index lives in state.
  */
-const STEP_MS = TURN_MS;
-
-/** Lets the last turn land before the dialog covers the card. */
-const OPEN_MS = TURN_MS;
-
-/** Signed distance from the focused card, so the track wraps round. */
-const offsetOf = (index: number, active: number) =>
-  ((index - active + PROJECTS.length + 2) % PROJECTS.length) - 2;
-
-const teamLine = (project: Project) => project.team.map((member) => `[${member}]`).join(", ");
-
 export function ProjectsCarousel({ className }: { className?: string }) {
   const [active, setActive] = useState(0);
-  // The dialog always shows the focused card, so stepping inside it turns the track too.
-  const [expanded, setExpanded] = useState(false);
-  const [paused, setPaused] = useState(false);
-  // Which way the track last turned. The wrapping slot differs by direction, and only
-  // that one jump is untransitioned.
-  const [forward, setForward] = useState(true);
-  // The card a click is walking into focus, if any.
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [modal, setModal] = useState<number | null>(null);
+
   const trackRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const posRef = useRef(0);
+  const activeRef = useRef(0);
+  const modeRef = useRef<Mode>({ kind: "rest" });
+  const holdsRef = useRef(new Set<Hold>());
   const resumeRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const heldRef = useRef(false);
+  const dragRef = useRef<Drag | null>(null);
+  const suppressClickRef = useRef(false);
+  const visibleRef = useRef(true);
+  const reducedRef = useRef(false);
+  // Off from a modal closing until the pointer leaves the card it was resting on, so closing
+  // the modal drifts on straight away instead of being held by that hover.
+  const hoverArmedRef = useRef(true);
 
-  // Read by the timer, which outlives any one render.
-  useEffect(() => {
-    heldRef.current = paused || expanded || pending !== null;
-  }, [paused, expanded, pending]);
+  const paint = () => {
+    const pos = posRef.current;
+    cardRefs.current.forEach((card, index) => {
+      if (!card) return;
+      const look = lookAt(wrapOffset(index, pos, N));
+      card.style.transform = transformOf(look);
+      card.style.opacity = String(look.opacity);
+      card.style.zIndex = String(look.z);
+    });
 
-  /**
-   * Starts the cadence from this moment. Every turn restarts it, whoever caused it, so
-   * a turn of the viewer's own is never followed a moment later by an automatic one.
-   */
-  const restart = () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    timerRef.current = setInterval(() => {
-      // A tick that lands while the track is held is skipped rather than rescheduled:
-      // rebuilding the timer around every hold left the gap between turns anywhere
-      // between a moment and a full ADVANCE_MS.
-      if (heldRef.current) return;
-      setForward(true);
-      setActive((i) => (i + 1) % PROJECTS.length);
-    }, ADVANCE_MS);
+    const focused = focusedIndex(pos, N);
+    if (focused !== activeRef.current) {
+      activeRef.current = focused;
+      setActive(focused);
+    }
   };
 
-  const step = (delta: number) => {
-    setForward(delta > 0);
-    setActive((i) => (i + delta + PROJECTS.length) % PROJECTS.length);
-    restart();
-  };
-
-  const hold = () => {
+  /** Any input: the drift stops waiting to resume until the input is over. */
+  const interact = () => {
     if (resumeRef.current) clearTimeout(resumeRef.current);
     resumeRef.current = null;
-    setPaused(true);
   };
 
-  const release = () => {
-    if (resumeRef.current) clearTimeout(resumeRef.current);
-    // Turns once on resuming, then leaves the interval to it. Without that first turn
-    // the wait is RESUME_MS plus a whole fresh ADVANCE_MS before anything moves.
-    resumeRef.current = setTimeout(() => {
-      setPaused(false);
-      step(1);
+  const scheduleResume = () => {
+    interact();
+    if (reducedRef.current) return;
+    resumeRef.current = setTimeout(function resume() {
+      resumeRef.current = null;
+      if (holdsRef.current.size > 0) return;
+      // Still turning toward something the viewer asked for: look again shortly.
+      if (modeRef.current.kind === "tween") {
+        resumeRef.current = setTimeout(resume, 500);
+        return;
+      }
+      modeRef.current = { kind: "drift", since: performance.now() };
     }, RESUME_MS);
   };
 
-  // Turns toward a card now and leaves the rest of the walk to the effect below. The
-  // first turn has to happen on the click itself, or the track sits still for a beat.
-  const goTo = (index: number, open: boolean) => {
-    const offset = offsetOf(index, active);
-    if (offset === 0) {
-      if (open) setExpanded(true);
+  /** Eases the track onto `target` (a whole card position), then calls `onArrive`. */
+  const tweenTo = (target: number, onArrive?: () => void) => {
+    interact();
+    const from = posRef.current;
+    if (reducedRef.current || Math.abs(target - from) < 0.001) {
+      posRef.current = target;
+      modeRef.current = { kind: "rest" };
+      paint();
+      onArrive?.();
       return;
     }
-
-    step(Math.sign(offset));
-    setPending({ index, open });
+    modeRef.current = {
+      kind: "tween",
+      from,
+      to: target,
+      start: performance.now(),
+      ms: 300 + 250 * Math.abs(target - from),
+      onArrive,
+    };
   };
 
-  useEffect(() => () => void (resumeRef.current && clearTimeout(resumeRef.current)), []);
+  const step = (delta: number) => {
+    tweenTo(Math.round(posRef.current) + delta);
+    scheduleResume();
+  };
 
-  useEffect(() => {
-    restart();
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+  const openModal = (index: number) => {
+    holdsRef.current.add("modal");
+    interact();
+    setModal(index);
+  };
+
+  // Closing the modal drifts on at once; the idle delay is only for input on the track itself.
+  const closedModal = () => {
+    setModal(null);
+    holdsRef.current.delete("modal");
+    holdsRef.current.delete("hover");
+    hoverArmedRef.current = false;
+    interact();
+    if (!reducedRef.current) modeRef.current = { kind: "drift", since: performance.now() };
+  };
+
+  /** Turns the shortest way round to `index`, and opens it on arrival if asked to. */
+  const goTo = (index: number, open: boolean) => {
+    const nearest = Math.round(posRef.current);
+    const target = nearest + shortestSteps(focusedIndex(nearest, N), index, N);
+    tweenTo(target, open ? () => openModal(index) : undefined);
+    if (!open) scheduleResume();
+  };
+
+  // A click on the focused card grows it into the modal, once it has settled; a click on any
+  // other card turns it into focus first, so the modal always grows out of the centre.
+  const onCardClick = (index: number) => {
+    if (suppressClickRef.current) return;
+    goTo(index, true);
+  };
+
+  /** Resting the pointer on the focused card holds the track on it. */
+  const onCardHover = (index: number, event: PointerEvent) => {
+    if (event.pointerType !== "mouse" || dragRef.current?.moved || !hoverArmedRef.current) return;
+    if (holdsRef.current.has("hover") || index !== focusedIndex(posRef.current, N)) return;
+    holdsRef.current.add("hover");
+    interact();
+    if (modeRef.current.kind === "drift") tweenTo(Math.round(posRef.current));
+  };
+
+  const onCardLeave = () => {
+    hoverArmedRef.current = true;
+    if (holdsRef.current.delete("hover")) scheduleResume();
+  };
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startPos: posRef.current,
+      moved: false,
+      lastX: event.clientX,
+      lastT: event.timeStamp,
+      velocity: 0,
     };
-  }, []);
+  };
 
-  // A click on a card off the centre turns the track one slot at a time until that card
-  // reaches the focus. Setting `active` outright would rotate several slots at once, and
-  // only one slot may wrap untransitioned, so the other wrapping card would fly the length
-  // of the track instead of turning with the rest.
+  const onPointerMove = (event: PointerEvent) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const dx = event.clientX - drag.startX;
+    if (!drag.moved) {
+      if (Math.abs(dx) < DRAG_SLOP_PX) return;
+      drag.moved = true;
+      trackRef.current?.setPointerCapture(event.pointerId);
+      holdsRef.current.add("drag");
+      interact();
+      modeRef.current = { kind: "drag" };
+      // Picks up from wherever the track is now, mid-drift or mid-turn.
+      drag.startPos = posRef.current + dx / slotPx();
+    }
+
+    posRef.current = drag.startPos - dx / slotPx();
+    const dt = event.timeStamp - drag.lastT;
+    if (dt > 0) drag.velocity = -(event.clientX - drag.lastX) / slotPx() / dt;
+    drag.lastX = event.clientX;
+    drag.lastT = event.timeStamp;
+    paint();
+  };
+
+  const onPointerUp = (event: PointerEvent) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    if (!drag.moved) return;
+
+    // The drag ends in a click on whatever card is under the pointer; that click is the
+    // drag's, not a request to open the card.
+    suppressClickRef.current = true;
+    setTimeout(() => (suppressClickRef.current = false), 0);
+    holdsRef.current.delete("drag");
+    tweenTo(Math.round(posRef.current + drag.velocity * FLICK_MS));
+    scheduleResume();
+  };
+
+  const slotPx = () => (cardRefs.current[0]?.offsetWidth ?? 400) * SLOT_FRACTION;
+
+  // The animation loop. It only does work while something is moving and the track is on
+  // screen; the browser already pauses it in background tabs.
   useEffect(() => {
-    if (pending === null) return;
+    reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedRef.current) modeRef.current = { kind: "drift", since: performance.now() };
 
-    const offset = offsetOf(pending.index, active);
-    const id = setTimeout(
-      () => {
-        if (offset === 0) {
-          if (pending.open) setExpanded(true);
-          setPending(null);
-        } else {
-          step(Math.sign(offset));
+    let raf = 0;
+    let last = performance.now();
+    const frame = (now: number) => {
+      // Clamped, so returning to the tab doesn't jump the track by however long it was away.
+      const dt = Math.min(now - last, 64);
+      last = now;
+      const mode = modeRef.current;
+
+      if (mode.kind === "drift" && visibleRef.current) {
+        const ramp = easeInQuad(Math.min((now - mode.since) / RAMP_MS, 1));
+        posRef.current += (dt / DRIFT_MS_PER_CARD) * ramp;
+        paint();
+      } else if (mode.kind === "tween") {
+        const t = Math.min((now - mode.start) / mode.ms, 1);
+        posRef.current = mode.from + (mode.to - mode.from) * easeOutCubic(t);
+        paint();
+        if (t >= 1) {
+          modeRef.current = { kind: "rest" };
+          mode.onArrive?.();
         }
-      },
-      offset === 0 ? (pending.open ? OPEN_MS : 0) : STEP_MS
-    );
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pending, active]);
+      }
+
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visibleRef.current = entry.isIntersecting;
+    });
+    if (trackRef.current) observer.observe(trackRef.current);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      if (resumeRef.current) clearTimeout(resumeRef.current);
+    };
+    // The loop is started once and reads everything it needs through refs.
+  }, []);
 
   // Only a sideways wheel (a trackpad swipe) turns the track. Vertical wheels always
   // scroll the page, so the carousel never traps someone scrolling past it.
@@ -272,21 +394,18 @@ export function ProjectsCarousel({ className }: { className?: string }) {
       if (turned) return;
       if (Math.abs(event.deltaX) < 2) return;
       turned = true;
-      setPending(null);
       step(event.deltaX > 0 ? 1 : -1);
     };
 
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => node.removeEventListener("wheel", onWheel);
-    // `step` only touches refs and state setters, so the listener is bound once rather
-    // than rebound on every render.
+    // `step` only touches refs, so the listener is bound once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    setPending(null);
     step(event.key === "ArrowRight" ? 1 : -1);
   };
 
@@ -301,85 +420,64 @@ export function ProjectsCarousel({ className }: { className?: string }) {
         onKeyDown={onKeyDown}
         className={cn("flex flex-col", className)}
       >
-        <div ref={trackRef} className="@container-size relative min-h-0 flex-1">
-          {PROJECTS.map((project, index) => {
-            const offset = offsetOf(index, active);
-            const slot = SLOTS[offset];
-
-            return (
-              <article
-                key={project.title}
-                onPointerEnter={hold}
-                onPointerLeave={release}
-                style={{
-                  transform: transformFor(slot),
-                  opacity: slot.opacity,
-                  transitionDuration: `${TURN_MS}ms`,
-                }}
-                className={cn(
-                  "absolute top-1/2 left-1/2 w-[min(60cqw,calc(96cqh*640/390))] origin-center border border-border bg-card sm:w-[min(42cqw,calc(96cqh*640/390))]",
-                  "ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-                  offset === (forward ? 2 : -2)
-                    ? "transition-none"
-                    : "transition-[transform,opacity]",
-                  slot.z
-                )}
+        <div
+          ref={trackRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          className="@container-size relative min-h-0 flex-1 touch-pan-y select-none"
+        >
+          {PROJECTS.map((project, index) => (
+            <article
+              key={project.title}
+              ref={(node) => {
+                cardRefs.current[index] = node;
+              }}
+              onPointerEnter={(event) => onCardHover(index, event)}
+              onPointerMove={(event) => onCardHover(index, event)}
+              onPointerLeave={onCardLeave}
+              style={{
+                transform: transformOf(INITIAL_LOOKS[index]),
+                opacity: INITIAL_LOOKS[index].opacity,
+                zIndex: INITIAL_LOOKS[index].z,
+              }}
+              className="absolute top-1/2 left-1/2 w-[min(60cqw,calc(96cqh*640/390))] origin-center border border-border bg-card will-change-transform sm:w-[min(42cqw,calc(96cqh*640/390))]"
+            >
+              <button
+                type="button"
+                onClick={() => onCardClick(index)}
+                className="block w-full cursor-pointer text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                {/* A card off the centre turns into focus first, so a click never opens a
-                    dialog for a project the viewer cannot properly see. */}
-                <button
-                  type="button"
-                  onClick={() => goTo(index, true)}
-                  className="block w-full cursor-pointer text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  <span className="sr-only">{`Read about ${project.title}`}</span>
-                  <div className="relative aspect-640/390 w-full bg-card">
-                    <Image
-                      src={project.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1280px) 560px, 45vw"
-                      draggable={false}
-                      className="object-cover select-none"
-                    />
-                  </div>
-                </button>
-              </article>
-            );
-          })}
+                <span className="sr-only">{`Read about ${project.title}`}</span>
+                <div data-card-image className="relative aspect-640/390 w-full bg-card">
+                  <Image
+                    src={project.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 560px, 60vw"
+                    draggable={false}
+                    className="object-cover select-none"
+                  />
+                </div>
+              </button>
+            </article>
+          ))}
         </div>
 
         <div className="mx-auto flex w-full max-w-xl shrink-0 items-center gap-4 px-6 pt-[clamp(0.75rem,3svh,2rem)]">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Previous project"
-            onClick={() => {
-              setPending(null);
-              step(-1);
-            }}
-          >
+          <Button variant="outline" size="icon" aria-label="Previous project" onClick={() => step(-1)}>
             <CaretLeftIcon weight="bold" />
           </Button>
 
           <div className="min-w-0 flex-1 text-center">
+            {/* Remounted per project, so each name decodes from scrambled glyphs. */}
             <p className="truncate font-mono text-header-sub font-bold uppercase">
-              {focused.title}
-            </p>
-            <p className="line-clamp-2 font-mono text-xs tracking-widest uppercase">
-              {teamLine(focused)}
+              <ScrambleText key={focused.title} text={focused.title} duration={450} monospace />
             </p>
           </div>
 
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Next project"
-            onClick={() => {
-              setPending(null);
-              step(1);
-            }}
-          >
+          <Button variant="outline" size="icon" aria-label="Next project" onClick={() => step(1)}>
             <CaretRightIcon weight="bold" />
           </Button>
         </div>
@@ -405,86 +503,13 @@ export function ProjectsCarousel({ className }: { className?: string }) {
         </div>
       </div>
 
-      <Dialog open={expanded} onOpenChange={setExpanded}>
-        <DialogContent
-          showCloseButton={false}
-          className="max-h-[calc(100svh-2rem)] gap-0 overflow-y-auto rounded-none border border-border p-0 ring-0 sm:max-w-4xl"
-        >
-          <div className="flex items-center gap-4 bg-primary py-2 pr-2 pl-6 text-primary-foreground">
-            <DialogTitle className="min-w-0 flex-1 truncate text-header-sub font-bold uppercase">
-              {focused.title}
-            </DialogTitle>
-            <span className="font-mono text-sm tracking-widest">
-              {String(active + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")}
-            </span>
-            <DialogClose asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Close"
-                className="text-primary-foreground hover:bg-dark-blue hover:text-primary-foreground"
-              >
-                <XIcon weight="bold" />
-              </Button>
-            </DialogClose>
-          </div>
-
-          <div className="grid md:grid-cols-[3fr_2fr]">
-            <div className="flex items-center border-b border-border bg-dark-grey md:border-r md:border-b-0">
-              <div className="relative aspect-640/390 w-full">
-                <Image
-                  src={focused.image}
-                  alt={`${focused.title} screenshot`}
-                  fill
-                  sizes="(min-width: 768px) 32rem, 100vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-4 p-6">
-              <div>
-                <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
-                  Team
-                </p>
-                <p className="mt-1 font-mono text-xs tracking-widest uppercase">
-                  {teamLine(focused)}
-                </p>
-              </div>
-
-              <DialogDescription className="text-header-small font-bold text-primary">
-                {focused.blurb}
-              </DialogDescription>
-              <p className="leading-relaxed">{focused.summary}</p>
-
-              <div className="mt-auto flex items-center gap-2 border-t border-border pt-4">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Previous project"
-                  onClick={() => step(-1)}
-                >
-                  <CaretLeftIcon weight="bold" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Next project"
-                  onClick={() => step(1)}
-                >
-                  <CaretRightIcon weight="bold" />
-                </Button>
-                <Button asChild className="ml-auto uppercase">
-                  <a href={focused.url} target="_blank" rel="noreferrer">
-                    View on Devpost
-                    <ArrowUpRightIcon weight="bold" data-icon="inline-end" />
-                  </a>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {modal !== null && (
+        <ProjectModal
+          project={PROJECTS[modal]}
+          getOrigin={() => cardRefs.current[modal]}
+          onClosed={closedModal}
+        />
+      )}
     </>
   );
 }
