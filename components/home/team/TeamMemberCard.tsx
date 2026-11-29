@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import Image from "next/image";
 import { UserIcon } from "@phosphor-icons/react/dist/ssr";
 
@@ -8,13 +10,17 @@ interface TeamMemberCardProps {
 }
 
 export function TeamMemberCard({ member }: Readonly<TeamMemberCardProps>) {
-  const { name, role, image } = member;
+  const { id, name, role } = member;
+  const photo = `/team/${id}.webp`;
+  // Checked on the server, so a member whose photo isn't in yet shows the placeholder
+  // rather than the browser's broken-image icon.
+  const hasPhoto = existsSync(path.join(process.cwd(), "public", photo));
 
   return (
     <figure className="group relative aspect-4/5 overflow-hidden bg-border lg:h-[min(clamp(6rem,calc((100svh-21rem)/3),13.5rem),calc((min(100vw,80rem)-10.5rem)/6*1.25))]">
-      {image ? (
+      {hasPhoto ? (
         <Image
-          src={image}
+          src={photo}
           alt=""
           fill
           sizes="(min-width: 1024px) 12rem, 10rem"
