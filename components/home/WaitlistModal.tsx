@@ -73,13 +73,16 @@ export function WaitlistModal() {
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-col gap-4 bg-dark-grey p-5 text-primary-foreground"
+            className="flex items-start gap-4 border border-l-4 border-border border-l-primary bg-background p-5"
           >
+            <span
+              aria-hidden
+              className="flex size-8 shrink-0 items-center justify-center bg-primary text-primary-foreground"
+            >
+              <CheckIcon weight="bold" className="size-4" />
+            </span>
             <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="text-header-sub font-bold uppercase">You&apos;re on the list</h3>
-                <CheckIcon aria-hidden weight="bold" className="size-6 shrink-0" />
-              </div>
+              <h3 className="text-header-small font-bold uppercase">You&apos;re on the list</h3>
               <p className="font-mono text-sm leading-relaxed">
                 Thanks for joining the CxC waiting list. You&apos;ll receive a confirmation
                 email shortly.

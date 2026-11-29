@@ -47,7 +47,13 @@ export function Nav() {
       ].join(" ")}
     >
       <div className="flex min-h-18 items-center justify-between gap-8 px-4 py-4 sm:min-h-24 sm:px-6 sm:py-6">
-        <Link aria-label="CxC home" className="shrink-0" href="/">
+        <a
+          aria-label="UW Data Science Club website"
+          className="shrink-0"
+          href="https://uwdatascience.ca"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <Image
             src="/home/dsc-logo.svg"
             alt="UW Data Science Club"
@@ -55,7 +61,7 @@ export function Nav() {
             height={52}
             priority
           />
-        </Link>
+        </a>
 
         <NavigationMenu
           aria-label="Main navigation"
