@@ -1,13 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  ArrowUpRightIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -24,11 +31,17 @@ interface Project {
 }
 
 interface Slot {
+  /** Horizontal shift from the centre, as a percentage of the card's own width. */
   x: number;
-  y: number;
   scale: number;
   z: string;
   opacity: number;
+}
+
+interface Pending {
+  index: number;
+  /** Whether to open the card's dialog once it reaches the focus. */
+  open: boolean;
 }
 
 const PROJECTS: Project[] = [
@@ -94,22 +107,19 @@ const PROJECTS: Project[] = [
   },
 ];
 
+// A horizontal coverflow: the focused card sits in the centre, and its neighbours shrink and
+// fade the further out they are. The ±2 cards peek out past the ±1 cards just enough to read
+// as the next stop on either side.
 const SLOTS: Record<number, Slot> = {
-  [-2]: { x: 0.107, y: 0.1188, scale: 0.518, z: "z-10", opacity: 0.3 },
-  [-1]: { x: 0.2, y: 0.2369, scale: 0.669, z: "z-20", opacity: 0.55 },
-  [0]: { x: 0.3281, y: 0.4174, scale: 1, z: "z-40", opacity: 1 },
-  [1]: { x: 0.2195, y: 0.6168, scale: 0.669, z: "z-20", opacity: 0.55 },
-  [2]: { x: 0.1445, y: 0.7443, scale: 0.669, z: "z-10", opacity: 0.3 },
+  [-2]: { x: -92, scale: 0.5, z: "z-10", opacity: 0.35 },
+  [-1]: { x: -56, scale: 0.7, z: "z-20", opacity: 0.6 },
+  [0]: { x: 0, scale: 1, z: "z-30", opacity: 1 },
+  [1]: { x: 56, scale: 0.7, z: "z-20", opacity: 0.6 },
+  [2]: { x: 92, scale: 0.5, z: "z-10", opacity: 0.35 },
 };
 
-const CARD_W = 0.5005;
-const CARD_H = (((CARD_W * 1280 - 2) * 390) / 640 + 2) / 1490;
-
-const transformFor = (slot: Slot) => {
-  const tx = (slot.x / CARD_W) * 100 - 50;
-  const ty = (slot.y / CARD_H) * 100 - 50;
-  return `translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%) scale(${slot.scale})`;
-};
+const transformFor = (slot: Slot) =>
+  `translate(-50%, -50%) translateX(${slot.x}%) scale(${slot.scale})`;
 
 const ADVANCE_MS = 4000;
 
@@ -131,28 +141,22 @@ const STEP_MS = TURN_MS;
 /** Lets the last turn land before the dialog covers the card. */
 const OPEN_MS = TURN_MS;
 
-/**
- * The arc's bounding box, as a fraction of the stage. A wheel is judged against the box
- * rather than against whatever card is under the cursor, since a card sliding out from
- * under a still pointer must not hand the gesture back to the page half way through.
- * Holding the arc is left to the cards themselves — the box is mostly empty space, and
- * a cursor resting in it used to stop the arc turning at all.
- */
-const ZONE = { right: 0.58, top: 0.04, bottom: 0.84 };
-
-/** Signed distance from the focused card, so the arc wraps round. */
+/** Signed distance from the focused card, so the track wraps round. */
 const offsetOf = (index: number, active: number) =>
   ((index - active + PROJECTS.length + 2) % PROJECTS.length) - 2;
 
+const teamLine = (project: Project) => project.team.map((member) => `[${member}]`).join(", ");
+
 export function ProjectsCarousel({ className }: { className?: string }) {
   const [active, setActive] = useState(0);
-  const [open, setOpen] = useState<Project | null>(null);
+  // The dialog always shows the focused card, so stepping inside it turns the track too.
+  const [expanded, setExpanded] = useState(false);
   const [paused, setPaused] = useState(false);
-  // Which way the arc last turned. The wrapping slot differs by direction, and only
+  // Which way the track last turned. The wrapping slot differs by direction, and only
   // that one jump is untransitioned.
   const [forward, setForward] = useState(true);
-  // The card a click is walking into focus, if any. It is opened on arrival.
-  const [pending, setPending] = useState<number | null>(null);
+  // The card a click is walking into focus, if any.
+  const [pending, setPending] = useState<Pending | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -160,8 +164,8 @@ export function ProjectsCarousel({ className }: { className?: string }) {
 
   // Read by the timer, which outlives any one render.
   useEffect(() => {
-    heldRef.current = paused || open !== null || pending !== null;
-  }, [paused, open, pending]);
+    heldRef.current = paused || expanded || pending !== null;
+  }, [paused, expanded, pending]);
 
   /**
    * Starts the cadence from this moment. Every turn restarts it, whoever caused it, so
@@ -169,8 +173,9 @@ export function ProjectsCarousel({ className }: { className?: string }) {
    */
   const restart = () => {
     if (timerRef.current) clearInterval(timerRef.current);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     timerRef.current = setInterval(() => {
-      // A tick that lands while the arc is held is skipped rather than rescheduled:
+      // A tick that lands while the track is held is skipped rather than rescheduled:
       // rebuilding the timer around every hold left the gap between turns anywhere
       // between a moment and a full ADVANCE_MS.
       if (heldRef.current) return;
@@ -202,61 +207,52 @@ export function ProjectsCarousel({ className }: { className?: string }) {
   };
 
   // Turns toward a card now and leaves the rest of the walk to the effect below. The
-  // first turn has to happen on the click itself, or the arc sits still for a beat.
-  const walkTo = (index: number) => {
+  // first turn has to happen on the click itself, or the track sits still for a beat.
+  const goTo = (index: number, open: boolean) => {
     const offset = offsetOf(index, active);
     if (offset === 0) {
-      setOpen(PROJECTS[index]);
+      if (open) setExpanded(true);
       return;
     }
 
     step(Math.sign(offset));
-    setPending(index);
-  };
-
-  const inZone = (point: { clientX: number; clientY: number }) => {
-    const node = trackRef.current;
-    if (!node) return false;
-
-    const rect = node.getBoundingClientRect();
-    const x = (point.clientX - rect.left) / rect.width;
-    const y = (point.clientY - rect.top) / rect.height;
-    return x >= 0 && x <= ZONE.right && y >= ZONE.top && y <= ZONE.bottom;
+    setPending({ index, open });
   };
 
   useEffect(() => () => void (resumeRef.current && clearTimeout(resumeRef.current)), []);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
     restart();
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, []);
 
-  // A click on a card off the centre turns the arc one slot at a time until that card
-  // reaches the focus, then opens it. Setting `active` outright would rotate several
-  // slots at once, and only one slot may wrap untransitioned, so the other wrapping
-  // card flew the length of the track instead of turning with the rest.
+  // A click on a card off the centre turns the track one slot at a time until that card
+  // reaches the focus. Setting `active` outright would rotate several slots at once, and
+  // only one slot may wrap untransitioned, so the other wrapping card would fly the length
+  // of the track instead of turning with the rest.
   useEffect(() => {
     if (pending === null) return;
 
-    const offset = offsetOf(pending, active);
+    const offset = offsetOf(pending.index, active);
     const id = setTimeout(
       () => {
         if (offset === 0) {
-          setOpen(PROJECTS[pending]);
+          if (pending.open) setExpanded(true);
           setPending(null);
         } else {
           step(Math.sign(offset));
         }
       },
-      offset === 0 ? OPEN_MS : STEP_MS
+      offset === 0 ? (pending.open ? OPEN_MS : 0) : STEP_MS
     );
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, active]);
 
+  // Only a sideways wheel (a trackpad swipe) turns the track. Vertical wheels always
+  // scroll the page, so the carousel never traps someone scrolling past it.
   useEffect(() => {
     const node = trackRef.current;
     if (!node) return;
@@ -264,137 +260,229 @@ export function ProjectsCarousel({ className }: { className?: string }) {
     let last = 0;
     let turned = false;
     const onWheel = (event: WheelEvent) => {
-      // Only a wheel inside the arc drives it. The stage spans the whole content
-      // column, so capturing anywhere in it would swallow ordinary page scrolling.
-      if (!inZone(event)) return;
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
 
       // Every event refreshes the gesture, including the ones that turn nothing, so the
-      // quiet period is measured from the end of the whole flick.
+      // quiet period is measured from the end of the whole swipe.
       const now = event.timeStamp;
       if (now - last > WHEEL_QUIET_MS) turned = false;
       last = now;
 
       if (turned) return;
-      if (Math.abs(event.deltaY) < 2) return;
+      if (Math.abs(event.deltaX) < 2) return;
       turned = true;
       setPending(null);
-      // A gesture over the gaps between the cards holds the arc for a moment too. Over
-      // a card the pointer itself is already holding it.
-      if (!(event.target as Element | null)?.closest("article")) {
-        hold();
-        release();
-      }
-
-      step(event.deltaY > 0 ? 1 : -1);
+      step(event.deltaX > 0 ? 1 : -1);
     };
 
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => node.removeEventListener("wheel", onWheel);
-    // `step`, `hold` and `release` only touch refs and state setters, so the listener
-    // is bound once rather than rebound on every render.
+    // `step` only touches refs and state setters, so the listener is bound once rather
+    // than rebound on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    setPending(null);
+    step(event.key === "ArrowRight" ? 1 : -1);
+  };
+
+  const focused = PROJECTS[active];
+
   return (
     <>
-      <div ref={trackRef} className={cn("@container relative overflow-hidden", className)}>
-        {PROJECTS.map((project, index) => {
-          const offset = offsetOf(index, active);
-          const slot = SLOTS[offset];
-          const isFocused = offset === 0;
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Past CxC projects"
+        onKeyDown={onKeyDown}
+        className={cn("flex flex-col", className)}
+      >
+        <div ref={trackRef} className="@container-size relative min-h-0 flex-1">
+          {PROJECTS.map((project, index) => {
+            const offset = offsetOf(index, active);
+            const slot = SLOTS[offset];
 
-          return (
-            <article
-              key={project.title}
-              onPointerEnter={hold}
-              onPointerLeave={release}
-              style={{
-                transform: transformFor(slot),
-                opacity: slot.opacity,
-                transitionDuration: `${TURN_MS}ms`,
-              }}
-              className={cn(
-                "absolute top-0 left-0 w-[50.05%] origin-center border border-border bg-card",
-                "ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-                offset === (forward ? 2 : -2)
-                  ? "transition-none"
-                  : "transition-[transform,opacity]",
-                slot.z
-              )}
-            >
-              {/* A card off the centre turns into focus first, so a click never opens a
-                  dialog for a project the viewer cannot properly see. */}
-              <button
-                type="button"
-                onClick={() => walkTo(index)}
-                className="block w-full cursor-pointer text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                <span className="sr-only">{`Read about ${project.title}`}</span>
-                {/* The box keeps the art's ratio: CARD_H above is derived from it. */}
-                <div className="relative aspect-640/390 w-full bg-card">
-                  <Image
-                    src={project.image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1280px) 640px, 50vw"
-                    draggable={false}
-                    className="object-cover select-none"
-                  />
-                </div>
-              </button>
-
-              <figcaption
+            return (
+              <article
+                key={project.title}
+                onPointerEnter={hold}
+                onPointerLeave={release}
+                style={{
+                  transform: transformFor(slot),
+                  opacity: slot.opacity,
+                  transitionDuration: `${TURN_MS}ms`,
+                }}
                 className={cn(
-                  "pointer-events-none absolute inset-x-0 bottom-0 bg-dark-grey px-5 py-3 text-background",
-                  "transition-opacity duration-500 motion-reduce:transition-none",
-                  isFocused ? "opacity-100" : "opacity-0"
+                  "absolute top-1/2 left-1/2 w-[min(60cqw,calc(96cqh*640/390))] origin-center border border-border bg-card sm:w-[min(42cqw,calc(96cqh*640/390))]",
+                  "ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
+                  offset === (forward ? 2 : -2)
+                    ? "transition-none"
+                    : "transition-[transform,opacity]",
+                  slot.z
                 )}
               >
-                <p className="font-mono text-[1.25cqw] font-bold uppercase">{project.title}</p>
-                <p className="font-mono text-[0.86cqw] uppercase">
-                  {project.team.map((member) => `[${member}]`).join(", ")}
-                </p>
-              </figcaption>
-            </article>
-          );
-        })}
+                {/* A card off the centre turns into focus first, so a click never opens a
+                    dialog for a project the viewer cannot properly see. */}
+                <button
+                  type="button"
+                  onClick={() => goTo(index, true)}
+                  className="block w-full cursor-pointer text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <span className="sr-only">{`Read about ${project.title}`}</span>
+                  <div className="relative aspect-640/390 w-full bg-card">
+                    <Image
+                      src={project.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1280px) 560px, 45vw"
+                      draggable={false}
+                      className="object-cover select-none"
+                    />
+                  </div>
+                </button>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="mx-auto flex w-full max-w-xl shrink-0 items-center gap-4 px-6 pt-[clamp(0.75rem,3svh,2rem)]">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Previous project"
+            onClick={() => {
+              setPending(null);
+              step(-1);
+            }}
+          >
+            <CaretLeftIcon weight="bold" />
+          </Button>
+
+          <div className="min-w-0 flex-1 text-center">
+            <p className="truncate font-mono text-header-sub font-bold uppercase">
+              {focused.title}
+            </p>
+            <p className="line-clamp-2 font-mono text-xs tracking-widest uppercase">
+              {teamLine(focused)}
+            </p>
+          </div>
+
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Next project"
+            onClick={() => {
+              setPending(null);
+              step(1);
+            }}
+          >
+            <CaretRightIcon weight="bold" />
+          </Button>
+        </div>
+
+        <div className="flex shrink-0 justify-center gap-1 pt-[clamp(0.25rem,1svh,0.75rem)]">
+          {PROJECTS.map((project, index) => (
+            <button
+              key={project.title}
+              type="button"
+              aria-label={`Show ${project.title}`}
+              aria-current={index === active ? "true" : undefined}
+              onClick={() => goTo(index, false)}
+              className="group/dot p-1.5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <span
+                className={cn(
+                  "block size-2.5 border-2 border-primary transition-colors motion-reduce:transition-none",
+                  index === active ? "bg-primary" : "group-hover/dot:bg-primary/40"
+                )}
+              />
+            </button>
+          ))}
+        </div>
       </div>
 
-      <Dialog open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle className="font-mono uppercase">{open?.title}</DialogTitle>
-            <DialogDescription className="font-mono text-xs uppercase">
-              {open?.team.map((member) => `[${member}]`).join(", ")}
-            </DialogDescription>
-          </DialogHeader>
+      <Dialog open={expanded} onOpenChange={setExpanded}>
+        <DialogContent
+          showCloseButton={false}
+          className="max-h-[calc(100svh-2rem)] gap-0 overflow-y-auto rounded-none border border-border p-0 ring-0 sm:max-w-4xl"
+        >
+          <div className="flex items-center gap-4 bg-primary py-2 pr-2 pl-6 text-primary-foreground">
+            <DialogTitle className="min-w-0 flex-1 truncate text-header-sub font-bold uppercase">
+              {focused.title}
+            </DialogTitle>
+            <span className="font-mono text-sm tracking-widest">
+              {String(active + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")}
+            </span>
+            <DialogClose asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Close"
+                className="text-primary-foreground hover:bg-dark-blue hover:text-primary-foreground"
+              >
+                <XIcon weight="bold" />
+              </Button>
+            </DialogClose>
+          </div>
 
-          {open ? (
-            <>
-              <div className="relative aspect-640/390 w-full border border-border">
+          <div className="grid md:grid-cols-[3fr_2fr]">
+            <div className="flex items-center border-b border-border bg-dark-grey md:border-r md:border-b-0">
+              <div className="relative aspect-640/390 w-full">
                 <Image
-                  src={open.image}
-                  alt={`${open.title} screenshot`}
+                  src={focused.image}
+                  alt={`${focused.title} screenshot`}
                   fill
-                  sizes="(min-width: 640px) 36rem, 100vw"
+                  sizes="(min-width: 768px) 32rem, 100vw"
                   className="object-cover"
                 />
               </div>
+            </div>
 
-              <p className="font-mono text-xs tracking-widest uppercase">{open.blurb}</p>
-              <p className="leading-relaxed">{open.summary}</p>
+            <div className="flex flex-col gap-4 p-6">
+              <div>
+                <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+                  Team
+                </p>
+                <p className="mt-1 font-mono text-xs tracking-widest uppercase">
+                  {teamLine(focused)}
+                </p>
+              </div>
 
-              <a
-                href={open.url}
-                target="_blank"
-                rel="noreferrer"
-                className="font-mono text-xs tracking-widest text-primary uppercase underline underline-offset-4 hover:text-dark-blue"
-              >
-                View on Devpost
-              </a>
-            </>
-          ) : null}
+              <DialogDescription className="text-header-small font-bold text-primary">
+                {focused.blurb}
+              </DialogDescription>
+              <p className="leading-relaxed">{focused.summary}</p>
+
+              <div className="mt-auto flex items-center gap-2 border-t border-border pt-4">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Previous project"
+                  onClick={() => step(-1)}
+                >
+                  <CaretLeftIcon weight="bold" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Next project"
+                  onClick={() => step(1)}
+                >
+                  <CaretRightIcon weight="bold" />
+                </Button>
+                <Button asChild className="ml-auto uppercase">
+                  <a href={focused.url} target="_blank" rel="noreferrer">
+                    View on Devpost
+                    <ArrowUpRightIcon weight="bold" data-icon="inline-end" />
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </>

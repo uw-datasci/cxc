@@ -46,7 +46,7 @@ export function Nav() {
         isVisible ? "translate-y-0" : "-translate-y-full",
       ].join(" ")}
     >
-      <div className="flex min-h-18 items-center justify-between gap-8 px-4 py-4 sm:min-h-24 sm:px-6 sm:py-6">
+      <div className="flex h-(--nav-h) items-center justify-between gap-8 px-4 sm:px-6">
         <a
           aria-label="UW Data Science Club website"
           className="shrink-0"
