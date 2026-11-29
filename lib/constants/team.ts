@@ -1,8 +1,8 @@
 export interface TeamMember {
+  /** `<first>-<last>`; also names the photo, `public/team/<id>.webp`. */
   id: string;
   name: string;
   role: string;
-  image?: string;
 }
 export interface TeamGroup {
   id: string;
@@ -10,32 +10,30 @@ export interface TeamGroup {
   members: readonly TeamMember[];
 }
 
-// TODO: replace placeholder members with the real team (names, roles, photos). The roster
-// is not confirmed yet; this is the expected shape (2 VPs, 6 execs, 1 advisor).
 export const TEAM_GROUPS: readonly TeamGroup[] = [
   {
     id: "vps",
     title: "VP of CxC",
     members: [
-      { id: "vp-1", name: "Firstname Lastname", role: "VP of CxC" },
-      { id: "vp-2", name: "Firstname Lastname", role: "VP of CxC" },
+      { id: "elrich-chen", name: "Elrich Chen", role: "VP of CxC" },
+      { id: "karen-guan", name: "Karen Guan", role: "VP of CxC" },
     ],
   },
   {
     id: "execs",
     title: "Execs",
     members: [
-      { id: "exec-1", name: "Firstname Lastname", role: "Exec" },
-      { id: "exec-2", name: "Firstname Lastname", role: "Exec" },
-      { id: "exec-3", name: "Firstname Lastname", role: "Exec" },
-      { id: "exec-4", name: "Firstname Lastname", role: "Exec" },
-      { id: "exec-5", name: "Firstname Lastname", role: "Exec" },
-      { id: "exec-6", name: "Firstname Lastname", role: "Exec" },
+      { id: "andrew-dai", name: "Andrew Dai", role: "Exec" },
+      { id: "edison-ying", name: "Edison Ying", role: "Exec" },
+      { id: "hang-zeng", name: "Hang Zeng", role: "Exec" },
+      { id: "lily-song", name: "Lily Song", role: "Exec" },
+      { id: "michael-liu", name: "Michael Liu", role: "Exec" },
+      { id: "richard-meng", name: "Richard Meng", role: "Exec" },
     ],
   },
   {
     id: "advisors",
     title: "Advisors",
-    members: [{ id: "advisor-1", name: "Firstname Lastname", role: "Advisor" }],
+    members: [{ id: "michael-zhang", name: "Michael Zhang", role: "Advisor" }],
   },
 ];

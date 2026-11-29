@@ -336,7 +336,7 @@ function Chevrons({ className, style }: DecorProps) {
 }
 
 // TODO: replace with event photography once supplied.
-function PhotoPlaceholder({ className, style }: DecorProps) {
+function PhotoPlaceholder({ className, style }: Readonly<DecorProps>) {
   return (
     <div
       aria-hidden
