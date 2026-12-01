@@ -1,11 +1,11 @@
 import { RaftResponse } from "@uw-datasci/raft";
 
 import { withAuth } from "@/lib/auth/guard";
-import { ApplicationService } from "@/server/applications/applications.service";
+import { applicationService } from "@/server/applications/applications.service";
 
 /** Submits the caller's draft. Fails with the list of missing fields if it is incomplete. */
 export const POST = withAuth(async (_request, _context, auth) => {
-  const result = await new ApplicationService(auth.userId).submit();
+  const result = await applicationService.submit(auth.userId);
   if (result.ok) return RaftResponse.ok(result.application);
 
   switch (result.reason) {

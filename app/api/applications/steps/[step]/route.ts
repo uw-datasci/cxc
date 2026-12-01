@@ -1,7 +1,7 @@
 import { RaftResponse } from "@uw-datasci/raft";
 
 import { withAuth } from "@/lib/auth/guard";
-import { ApplicationService } from "@/server/applications/applications.service";
+import { applicationService } from "@/server/applications/applications.service";
 import { APPLICATION_STEPS, type ApplicationStep } from "@/types/application";
 
 type Params = { step: string };
@@ -17,7 +17,7 @@ export const PUT = withAuth<Params>(async (request, { params }, auth) => {
   const body: unknown = await request.json().catch(() => null);
   if (body === null) return RaftResponse.badRequest("Body must be valid JSON.");
 
-  const result = await new ApplicationService(auth.userId).saveStep(step, body);
+  const result = await applicationService.saveStep(auth.userId, step, body);
   if (result.ok) return RaftResponse.ok(result.application);
 
   if (result.reason === "already_submitted") {
