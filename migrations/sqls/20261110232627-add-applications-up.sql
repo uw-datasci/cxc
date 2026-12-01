@@ -1,9 +1,5 @@
 SET ROLE app_admin;
 
-/* One hacker application per user. Columns follow the application portal design
- * (Figma "CxC W27" → Application Web Dev): step 1 profile, step 2 personal details,
- * step 3 application questions. Every step column is nullable so drafts can be saved
- * one step at a time; ApplicationService checks completeness on submit. */
 CREATE TABLE application (
   id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id               uuid NOT NULL UNIQUE,
@@ -40,7 +36,34 @@ CREATE TABLE application (
 
   submitted_at          timestamptz,
   created_at            timestamptz NOT NULL DEFAULT now(),
-  updated_at            timestamptz NOT NULL DEFAULT now()
+  updated_at            timestamptz NOT NULL DEFAULT now(),
+
+  /* Drafts may be partial; a row can only be marked submitted once every required
+   * field is filled in. Keep in sync with missingRequiredFields() in
+   * server/applications/applications.validation.ts. */
+  CONSTRAINT application_submitted_complete CHECK (
+    status = 'draft'
+    OR (
+      submitted_at IS NOT NULL
+      AND first_name IS NOT NULL
+      AND last_name IS NOT NULL
+      AND university IS NOT NULL
+      AND program IS NOT NULL
+      AND year_of_study IS NOT NULL
+      AND dietary_restrictions IS NOT NULL
+      AND tshirt_size IS NOT NULL
+      AND cardinality(hackathon_experience) > 0
+      AND hackathons_attended IS NOT NULL
+      AND cardinality(skills) > 0
+      AND discord IS NOT NULL
+      AND github IS NOT NULL
+      AND resume_key IS NOT NULL
+      AND answer_goals IS NOT NULL
+      AND answer_project IS NOT NULL
+      AND answer_challenge IS NOT NULL
+      AND answer_fun_fact IS NOT NULL
+    )
+  )
 );
 
 ALTER TABLE application ENABLE ROW LEVEL SECURITY;
