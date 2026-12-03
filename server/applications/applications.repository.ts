@@ -1,10 +1,9 @@
 import "server-only";
 
 import { BaseRepository } from "@/server/shared/base.repository";
-import type { PersonalStep, ProfileStep, QuestionsStep } from "@/types/application";
+import type { ProfileStep, QuestionsStep } from "@/types/application";
 
-import type { ApplicationRow } from "./applications.types";
-
+import type { ApplicationRow, PersonalStepInput, ResumeUpdateRow } from "./applications.types";
 
 /**
  * Data access for the applications domain. Internal to this folder — the app layer goes
@@ -51,7 +50,7 @@ export class ApplicationsRepository extends BaseRepository {
   }
 
   /** Writes step 2. Returns `null` when no draft row matched. */
-  async updatePersonal(step: PersonalStep): Promise<ApplicationRow | null> {
+  async updatePersonal(step: PersonalStepInput): Promise<ApplicationRow | null> {
     return this.queryOne<ApplicationRow>(
       (txn) => txn`
         update application set
@@ -69,7 +68,6 @@ export class ApplicationsRepository extends BaseRepository {
           github               = ${step.github},
           linkedin             = ${step.linkedin},
           x_handle             = ${step.xHandle},
-          resume_key           = ${step.resumeKey},
           updated_at           = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
         returning *`
@@ -88,6 +86,30 @@ export class ApplicationsRepository extends BaseRepository {
           updated_at       = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
         returning *`
+    );
+  }
+
+  /**
+   * Points the draft at a new resume object and returns the key it replaced. The row is
+   * locked while the old key is read, so two concurrent uploads each see the key the
+   * other one wrote and no object is left unreferenced. Returns `null` when no draft
+   * row matched.
+   */
+  async updateResumeKey(key: string): Promise<ResumeUpdateRow | null> {
+    return this.queryOne<ResumeUpdateRow>(
+      (txn) => txn`
+        with previous as (
+          select resume_key
+          from application
+          where user_id = ${this.userId}::uuid and status = 'draft'
+          for update
+        )
+        update application set
+          resume_key = ${key},
+          updated_at = now()
+        from previous
+        where user_id = ${this.userId}::uuid and status = 'draft'
+        returning application.*, previous.resume_key as previous_resume_key`
     );
   }
 
