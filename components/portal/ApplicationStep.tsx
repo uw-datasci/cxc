@@ -23,6 +23,28 @@ export function ApplicationStep({
 }) {
   return (
     <PortalShell>
+      <ApplicationStepContent step={step} nav={nav}>
+        {children}
+      </ApplicationStepContent>
+    </PortalShell>
+  );
+}
+
+/**
+ * {@link ApplicationStep} without the {@link PortalShell}, for routes whose layout already
+ * renders the shell (Step 1 lives in the `(auth)` route group).
+ */
+export function ApplicationStepContent({
+  step,
+  nav,
+  children,
+}: {
+  step: ApplicationStepNumber;
+  nav: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <>
       <main className="flex-1 px-6.25 pb-12 lg:px-10.75">
         <div className="lg:max-w-[731px]">
           <StepProgress current={step} className="mt-6.5 lg:mt-21" />
@@ -31,6 +53,6 @@ export function ApplicationStep({
         </div>
       </main>
       {nav}
-    </PortalShell>
+    </>
   );
 }
