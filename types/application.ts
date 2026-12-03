@@ -41,8 +41,24 @@ export interface PersonalStep {
   github: string | null;
   linkedin: string | null;
   xHandle: string | null;
-  /** Storage key of the uploaded resume PDF. */
+  /**
+   * Storage key of the uploaded resume PDF. Read-only here: it is set by the resume upload
+   * (`PUT /api/applications/resume`), never by saving this step.
+   */
   resumeKey: string | null;
+}
+
+/** Resumes are PDFs of at most this many bytes. */
+export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
+export const RESUME_CONTENT_TYPE = "application/pdf";
+
+/** A one-time permission to upload a resume straight to storage. */
+export interface ResumeUploadTicket {
+  /** Pass back to `PUT /api/applications/resume` once the upload finishes. */
+  key: string;
+  /** Presigned URL to `PUT` the file to, with `Content-Type: application/pdf`. */
+  uploadUrl: string;
+  expiresAt: string;
 }
 
 /** Step 3: application questions. */
