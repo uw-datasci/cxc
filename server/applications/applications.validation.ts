@@ -1,6 +1,8 @@
 import {
   HACKATHON_EXPERIENCE,
   MAX_ANSWER_WORDS,
+  RESUME_CONTENT_TYPE,
+  RESUME_MAX_BYTES,
   SKILLS,
   type Application,
   type ApplicationStep,
@@ -52,7 +54,6 @@ const PARSERS: { [S in ApplicationStep]: (input: Input) => StepValues[S] } = {
       github: optionalText(input, "github"),
       linkedin: optionalText(input, "linkedin"),
       xHandle: optionalText(input, "xHandle"),
-      resumeKey: optionalText(input, "resumeKey"),
     };
   },
 
@@ -80,6 +81,51 @@ export function parseStep<S extends ApplicationStep>(
     if (error instanceof FieldError) return { ok: false, message: error.message };
     throw error;
   }
+}
+
+/** Folder for resume objects; each user's resumes live under `resumes/{userId}/`. */
+const RESUME_KEY_PREFIX = "resumes";
+const RESUME_FILENAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.pdf$/;
+
+/** A fresh, unguessable object key for one of `userId`'s resumes. */
+export function newResumeKey(userId: string): string {
+  return `${RESUME_KEY_PREFIX}/${userId}/${crypto.randomUUID()}.pdf`;
+}
+
+/**
+ * Whether `key` has the exact shape {@link newResumeKey} gives `userId`. This is what stops
+ * a user from attaching, or getting the server to delete, anyone else's object.
+ */
+export function isOwnResumeKey(userId: string, key: string): boolean {
+  const folder = `${RESUME_KEY_PREFIX}/${userId}/`;
+  return key.startsWith(folder) && RESUME_FILENAME.test(key.slice(folder.length));
+}
+
+/** Validates a request to start a resume upload: a PDF within the size limit. */
+export function parseResumeUploadRequest(input: unknown): Parsed<{ size: number }> {
+  if (!isRecord(input)) return { ok: false, message: "Body must be a JSON object." };
+
+  if (input.contentType !== RESUME_CONTENT_TYPE) {
+    return { ok: false, message: "Your resume must be a PDF." };
+  }
+  const { size } = input;
+  if (typeof size !== "number" || !Number.isInteger(size) || size <= 0) {
+    return { ok: false, message: "size must be the file size in bytes." };
+  }
+  if (size > RESUME_MAX_BYTES) return { ok: false, message: resumeTooLargeMessage() };
+  return { ok: true, value: { size } };
+}
+
+/** Validates the key sent back after an upload: it must be one issued to `userId`. */
+export function parseResumeKey(userId: string, input: unknown): Parsed<string> {
+  if (!isRecord(input) || typeof input.key !== "string" || !isOwnResumeKey(userId, input.key)) {
+    return { ok: false, message: "key must be the key returned when the upload started." };
+  }
+  return { ok: true, value: input.key };
+}
+
+export function resumeTooLargeMessage(): string {
+  return `Your resume must be ${RESUME_MAX_BYTES / (1024 * 1024)} MB or smaller.`;
 }
 
 /** Fields the design marks with `*`, keyed the way the client names them. */
