@@ -2,15 +2,32 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CheckCircleIcon } from "@phosphor-icons/react";
 
 import { authClient } from "@/lib/auth/client";
+import { savePendingProfile } from "@/lib/auth/pending-profile";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { OtpInput } from "./OtpInput";
 
 /** Seconds to wait between resends, so a stuck user cannot hammer the mailer. */
 const RESEND_COOLDOWN_SECONDS = 60;
 
+const OTP_LENGTH = 6;
+
+/**
+ * The verification dialog of Step 1 (Figma "Step 1.2" / "Verify box") and, once the code is
+ * accepted, its "Email confirmed" state (Figma "Step 1.3").
+ *
+ * It is always open and cannot be dismissed: the page behind it is only a backdrop, and
+ * "Use a different email" is the way out.
+ */
 export function VerifyEmailForm({
   email,
   redirectTo = "/",
@@ -21,6 +38,7 @@ export function VerifyEmailForm({
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [verified, setVerified] = useState(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -30,11 +48,19 @@ export function VerifyEmailForm({
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    const otp = String(new FormData(event.currentTarget).get("otp")).trim();
+    // Each wrong guess spends one of the code's few attempts; don't send a partial one.
+    if (otp.length < OTP_LENGTH) {
+      setError(`Enter all ${OTP_LENGTH} digits of the code.`);
+      setNotice(null);
+      return;
+    }
+
     setPending(true);
     setError(null);
     setNotice(null);
 
-    const otp = String(new FormData(event.currentTarget).get("otp")).trim();
     const { data, error: verifyError } = await authClient.emailOtp.verifyEmail({ email, otp });
 
     if (verifyError) {
@@ -62,8 +88,10 @@ export function VerifyEmailForm({
      * it returns fresh data but sets no cookie, leaving the stale one in place.
      */
     if (data?.token) {
-      router.push(redirectTo);
-      router.refresh();
+      // The first request that can see the verified session: save the Step 1 names.
+      await savePendingProfile();
+      setVerified(true);
+      setPending(false);
       return;
     }
 
@@ -76,6 +104,12 @@ export function VerifyEmailForm({
      */
     await authClient.signOut();
     router.push("/sign-in");
+    router.refresh();
+  }
+
+  function onContinue() {
+    setPending(true);
+    router.push(redirectTo);
     router.refresh();
   }
 
@@ -106,66 +140,111 @@ export function VerifyEmailForm({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="otp">Verification code</Label>
-          <Input
-            id="otp"
-            name="otp"
-            /* one-time-code lets iOS and Android offer the emailed code inline. */
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength={6}
-            required
-            autoFocus
-            disabled={pending}
-            placeholder="123456"
-            className="text-center text-lg tracking-[0.4em]"
-          />
-        </div>
+    <Dialog open>
+      <DialogContent
+        showCloseButton={false}
+        className="gap-0 p-6 sm:max-w-143 sm:p-10"
+        // Not dismissable; see the component doc.
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onInteractOutside={(event) => event.preventDefault()}
+      >
+        {verified ? (
+          <div className="flex flex-col">
+            <CheckCircleIcon
+              aria-hidden
+              weight="bold"
+              className="size-20 self-center text-primary"
+            />
+            <DialogHeader className="mt-8 gap-0.5">
+              <DialogTitle className="text-3xl leading-normal font-normal text-dark-grey">
+                Email confirmed
+              </DialogTitle>
+              <DialogDescription className="text-lg">
+                Your email is verified, please continue with the application.
+              </DialogDescription>
+            </DialogHeader>
+            <Button
+              autoFocus
+              onClick={onContinue}
+              disabled={pending}
+              className="mt-7 h-14 w-full text-base sm:w-76.5"
+            >
+              {pending ? "Continuing…" : "Continue"}
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="flex flex-col">
+            <DialogHeader className="gap-0.5">
+              <DialogTitle
+                id="verify-email-title"
+                className="text-3xl leading-normal font-normal text-dark-grey"
+              >
+                Verify your email
+              </DialogTitle>
+              <DialogDescription className="text-lg">
+                Enter the 6-digit code we sent to{" "}
+                <span className="text-foreground">{email}</span>. It expires in 5 minutes.
+              </DialogDescription>
+            </DialogHeader>
 
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
+            <OtpInput
+              name="otp"
+              length={OTP_LENGTH}
+              labelledBy="verify-email-title"
+              describedBy={error ? "verify-email-error" : undefined}
+              invalid={Boolean(error)}
+              disabled={pending}
+              autoFocus
+              className="mt-5"
+            />
 
-        {notice ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {notice}
-          </p>
-        ) : null}
+            <div className="mt-7.5 text-lg text-muted-foreground">
+              <p>Didn&apos;t receive a code?</p>
+              <button
+                type="button"
+                onClick={onResend}
+                disabled={resending || cooldown > 0 || pending}
+                className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue disabled:text-muted-foreground disabled:no-underline"
+              >
+                {cooldown > 0
+                  ? `Resend email in ${cooldown}s`
+                  : resending
+                    ? "Sending…"
+                    : "Resend email"}
+              </button>
+            </div>
 
-        <Button type="submit" disabled={pending}>
-          {pending ? "Verifying…" : "Verify email"}
-        </Button>
-      </form>
+            {error ? (
+              <p id="verify-email-error" role="alert" className="mt-4 text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
 
-      <div className="flex flex-col gap-2 text-center text-sm">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onResend}
-          disabled={resending || cooldown > 0 || pending}
-        >
-          {cooldown > 0
-            ? `Resend code in ${cooldown}s`
-            : resending
-              ? "Sending…"
-              : "Send a new code"}
-        </Button>
+            {notice ? (
+              <p role="status" className="mt-4 text-sm text-muted-foreground">
+                {notice}
+              </p>
+            ) : null}
 
-        <button
-          type="button"
-          onClick={onUseAnotherEmail}
-          disabled={pending}
-          className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
-        >
-          Use a different email
-        </button>
-      </div>
-    </div>
+            <Button
+              type="submit"
+              disabled={pending}
+              className="mt-7.5 h-14 w-full text-base sm:w-76.5"
+            >
+              {pending ? "Verifying…" : "Confirm"}
+            </Button>
+
+            <button
+              type="button"
+              onClick={onUseAnotherEmail}
+              disabled={pending}
+              className="mt-4 self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              Use a different email
+            </button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
