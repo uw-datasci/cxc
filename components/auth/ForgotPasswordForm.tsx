@@ -6,8 +6,7 @@ import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { PortalTextField } from "@/components/portal/PortalTextField";
 
 /**
  * Step one of password recovery: ask for the address, request a code.
@@ -43,13 +42,12 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
+        <div className="grid gap-4 sm:grid-cols-2">
+          <PortalTextField
             id="email"
-            name="email"
+            label="Email"
             type="email"
             autoComplete="email"
             required
@@ -64,14 +62,17 @@ export function ForgotPasswordForm() {
           </p>
         ) : null}
 
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="h-14 w-full text-base sm:w-76.5">
           {pending ? "Sending code…" : "Send code"}
         </Button>
       </form>
 
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Remembered it?{" "}
-        <Link href="/sign-in" className="text-foreground underline underline-offset-4">
+        <Link
+          href="/sign-in"
+          className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue"
+        >
           Sign in
         </Link>
       </p>
