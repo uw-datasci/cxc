@@ -64,6 +64,14 @@ class ApplicationService {
     return row && toApplication(row);
   }
 
+  /**
+   * Required fields still blank on `application`, keyed as in a refused submit's `missing`
+   * (e.g. `"personal.university"`). Lets the review step flag gaps before submitting.
+   */
+  missingFields(application: Application): string[] {
+    return missingRequiredFields(application);
+  }
+
   /** Saves one step of the user's draft, creating the draft on first save. */
   async saveStep(
     userId: string,

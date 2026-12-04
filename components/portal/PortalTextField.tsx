@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +12,8 @@ type PortalTextFieldProps = Omit<ComponentProps<typeof Input>, "id" | "placehold
   /** Classes for the wrapper (grid placement, width). */
   className?: string;
   inputClassName?: string;
+  /** Decorative icon at the start of the field (e.g. a search glyph); 18px, MID GREY. */
+  startIcon?: ReactNode;
 };
 
 /**
@@ -27,6 +29,7 @@ export function PortalTextField({
   required,
   className,
   inputClassName,
+  startIcon,
   ...props
 }: PortalTextFieldProps) {
   const errorId = `${id}-error`;
@@ -34,6 +37,14 @@ export function PortalTextField({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <div className="relative">
+        {startIcon && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-4.5 flex size-4.5 -translate-y-1/2 items-center justify-center text-muted-foreground [&_svg]:size-4.5"
+          >
+            {startIcon}
+          </span>
+        )}
         <Input
           id={id}
           name={id}
@@ -45,13 +56,17 @@ export function PortalTextField({
           className={cn(
             "peer h-14 border-0 border-b-[1.5px] border-muted-foreground bg-background px-4.5 text-base shadow-none md:text-base",
             "focus-visible:border-primary",
+            startIcon && "pl-10.75",
             inputClassName
           )}
           {...props}
         />
         <Label
           htmlFor={id}
-          className="pointer-events-none absolute top-1/2 left-4.5 -translate-y-1/2 gap-1.25 text-base font-normal text-muted-foreground peer-not-placeholder-shown:sr-only"
+          className={cn(
+            "pointer-events-none absolute top-1/2 left-4.5 -translate-y-1/2 gap-1.25 text-base font-normal text-muted-foreground peer-not-placeholder-shown:sr-only",
+            startIcon && "left-10.75"
+          )}
         >
           {label}
           {required && (

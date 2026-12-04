@@ -6,6 +6,7 @@ import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
 import { StepNav } from "@/components/portal/StepNav";
 import { getAuthContext } from "@/lib/auth/guard";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 
 export const metadata: Metadata = { title: "Verify your email" };
 
@@ -17,7 +18,7 @@ export default async function VerifyEmailPage() {
    */
   const ctx = await getAuthContext();
   if (!ctx) redirect("/sign-in");
-  if (ctx.emailVerified) redirect("/");
+  if (ctx.emailVerified) redirect(APPLICATION_ROUTES.personal);
 
   return (
     <>
@@ -25,7 +26,7 @@ export default async function VerifyEmailPage() {
       <ApplicationStepContent step={1} nav={<StepNav backHref="/apply/welcome" pending />}>
         <ProfileFields disabled />
       </ApplicationStepContent>
-      <VerifyEmailForm email={ctx.email} />
+      <VerifyEmailForm email={ctx.email} redirectTo={APPLICATION_ROUTES.personal} />
     </>
   );
 }
