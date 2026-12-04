@@ -38,16 +38,21 @@ export async function fetchMyApplication(): Promise<Application | null> {
   return parse(response);
 }
 
-/** Saves one step of the draft. Send every field of the step; omitted fields are cleared. */
+/**
+ * Saves one step of the draft. Send every field of the step; omitted fields are cleared.
+ * Pass `keepalive` for a save that must outlive the page (e.g. on `pagehide`).
+ */
 export async function saveApplicationStep(
   step: ApplicationStep,
-  fields: Record<string, unknown>
+  fields: Record<string, unknown>,
+  { keepalive = false }: { keepalive?: boolean } = {}
 ): Promise<Application> {
   return parse(
     await fetch(`/api/applications/steps/${step}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(fields),
+      keepalive,
     })
   );
 }

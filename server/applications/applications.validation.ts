@@ -2,6 +2,7 @@ import {
   HACKATHON_EXPERIENCE,
   MAX_ANSWER_WORDS,
   SKILLS,
+  countWords,
   type Application,
   type ApplicationStep,
   type HackathonExperience,
@@ -138,10 +139,6 @@ function optionalOptions(input: Input, key: string, options: readonly string[]):
     throw new FieldError(`${key} must be a list of: ${options.join(", ")}.`);
   }
   return [...new Set(value as string[])];
-}
-
-function countWords(text: string): number {
-  return text.split(/\s+/).filter(Boolean).length;
 }
 
 function isRecord(value: unknown): value is Input {
