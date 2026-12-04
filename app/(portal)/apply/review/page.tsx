@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+import { ReviewApplication } from "@/components/portal/ReviewApplication";
+import { requireUser } from "@/lib/auth/guard";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
+import { applicationService } from "@/server/applications/applications.service";
+
+export const metadata: Metadata = { title: "Review application" };
+
+/** Step 4: review & submit. */
+export default async function ReviewApplicationPage() {
+  const auth = await requireUser();
+  const application = await applicationService.getMine(auth.userId);
+  if (!application) redirect(APPLICATION_ROUTES.personal);
+  if (application.status === "submitted") redirect(APPLICATION_ROUTES.submitted);
+
+  return (
+    <ReviewApplication
+      application={application}
+      email={auth.email}
+      missing={applicationService.missingFields(application)}
+    />
+  );
+}

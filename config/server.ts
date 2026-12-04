@@ -25,3 +25,27 @@ export const serverConfig = {
   resendApiKey: requireEnv("RESEND_API_KEY"),
   resendFromEmail: requireEnv("RESEND_FROM_EMAIL"),
 } as const;
+
+export interface R2Config {
+  accessKeyId: string;
+  accountId: string;
+  bucketName: string;
+  secretAccessKey: string;
+}
+
+let r2Config: R2Config | undefined;
+
+/**
+ * Cloudflare R2 credentials, read on first use rather than at import. Only resume uploads
+ * need them, so an environment without the `R2_*` secrets still boots; the upload route
+ * fails with a 500 instead.
+ */
+export function getR2Config(): R2Config {
+  r2Config ??= {
+    accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
+    accountId: requireEnv("R2_ACCOUNT_ID"),
+    bucketName: requireEnv("R2_BUCKET_NAME"),
+    secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
+  };
+  return r2Config;
+}
