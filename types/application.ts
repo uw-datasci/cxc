@@ -16,6 +16,11 @@ export type Skill = (typeof SKILLS)[number];
 /** Each application question answer is capped at this many words. */
 export const MAX_ANSWER_WORDS = 300;
 
+/** Words in an answer, counted the same way on the client (live counter) and the server. */
+export function countWords(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
 export type ApplicationStatus = "draft" | "submitted";
 
 /** Step 1: profile setup. Email and password belong to the account, not the application. */
