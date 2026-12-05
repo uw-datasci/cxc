@@ -79,7 +79,7 @@ export function AboutSection() {
         <div className="relative mx-auto w-full max-w-7xl shrink-0 px-6 pt-16 sm:px-10 lg:pt-[clamp(1.5rem,6svh,4rem)]">
           <div className="ml-auto max-w-2xl text-right">
             <AccentHeading className="flex-row-reverse">A fresh new start</AccentHeading>
-            <p className="mt-6 ml-auto max-w-[534px] font-mono text-base leading-snug sm:text-lg md:text-xl lg:mt-[clamp(0.75rem,2.5svh,1.5rem)] lg:text-[clamp(1rem,2.2svh,1.25rem)]">
+            <p className="mt-6 ml-auto max-w-133.5 font-mono text-base leading-snug sm:text-lg md:text-xl lg:mt-[clamp(0.75rem,2.5svh,1.5rem)] lg:text-[clamp(1rem,2.2svh,1.25rem)]">
               Since last year&rsquo;s iteration of CxC, we&rsquo;ve decided to switch things
               up and pivot to a full in-person weekend experience. Hackers who are familiar
               with past CxCs can enjoy a change of pace with an eventful weekend of in-person
@@ -91,7 +91,7 @@ export function AboutSection() {
         {/* Crops from the bottom on short screens: the ridge line stays, and the dark base
             runs on into the stats band below. */}
         <div aria-hidden className="relative mt-4 lg:min-h-40 lg:flex-1">
-          <div className="relative w-[106.64%] -translate-x-[2.66%] lg:h-full">
+          <div className="relative w-[106.64%] translate-x-[-2.66%] lg:h-full">
             <Image
               src="/home/about-terrain.svg"
               alt=""
@@ -178,7 +178,7 @@ export function AboutSection() {
           src="/home/about-terrain-lower-b.svg"
           width={921}
           height={550}
-          className="-rotate-[9.25deg]"
+          className="rotate-[-9.25deg]"
           style={place(-108.83, 2739.48, 921.46, 549.84, "middle")}
         />
 
@@ -233,13 +233,13 @@ interface DecorProps {
   style?: CSSProperties;
 }
 
-function GridBackdrop({ className, style }: DecorProps) {
+function GridBackdrop({ className, style }: Readonly<DecorProps>) {
   return (
     <div
       aria-hidden
       style={style}
       className={cn(
-        "pointer-events-none absolute bg-[url('/home/about-grid.svg')] bg-[length:86.93px_86.93px] bg-repeat",
+        "pointer-events-none absolute bg-[url('/home/about-grid.svg')] bg-size-[86.93px_86.93px] bg-repeat",
         !className && !style && "top-0 left-[4.5%] h-[83%] w-[88.8%]",
         className
       )}
@@ -280,7 +280,7 @@ function HudMarkers() {
   );
 }
 
-function AccentHeading({ children, className }: AccentHeadingProps) {
+function AccentHeading({ children, className }: Readonly<AccentHeadingProps>) {
   return (
     <h2 className={cn("text-header-main flex items-center gap-5", className)}>
       <CaretRightIcon aria-hidden weight="fill" className="h-4 w-2 shrink-0 text-primary" />
@@ -295,7 +295,7 @@ interface TerrainPieceProps extends DecorProps {
   height: number;
 }
 
-function TerrainPiece({ src, width, height, className, style }: TerrainPieceProps) {
+function TerrainPiece({ src, width, height, className, style }: Readonly<TerrainPieceProps>) {
   return (
     <Image
       src={src}
@@ -310,7 +310,7 @@ function TerrainPiece({ src, width, height, className, style }: TerrainPieceProp
 }
 
 // Figma `Frame 148`: 424 x 59.81, three chevrons 140.89 wide at 141.55 pitch.
-function Chevrons({ className, style }: DecorProps) {
+function Chevrons({ className, style }: Readonly<DecorProps>) {
   const SHADES = ["text-dark-blue", "text-primary", "text-primary/55"];
 
   return (
