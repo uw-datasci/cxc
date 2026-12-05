@@ -23,12 +23,12 @@ export const TEAM_GROUPS: readonly TeamGroup[] = [
     id: "execs",
     title: "Execs",
     members: [
-      { id: "andrew-dai", name: "Andrew Dai", role: "Exec" },
-      { id: "edison-ying", name: "Edison Ying", role: "Exec" },
-      { id: "hang-zeng", name: "Hang Zeng", role: "Exec" },
-      { id: "lily-song", name: "Lily Song", role: "Exec" },
-      { id: "michael-liu", name: "Michael Liu", role: "Exec" },
-      { id: "richard-meng", name: "Richard Meng", role: "Exec" },
+      { id: "andrew-dai", name: "Andrew Dai", role: "CxC Coordinator" },
+      { id: "edison-ying", name: "Edison Ying", role: "CxC Coordinator" },
+      { id: "hang-zeng", name: "Hang Zeng", role: "CxC Coordinator" },
+      { id: "lily-song", name: "Lily Song", role: "CxC Coordinator" },
+      { id: "michael-liu", name: "Michael Liu", role: "CxC Coordinator" },
+      { id: "richard-meng", name: "Richard Meng", role: "CxC Coordinator" },
     ],
   },
   {
