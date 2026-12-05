@@ -1,7 +1,14 @@
+export interface Sponsor {
+  name: string;
+  href: string;
+  /** Path under `public/`. Logos are full-colour marks shown on the light `bg-card` tile. */
+  logo: string;
+}
+
 export interface SponsorTier {
   id: string;
   label: string;
-  slots: number;
+  sponsors: readonly Sponsor[];
   row: string;
   tile: string;
   aspect: string;
@@ -12,7 +19,15 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
   {
     id: "platinum",
     label: "Platinum sponsor",
-    slots: 1,
+    sponsors: [
+      // Équité's primary logo (EN, with tagline), cut from their supplied EPS. Their brand
+      // guide puts the full-colour version on light backgrounds.
+      {
+        name: "Équité Association",
+        href: "https://www.equiteassociation.com",
+        logo: "/sponsors/equite.svg",
+      },
+    ],
     row: "w-full sm:w-[89%]",
     tile: "w-full",
     aspect: "aspect-5/2 sm:aspect-6/1",
@@ -20,8 +35,10 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
   },
   {
     id: "gold",
-    label: "Gold sponsors",
-    slots: 2,
+    label: "Gold sponsor",
+    sponsors: [
+      { name: "Huawei", href: "https://www.huawei.com", logo: "/sponsors/huawei.svg" },
+    ],
     row: "w-full sm:w-[77.2%]",
     tile: "w-full sm:w-[48%]",
     aspect: "aspect-8/3",
@@ -30,7 +47,15 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
   {
     id: "silver",
     label: "Silver sponsors",
-    slots: 2,
+    // In-kind sponsors, shown in the silver tier.
+    sponsors: [
+      { name: "Backboard.io", href: "https://backboard.io", logo: "/sponsors/backboard.svg" },
+      {
+        name: "Mathematics Endowment Fund",
+        href: "https://uwaterloo.ca/math-endowment-fund",
+        logo: "/sponsors/mef.webp",
+      },
+    ],
     row: "w-full sm:w-[77.8%]",
     tile: "w-full sm:w-[42.9%]",
     aspect: "aspect-8/3",
@@ -38,8 +63,10 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
   },
   {
     id: "bronze",
-    label: "Bronze sponsors",
-    slots: 6,
+    label: "Bronze sponsor",
+    sponsors: [
+      { name: "Accenture", href: "https://www.accenture.com", logo: "/sponsors/accenture.svg" },
+    ],
     row: "w-full",
     tile: "w-[47%] sm:w-[29.7%]",
     aspect: "aspect-8/3",
