@@ -8,7 +8,7 @@ interface StatCounterProps {
   suffix?: string;
 }
 
-export function StatCounter({ value, prefix = "", suffix = "" }: StatCounterProps) {
+export function StatCounter({ value, prefix = "", suffix = "" }: Readonly<StatCounterProps>) {
   const { ref, value: current } = useCountUp({ target: value });
 
   return (

@@ -18,7 +18,7 @@ export function FaqSection() {
       <div className="relative mt-28 lg:mt-[clamp(0.75rem,2.5svh,3rem)] lg:flex-1">
         <div
           aria-hidden
-          className="pointer-events-none absolute top-0 left-0 hidden h-full w-[55%] lg:block"
+          className="pointer-events-none absolute top-0 left-0 hidden h-[calc(100svh_-_2*clamp(1.25rem,4svh,2.5rem)_-_4.5rem_-_clamp(0.75rem,2.5svh,3rem))] w-[55%] lg:block"
         >
           <div className="absolute inset-0 origin-top-left -translate-y-4 scale-[0.92]">
             <Image src="/home/grid.svg" alt="" fill className="object-contain object-left" />
