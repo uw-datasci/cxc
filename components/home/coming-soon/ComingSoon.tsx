@@ -1,8 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 
-import { DossierPanel } from "@/components/home/DossierPanel";
-import { CompassNeedle, RadarSweep, Reticle } from "@/components/home/Reticle";
+import { CompassNeedle, RadarSweep, Reticle } from "./Reticle";
 import { cn } from "@/lib/utils";
 
 // Decor is laid out in the coordinates of the Figma frame (1169:24809), then scaled to cover
@@ -64,10 +63,10 @@ interface ComingSoonProps {
   children?: ReactNode;
 }
 
-export function ComingSoon({ children }: ComingSoonProps) {
+export function ComingSoon({ children }: Readonly<ComingSoonProps>) {
   return (
-    <>
-      <main className="relative isolate min-h-svh overflow-hidden">
+    
+      <main className="relative isolate min-h-[calc(100svh-var(--nav-h))] overflow-hidden">
         <div
           aria-hidden
           className="@container-size pointer-events-none absolute inset-0 overflow-hidden"
@@ -83,14 +82,14 @@ export function ComingSoon({ children }: ComingSoonProps) {
             </div>
 
             <div className="absolute" style={place(440, -184, TERRAIN.w, TERRAIN.h)}>
-              <Image src="/home/terrain.svg" alt="" fill unoptimized />
+              <Image src="/home/terrain.svg" alt="" fill unoptimized loading="eager" />
             </div>
             {/* Figma reuses the same terrain, mirrored, for the top-left landmass. */}
             <div
               className="absolute -scale-x-100"
               style={place(564.72 - TERRAIN.w, -553, TERRAIN.w, TERRAIN.h)}
             >
-              <Image src="/home/terrain.svg" alt="" fill unoptimized />
+              <Image src="/home/terrain.svg" alt="" fill unoptimized loading="eager" />
             </div>
 
             {/* The needle sits above the terrain; the compass rings stay below, as in Figma. */}
@@ -145,24 +144,8 @@ export function ComingSoon({ children }: ComingSoonProps) {
           </div>
         </div>
 
-        <div className="relative z-10 flex min-h-svh flex-col items-center gap-22 px-4 pt-32 pb-24">
-          <a
-            href="https://uwdatascience.ca"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="absolute top-6 left-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {/* A hairline halo in the page colour: invisible on the canvas, it only separates
-                the logo from the terrain where the cropped map runs behind it. */}
-            <Image
-              src="/home/dsc-logo.svg"
-              alt="UW Data Science Club"
-              width={55}
-              height={52}
-              className="drop-shadow-[0_0_1.5px_var(--color-background)]"
-            />
-          </a>
-
+        {/* Header + hero fill exactly one screen, so spacing and the logo scale with height. */}
+        <div className="relative z-10 flex min-h-[calc(100svh-var(--nav-h))] flex-col items-center justify-center gap-[clamp(1.5rem,7svh,5.5rem)] px-4 py-[clamp(1.5rem,6svh,6rem)]">
           <h1>
             <Image
               src="/home/cxc-logo.svg"
@@ -170,14 +153,13 @@ export function ComingSoon({ children }: ComingSoonProps) {
               width={343}
               height={100}
               loading="eager"
-              className="h-auto w-60 md:w-85.75"
+              className="h-auto w-60 md:w-[clamp(12rem,32svh,21.4375rem)]"
             />
             <span className="sr-only"> — UWaterloo Data Science Club AI datathon</span>
           </h1>
 
-          {children ?? <DossierPanel />}
+          {children}
         </div>
       </main>
-    </>
   );
 }
