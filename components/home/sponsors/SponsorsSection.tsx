@@ -10,7 +10,7 @@ export function SponsorsSection() {
       <HudMarkers />
 
       <SectionBar number="03" title="Our sponsors" className="relative" />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-12 px-6 pt-14 sm:px-10 lg:w-[min(100%,calc(124svh-21rem))] lg:gap-[clamp(1rem,3svh,3rem)] lg:px-0 lg:pt-[clamp(1rem,3svh,3.5rem)]">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pt-14 sm:px-10 lg:w-[min(100%,calc(124svh-21rem))] lg:gap-[clamp(1.5rem,4.5svh,4.5rem)] lg:px-0 lg:pt-[clamp(1rem,3svh,3.5rem)]">
         {SPONSOR_TIERS.map((tier) => (
           <TierBlock key={tier.id} tier={tier} />
         ))}
