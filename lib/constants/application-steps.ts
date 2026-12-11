@@ -1,10 +1,7 @@
 /** One step of the application portal, as shown in the step header and progress bar. */
 export interface ApplicationStepInfo {
-  /** 1-based position in the flow. */
   number: number;
-  /** Short name after "Step N:", e.g. "Profile setup". */
   name: string;
-  /** The step's page title, e.g. "Let's get started". */
   title: string;
 }
 
