@@ -10,37 +10,39 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-import { getR2Config } from "@/config/server";
+import { getStorageConfig } from "@/config/server";
 
 /**
- * Cloudflare R2 object storage, through its S3-compatible API.
+ * Neon Object Storage, through its S3-compatible API (path-style addressing and SigV4
+ * only; see neon.com/docs/storage).
  *
  * Infrastructure only: no business rules, and no knowledge of which keys belong to whom.
- * The client is created on first use so the `R2_*` secrets are only required by the
- * features that store files.
+ * The client is created on first use so the `AWS_*` / `S3_BUCKET` secrets are only required by
+ * the features that store files.
  */
 
 let client: S3Client | undefined;
 
-function r2(): { client: S3Client; bucket: string } {
-  const config = getR2Config();
+function storage(): { client: S3Client; bucket: string } {
+  const config = getStorageConfig();
   client ??= new S3Client({
-    region: "auto",
-    endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
+    endpoint: config.endpoint,
+    region: config.region,
     credentials: {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
     },
-    // R2 does not support the SDK's default flexible checksums on presigned uploads.
+    forcePathStyle: true,
+    // Neon's guidance: avoids checksum failures on presigned and empty-body requests.
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
   });
-  return { client, bucket: config.bucketName };
+  return { client, bucket: config.bucket };
 }
 
 /**
  * A URL the browser can `PUT` one object to directly. `Content-Type` and `Content-Length`
- * are signed, so the upload must send exactly these values or R2 rejects it.
+ * are signed, so the upload must send exactly these values or storage rejects it.
  */
 export async function createPresignedPut(input: {
   key: string;
@@ -48,7 +50,7 @@ export async function createPresignedPut(input: {
   contentLength: number;
   expiresInSeconds: number;
 }): Promise<string> {
-  const { client, bucket } = r2();
+  const { client, bucket } = storage();
   return getSignedUrl(
     client,
     new PutObjectCommand({
@@ -68,19 +70,19 @@ export async function createPresignedPut(input: {
 export async function headObject(
   key: string
 ): Promise<{ size: number; contentType: string | null } | null> {
-  const { client, bucket } = r2();
+  const { client, bucket } = storage();
   try {
     const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
     return { size: head.ContentLength ?? 0, contentType: head.ContentType ?? null };
   } catch (error) {
-    if (error instanceof NotFound) return null;
+    if (error instanceof NotFound || isNotFoundStatus(error)) return null;
     throw error;
   }
 }
 
 /** The first `length` bytes of an object (for file-signature checks). */
 export async function readObjectPrefix(key: string, length: number): Promise<Uint8Array> {
-  const { client, bucket } = r2();
+  const { client, bucket } = storage();
   const object = await client.send(
     new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=0-${length - 1}` })
   );
@@ -89,6 +91,19 @@ export async function readObjectPrefix(key: string, length: number): Promise<Uin
 
 /** Deletes an object. Deleting a missing key succeeds, as in S3. */
 export async function deleteObject(key: string): Promise<void> {
-  const { client, bucket } = r2();
+  const { client, bucket } = storage();
   await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+}
+
+/**
+ * A HEAD 404 has no body, so S3-compatible stores do not always surface it as the SDK's
+ * `NotFound` class; fall back to the response status.
+ */
+function isNotFoundStatus(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "$metadata" in error &&
+    (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404
+  );
 }
