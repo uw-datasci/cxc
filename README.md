@@ -16,6 +16,34 @@ pnpm install
 Put the export in your shell profile so it persists. CI supplies the token on its own,
 via `actions/setup-node` in `nexus-workflows`.
 
+## Git hooks
+
+`pnpm install` sets up [husky](https://typicode.github.io/husky/) hooks that mirror the CI
+Quality Gate, so problems surface before a PR does:
+
+| Hook | Runs | Time |
+| --- | --- | --- |
+| pre-commit | `lint-staged` (prettier `--write` + `eslint --fix` on staged `.ts`/`.tsx`, re-staged automatically), then `pnpm typecheck` | a few seconds |
+| pre-push | `pnpm check`: lint, typecheck, then `next build` (uses your `.env.local`) | ~15–30s |
+
+Run `pnpm check` yourself at any time. Skip a hook once with `git commit --no-verify` or
+`git push --no-verify`. Don't run `pnpm ci`: that's pnpm's built-in clean install, and it deletes
+`node_modules`.
+
+**GitHub Desktop / VS Code Source Control.** The hooks run there too. On macOS, GUI apps don't
+load your shell profile, so if Node or pnpm comes from nvm, fnm, or `PNPM_HOME`, the hook fails
+with "pnpm not found on PATH". Husky sources `~/.config/husky/init.sh` before every hook, so
+put your PATH setup there once:
+
+```sh
+# ~/.config/husky/init.sh — pick what matches your setup
+export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+export PNPM_HOME="$HOME/Library/pnpm"; export PATH="$PNPM_HOME:$PATH"
+```
+
+**Windows.** Hooks run through Git for Windows' `sh`, which GitHub Desktop bundles too.
+`.gitattributes` keeps `.husky/` files on LF line endings, because CRLF breaks `sh`.
+
 ## Server & API architecture
 
 Server code is organized by domain. Every request follows the same path:
