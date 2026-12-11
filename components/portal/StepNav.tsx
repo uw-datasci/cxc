@@ -5,14 +5,10 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type StepNavProps = {
-  /** Where "Go back" leads. Omit it to show only "Continue". */
   backHref?: string;
-  /** Navigate to this URL on "Continue". */
   continueHref?: string;
-  /** Otherwise "Continue" submits the form with this `id` (it may live outside the nav). */
   formId?: string;
   continueLabel?: string;
-  /** Disables "Continue" while a save is in flight. */
   pending?: boolean;
   className?: string;
 };
