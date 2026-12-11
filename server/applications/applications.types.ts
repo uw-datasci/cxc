@@ -48,8 +48,7 @@ export type SubmitResult =
   | { ok: false; reason: "not_started" | "already_submitted" }
   | { ok: false; reason: "incomplete"; missing: string[] };
 
-/** Outcome of parsing untrusted input: the typed value, or a message for the client. */
-export type Parsed<T> = { ok: true; value: T } | { ok: false; message: string };
+export type { Parsed } from "@/server/shared/storage";
 
 /** Step 2 as saved through the step endpoint; `resumeKey` is owned by the resume upload. */
 export type PersonalStepInput = Omit<PersonalStep, "resumeKey">;

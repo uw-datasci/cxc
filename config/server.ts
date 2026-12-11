@@ -36,12 +36,8 @@ export interface StorageConfig {
 let storageConfig: StorageConfig | undefined;
 
 /**
- * Neon Object Storage credentials, read on first use rather than at import. Only file
- * uploads need them, so an environment without the `AWS_*` secrets still boots; the upload
- * routes fail with a 500 instead.
- *
- * These are exactly the values Neon generates for a storage credential. Bucket names are not
- * configuration: each `StorageService` subclass names its own (`server/shared/storage.ts`).
+ * Neon Object Storage credentials, read on first use so the app boots without them.
+ * Buckets are named in code by each `StorageService` subclass.
  */
 export function getStorageConfig(): StorageConfig {
   storageConfig ??= {
