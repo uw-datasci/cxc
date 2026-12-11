@@ -4,7 +4,9 @@ CxC — UWaterloo Data Science Club's data science competition site.
 Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · shadcn/ui
 (`radix-vega` style) · pnpm. Path alias `@/*` maps to the repo root (there is no `src/`).
 
-Commands: `pnpm dev`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm ui:add <component>`.
+Commands: `pnpm dev`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm ui:add <component>`,
+`pnpm check` (lint + typecheck + build, mirroring CI). Git hooks (husky): pre-commit runs
+lint-staged (prettier + eslint --fix on staged files) and typecheck; pre-push runs `pnpm check`.
 
 ## Building UI
 
