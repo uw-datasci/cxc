@@ -5,7 +5,7 @@ import {
   deleteObject,
   headObject,
   readObjectPrefix,
-} from "@/server/shared/r2";
+} from "@/server/shared/storage";
 import {
   RESUME_CONTENT_TYPE,
   RESUME_MAX_BYTES,
