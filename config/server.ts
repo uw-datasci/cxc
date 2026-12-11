@@ -26,26 +26,29 @@ export const serverConfig = {
   resendFromEmail: requireEnv("RESEND_FROM_EMAIL"),
 } as const;
 
-export interface R2Config {
+export interface StorageConfig {
   accessKeyId: string;
-  accountId: string;
-  bucketName: string;
+  endpoint: string;
+  region: string;
   secretAccessKey: string;
 }
 
-let r2Config: R2Config | undefined;
+let storageConfig: StorageConfig | undefined;
 
 /**
- * Cloudflare R2 credentials, read on first use rather than at import. Only resume uploads
- * need them, so an environment without the `R2_*` secrets still boots; the upload route
- * fails with a 500 instead.
+ * Neon Object Storage credentials, read on first use rather than at import. Only file
+ * uploads need them, so an environment without the `AWS_*` secrets still boots; the upload
+ * routes fail with a 500 instead.
+ *
+ * These are exactly the values Neon generates for a storage credential. Bucket names are not
+ * configuration: each `StorageService` subclass names its own (`server/shared/storage.ts`).
  */
-export function getR2Config(): R2Config {
-  r2Config ??= {
-    accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
-    accountId: requireEnv("R2_ACCOUNT_ID"),
-    bucketName: requireEnv("R2_BUCKET_NAME"),
-    secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
+export function getStorageConfig(): StorageConfig {
+  storageConfig ??= {
+    accessKeyId: requireEnv("AWS_ACCESS_KEY_ID"),
+    endpoint: requireEnv("AWS_ENDPOINT_URL_S3"),
+    region: requireEnv("AWS_REGION"),
+    secretAccessKey: requireEnv("AWS_SECRET_ACCESS_KEY"),
   };
-  return r2Config;
+  return storageConfig;
 }
