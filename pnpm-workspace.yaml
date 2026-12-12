@@ -6,3 +6,12 @@ allowBuilds:
   unrs-resolver: true
 minimumReleaseAgeExclude:
   - '@uw-datasci/*'
+# Security patches for versions @neondatabase/auth@0.7.0-beta pins exactly (better-auth
+# OAuth sign-in advisories fixed in 1.7.7, zod memory exhaustion fixed in 4.6.6).
+# Drop these once a newer @neondatabase/auth ships the fixed versions.
+overrides:
+  better-auth: 1.7.7
+  "@better-auth/core": 1.7.7
+  "@better-auth/oauth-provider": 1.7.7
+  "@better-auth/passkey": 1.7.7
+  "zod@<4.6.6": ^4.6.6
