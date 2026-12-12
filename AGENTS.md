@@ -76,6 +76,8 @@ It walks through adding a domain end to end. The `users` domain (`server/users/`
    - take `userId` in the constructor and construct a `private` repository
    - own validation, business rules, and fallbacks
    - reach other domains only through their services
+   - file storage services extend `StorageService` (`server/shared/storage.ts`) with their
+     bucket and `FilePolicy` instead of holding a repository (e.g. `ResumeService`)
 5. **Repositories** (`{Domain}Repository`, e.g. `UsersRepository`):
    - extend `BaseRepository` and use `this.query`, `this.queryOne`, and `this.transaction`
      with tagged templates only

@@ -6,8 +6,7 @@ import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { PortalTextField } from "@/components/portal/PortalTextField";
 import { SocialButtons } from "./SocialButtons";
 
 export function SignInForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string }>) {
@@ -53,38 +52,33 @@ export function SignInForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
+        <div className="grid gap-4 sm:grid-cols-2">
+          <PortalTextField
             id="email"
-            name="email"
+            label="Email"
             type="email"
             autoComplete="email"
             required
             disabled={pending}
           />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="password">Password</Label>
+          <div className="flex flex-col gap-2">
+            <PortalTextField
+              id="password"
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              required
+              disabled={pending}
+            />
             <Link
               href="/forgot-password"
-              className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              className="self-end text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
             >
               Forgot password?
             </Link>
           </div>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            disabled={pending}
-          />
         </div>
 
         {error ? (
@@ -93,22 +87,32 @@ export function SignInForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
           </p>
         ) : null}
 
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="h-14 w-full text-base sm:w-76.5">
           {pending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
 
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />
-        <span className="text-xs text-muted-foreground uppercase">or</span>
+        <span className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+          or
+        </span>
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <SocialButtons callbackURL={redirectTo} disabled={pending} />
+      <SocialButtons
+        callbackURL={redirectTo}
+        disabled={pending}
+        className="grid gap-4 sm:grid-cols-2"
+        buttonClassName="h-14 text-base"
+      />
 
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <Link href="/sign-up" className="text-foreground underline underline-offset-4">
+        <Link
+          href="/sign-up"
+          className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue"
+        >
           Sign up
         </Link>
       </p>

@@ -1,0 +1,151 @@
+import "server-only";
+
+import { ResumeService } from "@/server/resumes/resumes.service";
+import type { Application, ApplicationStep } from "@/types/application";
+
+import { toApplication } from "./applications.mapper";
+import { ApplicationsRepository } from "./applications.repository";
+import type {
+  ApplicationRow,
+  AttachResumeResult,
+  CreateResumeUploadResult,
+  SaveStepResult,
+  StepValues,
+  SubmitResult,
+} from "./applications.types";
+import { missingRequiredFields, parseStep } from "./applications.validation";
+
+/** How each step's parsed payload is written; keeps `saveStep` free of per-step branches. */
+const WRITERS: {
+  [S in ApplicationStep]: (
+    repository: ApplicationsRepository,
+    value: StepValues[S]
+  ) => Promise<ApplicationRow | null>;
+} = {
+  profile: (repository, value) => repository.updateProfile(value),
+  personal: (repository, value) => repository.updatePersonal(value),
+  questions: (repository, value) => repository.updateQuestions(value),
+};
+
+/**
+ * Business logic for hacker applications — the entry point the app layer uses.
+ *
+ * Stateless: the caller's identity is passed to each method (from `auth.userId`), and a
+ * repository bound to that user is created per call. Use the shared
+ * {@link applicationService} instance rather than constructing one per request.
+ */
+class ApplicationService {
+  /** The user's application, or `null` if they have not started one. */
+  async getMine(userId: string): Promise<Application | null> {
+    const row = await new ApplicationsRepository(userId).findMine();
+    return row && toApplication(row);
+  }
+
+  /**
+   * Required fields still blank on `application`, keyed as in a refused submit's `missing`
+   * (e.g. `"personal.university"`). Lets the review step flag gaps before submitting.
+   */
+  missingFields(application: Application): string[] {
+    return missingRequiredFields(application);
+  }
+
+  /** Saves one step of the user's draft, creating the draft on first save. */
+  async saveStep(
+    userId: string,
+    step: ApplicationStep,
+    input: unknown
+  ): Promise<SaveStepResult> {
+    const repository = new ApplicationsRepository(userId);
+
+    const existing = await repository.findMine();
+    if (existing?.status === "submitted") return { ok: false, reason: "already_submitted" };
+
+    return this.write(repository, step, input, !existing);
+  }
+
+  /** Submits the user's draft once every required field is filled in. */
+  async submit(userId: string): Promise<SubmitResult> {
+    const repository = new ApplicationsRepository(userId);
+
+    const existing = await repository.findMine();
+    if (!existing) return { ok: false, reason: "not_started" };
+    if (existing.status === "submitted") return { ok: false, reason: "already_submitted" };
+
+    const missing = missingRequiredFields(toApplication(existing));
+    if (missing.length > 0) return { ok: false, reason: "incomplete", missing };
+
+    const row = await repository.markSubmitted();
+    if (!row) return { ok: false, reason: "already_submitted" };
+    return { ok: true, application: toApplication(row) };
+  }
+
+  /** Returns a presigned resume upload URL; {@link attachResume} confirms the upload. */
+  async createResumeUpload(userId: string, input: unknown): Promise<CreateResumeUploadResult> {
+    const existing = await new ApplicationsRepository(userId).findMine();
+    if (existing?.status === "submitted") return { ok: false, reason: "already_submitted" };
+
+    const result = await new ResumeService(userId).createUpload(input);
+    if (!result.ok) return { ok: false, reason: "invalid_input", message: result.message };
+    return { ok: true, upload: result.upload };
+  }
+
+  /**
+   * Verifies an uploaded resume, attaches it to the draft, and deletes the one it replaces.
+   * Rejected uploads are deleted.
+   */
+  async attachResume(userId: string, input: unknown): Promise<AttachResumeResult> {
+    const resumes = new ResumeService(userId);
+    const parsed = resumes.parseKey(input);
+    if (!parsed.ok) return { ok: false, reason: "invalid_input", message: parsed.message };
+    const key = parsed.value;
+
+    const repository = new ApplicationsRepository(userId);
+    const existing = await repository.findMine();
+
+    // Already attached (a retried request).
+    if (existing?.resume_key === key) return { ok: true, application: toApplication(existing) };
+
+    if (existing?.status === "submitted") {
+      await resumes.remove(key);
+      return { ok: false, reason: "already_submitted" };
+    }
+
+    const problem = await resumes.verify(key);
+    if (problem) {
+      await resumes.remove(key);
+      return { ok: false, reason: "invalid_file", message: problem };
+    }
+
+    if (!existing) await repository.ensureDraft();
+    const row = await repository.updateResumeKey(key);
+    if (!row) {
+      // Submitted in the meantime.
+      await resumes.remove(key);
+      return { ok: false, reason: "already_submitted" };
+    }
+
+    const previous = row.previous_resume_key;
+    if (previous && previous !== key) await resumes.remove(previous);
+    return { ok: true, application: toApplication(row) };
+  }
+
+  private async write<S extends ApplicationStep>(
+    repository: ApplicationsRepository,
+    step: S,
+    input: unknown,
+    isFirstSave: boolean
+  ): Promise<SaveStepResult> {
+    const parsed = parseStep(step, input);
+    if (!parsed.ok) return { ok: false, reason: "invalid_input", message: parsed.message };
+
+    if (isFirstSave) await repository.ensureDraft();
+    const row = await WRITERS[step](repository, parsed.value);
+
+    // The only way an update matches nothing is a submit landing in between.
+    if (!row) return { ok: false, reason: "already_submitted" };
+    return { ok: true, application: toApplication(row) };
+  }
+}
+
+/** Shared instance for route handlers. */
+export const applicationService = new ApplicationService();

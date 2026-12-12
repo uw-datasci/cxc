@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { ProfileFields } from "@/components/auth/ProfileFields";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
+import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
+import { StepNav } from "@/components/portal/StepNav";
 import { getAuthContext } from "@/lib/auth/guard";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 
 export const metadata: Metadata = { title: "Verify your email" };
 
@@ -21,20 +18,15 @@ export default async function VerifyEmailPage() {
    */
   const ctx = await getAuthContext();
   if (!ctx) redirect("/sign-in");
-  if (ctx.emailVerified) redirect("/");
+  if (ctx.emailVerified) redirect(APPLICATION_ROUTES.personal);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Check your email</CardTitle>
-        <CardDescription>
-          We sent a 6-digit code to <span className="text-foreground">{ctx.email}</span>. It
-          expires in 5 minutes.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <VerifyEmailForm email={ctx.email} />
-      </CardContent>
-    </Card>
+    <>
+      {/* Step 1, inert, as the backdrop of the verification dialog (Figma "Step 1.2"). */}
+      <ApplicationStepContent step={1} nav={<StepNav backHref="/apply/welcome" pending />}>
+        <ProfileFields disabled />
+      </ApplicationStepContent>
+      <VerifyEmailForm email={ctx.email} redirectTo={APPLICATION_ROUTES.personal} />
+    </>
   );
 }
