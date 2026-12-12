@@ -11,7 +11,10 @@ export function FaqSection() {
       className="relative overflow-hidden py-10 lg:flex lg:min-h-svh lg:flex-col lg:py-[clamp(1.25rem,4svh,2.5rem)]"
     >
       <div className="shrink-0">
-        <SectionBar title="FREQUENTLY ASKED" titleClassName="text-header-sub sm:text-header-main" />
+        <SectionBar
+          title="FREQUENTLY ASKED"
+          titleClassName="text-header-sub sm:text-header-main"
+        />
       </div>
 
       {/* On desktop the questions fit one screen while they are all closed. */}

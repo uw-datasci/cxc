@@ -262,7 +262,8 @@ export function ProjectsCarousel({ className }: { className?: string }) {
 
   /** Resting the pointer on the focused card holds the track on it. */
   const onCardHover = (index: number, event: PointerEvent) => {
-    if (event.pointerType !== "mouse" || dragRef.current?.moved || !hoverArmedRef.current) return;
+    if (event.pointerType !== "mouse" || dragRef.current?.moved || !hoverArmedRef.current)
+      return;
     if (holdsRef.current.has("hover") || index !== focusedIndex(posRef.current, N)) return;
     holdsRef.current.add("hover");
     interact();
@@ -466,7 +467,12 @@ export function ProjectsCarousel({ className }: { className?: string }) {
         </div>
 
         <div className="mx-auto flex w-full max-w-xl shrink-0 items-center gap-4 px-6 pt-[clamp(0.75rem,3svh,2rem)]">
-          <Button variant="outline" size="icon" aria-label="Previous project" onClick={() => step(-1)}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Previous project"
+            onClick={() => step(-1)}
+          >
             <CaretLeftIcon weight="bold" />
           </Button>
 
@@ -477,7 +483,12 @@ export function ProjectsCarousel({ className }: { className?: string }) {
             </p>
           </div>
 
-          <Button variant="outline" size="icon" aria-label="Next project" onClick={() => step(1)}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Next project"
+            onClick={() => step(1)}
+          >
             <CaretRightIcon weight="bold" />
           </Button>
         </div>

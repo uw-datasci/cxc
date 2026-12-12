@@ -39,7 +39,7 @@ export function TeamMemberCard({ member }: Readonly<TeamMemberCardProps>) {
         className="absolute inset-0 bg-dark-grey/70 opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:transition-none"
       />
 
-      <figcaption className="absolute inset-x-0 bottom-0 flex flex-col p-4 text-lg text-background lg:p-[clamp(0.5rem,1.5svh,1rem)] lg:text-[clamp(0.75rem,1.8svh,1.125rem)] opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:bg-dark-grey/80 [@media(hover:none)]:opacity-100">
+      <figcaption className="absolute inset-x-0 bottom-0 flex flex-col p-4 text-lg text-background opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:transition-none lg:p-[clamp(0.5rem,1.5svh,1rem)] lg:text-[clamp(0.75rem,1.8svh,1.125rem)] [@media(hover:none)]:bg-dark-grey/80 [@media(hover:none)]:opacity-100">
         <span>{name}</span>
         <span>{role}</span>
       </figcaption>

@@ -23,7 +23,10 @@ interface CountdownPanelProps {
   className?: string;
 }
 
-export function CountdownPanel({ target = siteConfig.launchAt, className }: Readonly<CountdownPanelProps>) {
+export function CountdownPanel({
+  target = siteConfig.launchAt,
+  className,
+}: Readonly<CountdownPanelProps>) {
   const router = useRouter();
   const remaining = useCountdown(target);
   const isComplete = remaining?.isComplete === true;

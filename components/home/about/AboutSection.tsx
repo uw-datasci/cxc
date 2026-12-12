@@ -80,9 +80,9 @@ export function AboutSection() {
           <div className="ml-auto max-w-2xl text-right">
             <AccentHeading className="flex-row-reverse">A fresh new start</AccentHeading>
             <p className="mt-6 ml-auto max-w-133.5 font-mono text-base leading-snug sm:text-lg md:text-xl lg:mt-[clamp(0.75rem,2.5svh,1.5rem)] lg:text-[clamp(1rem,2.2svh,1.25rem)]">
-              Since last year&rsquo;s iteration of CxC, we&rsquo;ve decided to switch things
-              up and pivot to a full in-person weekend experience. Hackers who are familiar
-              with past CxCs can enjoy a change of pace with an eventful weekend of in-person
+              Since last year&rsquo;s iteration of CxC, we&rsquo;ve decided to switch things up
+              and pivot to a full in-person weekend experience. Hackers who are familiar with
+              past CxCs can enjoy a change of pace with an eventful weekend of in-person
               connections, workshops, sponsor networking events, and activities!
             </p>
           </div>
@@ -150,7 +150,9 @@ export function AboutSection() {
         <GridBackdrop style={place(294, 3033, 1079, 703, "bottom")} />
 
         <div className="absolute" style={place(100, 2193, 480)}>
-          <AccentHeading className="text-[clamp(1rem,2.81cqw,2.25rem)]">About CxC</AccentHeading>
+          <AccentHeading className="text-[clamp(1rem,2.81cqw,2.25rem)]">
+            About CxC
+          </AccentHeading>
         </div>
 
         <p
@@ -189,7 +191,6 @@ export function AboutSection() {
 
         <Chevrons style={place(779, 2851, 424, 59.81, "middle")} />
       </div>
-
     </section>
   );
 }
@@ -282,7 +283,7 @@ function HudMarkers() {
 
 function AccentHeading({ children, className }: Readonly<AccentHeadingProps>) {
   return (
-    <h2 className={cn("text-header-main flex items-center gap-5", className)}>
+    <h2 className={cn("flex items-center gap-5 text-header-main", className)}>
       <CaretRightIcon aria-hidden weight="fill" className="h-4 w-2 shrink-0 text-primary" />
       <span className="font-bold text-primary uppercase">{children}</span>
     </h2>

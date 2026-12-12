@@ -75,11 +75,7 @@ function makeGhost(src: string, at: Rect) {
  * flies from the card into the modal's image box while the panel is revealed outward from the
  * card's footprint, and closing plays the same thing in reverse back into the card.
  */
-export function ProjectModal({
-  project,
-  getOrigin,
-  onClosed,
-}: Readonly<ProjectModalProps>) {
+export function ProjectModal({ project, getOrigin, onClosed }: Readonly<ProjectModalProps>) {
   const panelRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
@@ -251,7 +247,6 @@ export function ProjectModal({
     // reads the same card, so re-running this on each one would wrongly tear the modal down.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
 
   return (
     <Dialog open onOpenChange={(next) => !next && close()}>
