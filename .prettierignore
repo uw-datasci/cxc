@@ -6,3 +6,8 @@ coverage/
 pnpm-lock.yaml
 .pnpm-store/
 migrations/
+pnpm-workspace.yaml
+.infisical.json
+.github/context/
+.claude/
+next-env.d.ts

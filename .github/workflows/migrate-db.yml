@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: "Type \"migrate\" to confirm running migrations"
+        description: 'Type "migrate" to confirm running migrations'
         required: true
   push:
     branches:

@@ -1,6 +1,7 @@
 # Copilot Instructions - Design System & Repository Organization
 
 ## Overview
+
 This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4, the CxC design system, and a structured file organization pattern. There is no `src/` directory; everything sits at the repo root. Follow these guidelines when generating or modifying files.
 
 ## Design System
@@ -8,6 +9,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
 **Before creating or editing any page, component, or style, read `.github/context/design-system.md`.** It is the canonical guide: token roles, contrast rules, typography, patterns, and a self-check. Values live in `app/globals.css`. Figma source: file `Vw3IyW4rgAoA2hysaFDRsd`, design system node `1256:24247`, reference page node `1169:14700`.
 
 ### Technology Stack
+
 - **Framework**: Next.js 16 (App Router)
 - **UI Library**: shadcn/ui (`radix-vega` style) on Radix primitives
 - **Styling**: Tailwind CSS v4, with tokens as CSS variables in `app/globals.css`
@@ -24,7 +26,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
    - `text-foreground` (BLACK) for text
    - `text-muted-foreground` (MID GREY) for captions
    - `border-border` (GRID GREY) for every line
-3. **`primary` is BLUE.** Use it for *the* main CTA of a view, section bars, active states, links, and accent headings, with `text-primary-foreground` (SMOKE) on top. Hover and pressed states use `bg-dark-blue`.
+3. **`primary` is BLUE.** Use it for _the_ main CTA of a view, section bars, active states, links, and accent headings, with `text-primary-foreground` (SMOKE) on top. Hover and pressed states use `bg-dark-blue`.
 4. **`secondary`, `muted`, and `accent` are SEMI GREY** — secondary buttons, subtle fills, hover backgrounds. `destructive` is for errors only.
 5. **Brand utilities** — only when no semantic token fits: `dark-blue` for hover, `navy` for deep emphasis, `dark-grey` for dark panels. `black` is `#101010`.
 6. **Never** use hex/rgb literals, arbitrary colours (`bg-[#…]`), Tailwind's default palette (`gray-*`, `blue-*`, `white`, …), gradients, or coloured shadows.
@@ -43,6 +45,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
 ### Styling Utilities
 
 1. **Utility Function**: Always use `cn()` from `@/lib/utils` to merge classNames:
+
    ```typescript
    import { cn } from "@/lib/utils"
    className={cn("base-classes", className)}
@@ -50,7 +53,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
 
 2. **Component Variants**: Use `class-variance-authority` (cva) for components with multiple variants:
    ```typescript
-   import { cva, type VariantProps } from "class-variance-authority"
+   import { cva, type VariantProps } from "class-variance-authority";
    ```
 
 ## Server & API Architecture
@@ -123,6 +126,7 @@ server/                    # Server-side code, organized by DOMAIN not by layer
 ### File Placement Rules
 
 #### UI Components (`components/ui/`)
+
 - **Purpose**: Generic, reusable design system components
 - **Examples**: Button, Card, Input, Dialog, Select, etc.
 - **Characteristics**:
@@ -134,6 +138,7 @@ server/                    # Server-side code, organized by DOMAIN not by layer
   - Export variants when using `cva`
 
 #### Feature Components (`components/[feature]/`)
+
 - **Purpose**: Business logic or feature-specific components
 - **Examples**: `SignInForm`, `HomeAuthActions`, `UserProfile`, `Dashboard`
 - **Characteristics**:
@@ -143,6 +148,7 @@ server/                    # Server-side code, organized by DOMAIN not by layer
   - Can be page-specific or reusable within a feature
 
 #### Server Code (`server/`)
+
 - **Purpose**: Server-side logic, data access, business logic
 - **Structure**: one folder per **domain**, never top-level layer trees
   - `{domain}/{domain}.repository.ts`: data access, extends `BaseRepository`, internal to the domain
@@ -156,20 +162,24 @@ server/                    # Server-side code, organized by DOMAIN not by layer
 - **Full spec**: `server/README.md`. For the end-to-end flow (route → service → repository → RLS), see `.github/context/server-architecture.md` and the "Server & API Architecture" section above
 
 #### Hooks (`lib/hooks/`)
+
 - **Purpose**: Reusable React hooks
 - **Naming**: `use[Name].ts` (e.g., `useAuth.ts`, `useDebounce.ts`)
 - **Usage**: Shared logic across multiple components
 
 #### Contexts (`lib/contexts/`)
+
 - **Purpose**: React Context for global state
 - **Naming**: `[Name]Context.tsx` (e.g., `AuthContext.tsx`)
 
 #### Providers (`lib/providers/`)
+
 - **Purpose**: Provider components that wrap the app
 - **Naming**: `[Name]Provider.tsx` (e.g., `AuthProvider.tsx`)
 - **Usage**: Wrap in root layout
 
 #### Types (`types/`)
+
 - **Purpose**: Shared TypeScript definitions
 - **Naming**: lowercase, by domain/resource (e.g., `user.ts`, `auth.ts`) — see `types/README.md`.
   The exported types inside remain PascalCase (`interface AuthContext`).
@@ -194,15 +204,17 @@ Always use TypeScript path aliases instead of relative imports. `@/*` maps to th
 - `@/types` → `types`
 
 **Good**:
+
 ```typescript
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 ```
 
 **Bad**:
+
 ```typescript
-import { Button } from "../../components/ui/button"
-import { cn } from "../../lib/utils"
+import { Button } from "../../components/ui/button";
+import { cn } from "../../lib/utils";
 ```
 
 ## Component Patterns
@@ -277,17 +289,18 @@ export { Component, componentVariants }
 ### Import Organization
 
 Order imports as follows:
+
 1. React and Next.js
 2. Third-party libraries
 3. Internal imports (using `@/` aliases)
 4. Type imports (use `import type`)
 
 ```typescript
-import { useState } from "react"
-import { CaretDownIcon } from "@phosphor-icons/react"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
-import type { AuthContext } from "@/types/auth"
+import { useState } from "react";
+import { CaretDownIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import type { AuthContext } from "@/types/auth";
 ```
 
 ## Best Practices
@@ -306,12 +319,15 @@ import type { AuthContext } from "@/types/auth"
 ## Adding New Components
 
 ### UI Components (shadcn/ui)
+
 ```bash
 pnpm ui:add [component-name]
 ```
+
 This will add the component to `components/ui/` following shadcn/ui patterns.
 
 ### Custom Components
+
 1. Determine if it's a UI component (generic, reusable) or feature component
 2. Place in appropriate directory:
    - UI component → `components/ui/`
@@ -322,17 +338,21 @@ This will add the component to `components/ui/` following shadcn/ui patterns.
 ## Common Patterns
 
 ### Client Components
-Mark components that use hooks, event handlers, or browser APIs:
-```typescript
-"use client"
 
-import { useState } from "react"
+Mark components that use hooks, event handlers, or browser APIs:
+
+```typescript
+"use client";
+
+import { useState } from "react";
 ```
 
 ### Server Components
+
 Default in Next.js App Router. Use for data fetching, no client-side JavaScript needed.
 
 ### API Routes
+
 Place in `app/api/[route]/route.ts`. All routes go through the Raft SDK
 (`@uw-datasci/raft`) — **never** construct `NextResponse`/`Response` by hand, and never
 wrap the whole handler in a try/catch. Full contract: `.github/context/raft-reference.md`.
@@ -340,34 +360,35 @@ wrap the whole handler in a try/catch. Full contract: `.github/context/raft-refe
 Guarded routes use `withAuth`, which applies `withRaft` internally:
 
 ```typescript
-import { RaftResponse } from "@uw-datasci/raft"
-import { withAuth } from "@/lib/auth/guard"
-import type { AuthContext } from "@/types/auth"
+import { RaftResponse } from "@uw-datasci/raft";
+import { withAuth } from "@/lib/auth/guard";
+import type { AuthContext } from "@/types/auth";
 
 async function handler(_request: Request, _context: unknown, auth: AuthContext) {
-  return RaftResponse.ok({ userId: auth.userId })
+  return RaftResponse.ok({ userId: auth.userId });
 }
 
-export const GET = withAuth(handler, { roles: ["organizer"] })
+export const GET = withAuth(handler, { roles: ["organizer"] });
 ```
 
 Public routes wrap themselves:
 
 ```typescript
-import { withRaft, RaftResponse } from "@uw-datasci/raft"
+import { withRaft, RaftResponse } from "@uw-datasci/raft";
 
 export const GET = withRaft(async (request, { params }) => {
-  const { id } = await params            // Next 16: params is a Promise
-  if (!id) return RaftResponse.badRequest("id is required")
+  const { id } = await params; // Next 16: params is a Promise
+  if (!id) return RaftResponse.badRequest("id is required");
 
-  const event = await new EventService(id).get()   // throws → auto 500 + quarantine
-  if (!event) return RaftResponse.notFound("Event not found")
+  const event = await new EventService(id).get(); // throws → auto 500 + quarantine
+  if (!event) return RaftResponse.notFound("Event not found");
 
-  return RaftResponse.ok(event)
-})
+  return RaftResponse.ok(event);
+});
 ```
 
 Two things to know:
+
 - Use `RaftResponse.badRequest()` / `.forbidden()` for expected 4xx outcomes. Throwing
   `ApiError("...", 400)` does **not** produce a 400 — `withRaft` quarantines everything
   it catches and returns a 500 regardless of `statusCode`.
@@ -395,4 +416,3 @@ Two things to know:
 5. **Does this need global state?**
    - Context → `lib/contexts/`
    - Provider → `lib/providers/`
-

@@ -31,10 +31,10 @@ yourself. `APP_NAME` is the Infisical folder to read from (`cxc`).
 `pnpm install` sets up [husky](https://typicode.github.io/husky/) hooks that mirror the CI
 Quality Gate, so problems surface before a PR does:
 
-| Hook | Runs | Time |
-| --- | --- | --- |
+| Hook       | Runs                                                                                                                       | Time          |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | pre-commit | `lint-staged` (prettier `--write` + `eslint --fix` on staged `.ts`/`.tsx`, re-staged automatically), then `pnpm typecheck` | a few seconds |
-| pre-push | `pnpm check`: lint, typecheck, then `next build` (secrets injected from Infisical) | ~15–30s |
+| pre-push   | `pnpm check`: lint, typecheck, then `next build` (secrets injected from Infisical)                                         | ~15–30s       |
 
 Run `pnpm check` yourself at any time. Skip a hook once with `git commit --no-verify` or
 `git push --no-verify`. Don't run `pnpm ci`: that's pnpm's built-in clean install, and it deletes
@@ -81,12 +81,12 @@ fits each role, contrast rules, typography, patterns, and do/don'ts.
 
 Every major coding agent picks up the design and server rules automatically:
 
-| Tool | Reads |
-| --- | --- |
-| Claude Code | `CLAUDE.md`, which imports `AGENTS.md` |
-| Codex | `AGENTS.md` |
-| Cursor | `AGENTS.md`, plus the rules in `.cursor/rules/`, auto-attached by file: `design-system.mdc` for UI, `server-architecture.mdc` for API and server code |
-| GitHub Copilot | `.github/copilot-instructions.md` (and `AGENTS.md` in agent mode) |
+| Tool           | Reads                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code    | `CLAUDE.md`, which imports `AGENTS.md`                                                                                                                |
+| Codex          | `AGENTS.md`                                                                                                                                           |
+| Cursor         | `AGENTS.md`, plus the rules in `.cursor/rules/`, auto-attached by file: `design-system.mdc` for UI, `server-architecture.mdc` for API and server code |
+| GitHub Copilot | `.github/copilot-instructions.md` (and `AGENTS.md` in agent mode)                                                                                     |
 
 Each of those files carries short cheat sheets and points the agent to the full guides in
 `.github/context/`. For anything bigger than a small tweak, name the guide in your prompt.

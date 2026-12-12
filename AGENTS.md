@@ -23,7 +23,7 @@ It is the canonical guide to the CxC design system. The values live in `app/glob
    - `text-foreground` (BLACK) for text
    - `text-muted-foreground` (MID GREY) for captions
    - `border-border` (GRID GREY) for every line
-3. **`primary` is BLUE.** Use it for *the* main CTA of a view, section bars, active states,
+3. **`primary` is BLUE.** Use it for _the_ main CTA of a view, section bars, active states,
    links, and accent headings, with `text-primary-foreground` (SMOKE) on top. Hover and
    pressed states use `bg-dark-blue`.
 4. **`secondary`, `muted`, and `accent` are SEMI GREY** — secondary buttons, subtle fills,
