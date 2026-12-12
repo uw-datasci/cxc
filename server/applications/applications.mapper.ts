@@ -26,8 +26,9 @@ export function toApplication(row: ApplicationRow): Application {
       dietaryRestrictions: row.dietary_restrictions,
       gender: row.gender,
       tshirtSize: row.tshirt_size,
-      hackathonExperience: row.hackathon_experience.filter((item): item is HackathonExperience =>
-        (HACKATHON_EXPERIENCE as readonly string[]).includes(item)
+      hackathonExperience: row.hackathon_experience.filter(
+        (item): item is HackathonExperience =>
+          (HACKATHON_EXPERIENCE as readonly string[]).includes(item)
       ),
       hackathonsAttended: row.hackathons_attended,
       skills: row.skills.filter((item): item is Skill =>
