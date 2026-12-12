@@ -16,6 +16,16 @@ pnpm install
 Put the export in your shell profile so it persists. CI supplies the token on its own,
 via `actions/setup-node` in `nexus-workflows`.
 
+## Secrets
+
+Copy `.env.example` to `.env` and fill in an Infisical machine identity
+(`INFISICAL_CLIENT_ID` / `INFISICAL_CLIENT_SECRET`), or leave those blank to log in as
+yourself. `APP_NAME` is the Infisical folder to read from (`cxc`).
+
+`pnpm dev` and `pnpm check` inject secrets at runtime with `infisical run`
+(`scripts/with-secrets.js`), so they are never written to disk. If you still have a
+`.env.local` from the old `pnpm pull-secrets`, delete it.
+
 ## Git hooks
 
 `pnpm install` sets up [husky](https://typicode.github.io/husky/) hooks that mirror the CI
@@ -24,7 +34,7 @@ Quality Gate, so problems surface before a PR does:
 | Hook | Runs | Time |
 | --- | --- | --- |
 | pre-commit | `lint-staged` (prettier `--write` + `eslint --fix` on staged `.ts`/`.tsx`, re-staged automatically), then `pnpm typecheck` | a few seconds |
-| pre-push | `pnpm check`: lint, typecheck, then `next build` (uses your `.env.local`) | ~15–30s |
+| pre-push | `pnpm check`: lint, typecheck, then `next build` (secrets injected from Infisical) | ~15–30s |
 
 Run `pnpm check` yourself at any time. Skip a hook once with `git commit --no-verify` or
 `git push --no-verify`. Don't run `pnpm ci`: that's pnpm's built-in clean install, and it deletes
