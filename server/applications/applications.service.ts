@@ -1,11 +1,14 @@
 import "server-only";
 
+import { ResumeService } from "@/server/resumes/resumes.service";
 import type { Application, ApplicationStep } from "@/types/application";
 
 import { toApplication } from "./applications.mapper";
 import { ApplicationsRepository } from "./applications.repository";
 import type {
   ApplicationRow,
+  AttachResumeResult,
+  CreateResumeUploadResult,
   SaveStepResult,
   StepValues,
   SubmitResult,
@@ -38,8 +41,20 @@ class ApplicationService {
     return row && toApplication(row);
   }
 
+  /**
+   * Required fields still blank on `application`, keyed as in a refused submit's `missing`
+   * (e.g. `"personal.university"`). Lets the review step flag gaps before submitting.
+   */
+  missingFields(application: Application): string[] {
+    return missingRequiredFields(application);
+  }
+
   /** Saves one step of the user's draft, creating the draft on first save. */
-  async saveStep(userId: string, step: ApplicationStep, input: unknown): Promise<SaveStepResult> {
+  async saveStep(
+    userId: string,
+    step: ApplicationStep,
+    input: unknown
+  ): Promise<SaveStepResult> {
     const repository = new ApplicationsRepository(userId);
 
     const existing = await repository.findMine();
@@ -61,6 +76,56 @@ class ApplicationService {
 
     const row = await repository.markSubmitted();
     if (!row) return { ok: false, reason: "already_submitted" };
+    return { ok: true, application: toApplication(row) };
+  }
+
+  /** Returns a presigned resume upload URL; {@link attachResume} confirms the upload. */
+  async createResumeUpload(userId: string, input: unknown): Promise<CreateResumeUploadResult> {
+    const existing = await new ApplicationsRepository(userId).findMine();
+    if (existing?.status === "submitted") return { ok: false, reason: "already_submitted" };
+
+    const result = await new ResumeService(userId).createUpload(input);
+    if (!result.ok) return { ok: false, reason: "invalid_input", message: result.message };
+    return { ok: true, upload: result.upload };
+  }
+
+  /**
+   * Verifies an uploaded resume, attaches it to the draft, and deletes the one it replaces.
+   * Rejected uploads are deleted.
+   */
+  async attachResume(userId: string, input: unknown): Promise<AttachResumeResult> {
+    const resumes = new ResumeService(userId);
+    const parsed = resumes.parseKey(input);
+    if (!parsed.ok) return { ok: false, reason: "invalid_input", message: parsed.message };
+    const key = parsed.value;
+
+    const repository = new ApplicationsRepository(userId);
+    const existing = await repository.findMine();
+
+    // Already attached (a retried request).
+    if (existing?.resume_key === key) return { ok: true, application: toApplication(existing) };
+
+    if (existing?.status === "submitted") {
+      await resumes.remove(key);
+      return { ok: false, reason: "already_submitted" };
+    }
+
+    const problem = await resumes.verify(key);
+    if (problem) {
+      await resumes.remove(key);
+      return { ok: false, reason: "invalid_file", message: problem };
+    }
+
+    if (!existing) await repository.ensureDraft();
+    const row = await repository.updateResumeKey(key);
+    if (!row) {
+      // Submitted in the meantime.
+      await resumes.remove(key);
+      return { ok: false, reason: "already_submitted" };
+    }
+
+    const previous = row.previous_resume_key;
+    if (previous && previous !== key) await resumes.remove(previous);
     return { ok: true, application: toApplication(row) };
   }
 

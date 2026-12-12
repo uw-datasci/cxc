@@ -4,11 +4,15 @@ import { useState } from "react";
 
 import { authClient } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface SocialButtonsProps {
   /** Where to land after the provider redirects back. */
   callbackURL?: string;
   disabled?: boolean;
+  /** Layout of the button row, e.g. a two-column grid. Defaults to a stack. */
+  className?: string;
+  buttonClassName?: string;
 }
 
 const PROVIDERS = [
@@ -16,7 +20,12 @@ const PROVIDERS = [
   { id: "github", label: "Continue with GitHub" },
 ] as const;
 
-export function SocialButtons({ callbackURL = "/", disabled }: Readonly<SocialButtonsProps>) {
+export function SocialButtons({
+  callbackURL = "/",
+  disabled,
+  className,
+  buttonClassName,
+}: Readonly<SocialButtonsProps>) {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,17 +44,20 @@ export function SocialButtons({ callbackURL = "/", disabled }: Readonly<SocialBu
 
   return (
     <div className="flex flex-col gap-2">
-      {PROVIDERS.map((provider) => (
-        <Button
-          key={provider.id}
-          type="button"
-          variant="outline"
-          disabled={disabled || pending !== null}
-          onClick={() => signInWith(provider.id)}
-        >
-          {pending === provider.id ? "Redirecting…" : provider.label}
-        </Button>
-      ))}
+      <div className={cn("flex flex-col gap-2", className)}>
+        {PROVIDERS.map((provider) => (
+          <Button
+            key={provider.id}
+            type="button"
+            variant="outline"
+            disabled={disabled || pending !== null}
+            onClick={() => signInWith(provider.id)}
+            className={buttonClassName}
+          >
+            {pending === provider.id ? "Redirecting…" : provider.label}
+          </Button>
+        ))}
+      </div>
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">

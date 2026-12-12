@@ -23,7 +23,7 @@ server/
 
 Add new domains by creating a folder and the two files above.
 
-`shared/` is the one folder that is **not** a domain. It holds infrastructure the domains build on — currently `base.repository.ts` and `rate-limit.ts`. Keep it small: anything that belongs to a feature belongs in that feature's folder instead.
+`shared/` is the one folder that is **not** a domain. It holds infrastructure the domains build on — currently `base.repository.ts`, `rate-limit.ts`, and `storage.ts` (the `StorageService` base class every file-storage feature extends; see `.github/context/server-architecture.md` §4.2). Keep it small: anything that belongs to a feature belongs in that feature's folder instead.
 
 `email/` is the other piece of shared infrastructure. `email.service.ts` exports an `emailService` singleton that renders a React Email template and sends it through the Resend client in `config/resend.ts`; `email.theme.ts` holds the resolved brand colors, and `templates/` holds one file per email. Domain services build their template and call `emailService.send(...)` rather than importing Resend themselves.
 

@@ -3,6 +3,7 @@ import type {
   PersonalStep,
   ProfileStep,
   QuestionsStep,
+  ResumeUploadTicket,
 } from "@/types/application";
 
 /** Row shape of `application`. */
@@ -47,12 +48,29 @@ export type SubmitResult =
   | { ok: false; reason: "not_started" | "already_submitted" }
   | { ok: false; reason: "incomplete"; missing: string[] };
 
-/** Outcome of parsing untrusted input: the typed value, or a message for the client. */
-export type Parsed<T> = { ok: true; value: T } | { ok: false; message: string };
+export type { Parsed } from "@/server/shared/storage";
+
+/** Step 2 as saved through the step endpoint; `resumeKey` is owned by the resume upload. */
+export type PersonalStepInput = Omit<PersonalStep, "resumeKey">;
 
 /** The parsed payload for each saveable step. */
 export interface StepValues {
   profile: ProfileStep;
-  personal: PersonalStep;
+  personal: PersonalStepInput;
   questions: QuestionsStep;
+}
+
+export type CreateResumeUploadResult =
+  | { ok: true; upload: ResumeUploadTicket }
+  | { ok: false; reason: "invalid_input"; message: string }
+  | { ok: false; reason: "already_submitted" };
+
+export type AttachResumeResult =
+  | { ok: true; application: Application }
+  | { ok: false; reason: "invalid_input" | "invalid_file"; message: string }
+  | { ok: false; reason: "already_submitted" };
+
+/** `application` after a resume update, with the key it replaced. */
+export interface ResumeUpdateRow extends ApplicationRow {
+  previous_resume_key: string | null;
 }
