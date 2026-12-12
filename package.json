@@ -8,9 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "pnpm lint && pnpm typecheck && node scripts/with-secrets.js -- next build",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && node scripts/with-secrets.js -- next build",
     "ui:add": "node scripts/ui-add.mjs",
     "migrate": "node scripts/migrate.js",
     "migrate:down": "node scripts/migrate.js down",
@@ -23,7 +24,8 @@
     "*.{ts,tsx}": [
       "prettier --write",
       "eslint --fix --no-warn-ignored"
-    ]
+    ],
+    "*.{js,mjs,cjs,json,md,yml,yaml,css}": "prettier --write"
   },
   "dependencies": {
     "@neondatabase/auth": "0.7.0-beta",

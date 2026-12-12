@@ -35,7 +35,7 @@ jobs:
     with:
       node-version: ${{ needs.setup.outputs.node-version }}
       pnpm-version: ${{ needs.setup.outputs.pnpm-version }}
-      lint-command: pnpm lint
+      lint-command: pnpm lint && pnpm format:check
       typecheck-command: pnpm typecheck
 
   build:

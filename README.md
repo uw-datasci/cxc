@@ -31,14 +31,14 @@ yourself. `APP_NAME` is the Infisical folder to read from (`cxc`).
 `pnpm install` sets up [husky](https://typicode.github.io/husky/) hooks that mirror the CI
 Quality Gate, so problems surface before a PR does:
 
-| Hook       | Runs                                                                                                                       | Time          |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| pre-commit | `lint-staged` (prettier `--write` + `eslint --fix` on staged `.ts`/`.tsx`, re-staged automatically), then `pnpm typecheck` | a few seconds |
-| pre-push   | `pnpm check`: lint, typecheck, then `next build` (secrets injected from Infisical)                                         | ~15–30s       |
+| Hook       | Runs                                                                                                                                           | Time          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| pre-commit | `lint-staged` (prettier `--write` on staged files, plus `eslint --fix` on staged `.ts`/`.tsx`, re-staged automatically), then `pnpm typecheck` | a few seconds |
+| pre-push   | `pnpm check`: prettier `--check`, lint, typecheck, then `next build` (secrets injected from Infisical)                                         | ~15–30s       |
 
-Run `pnpm check` yourself at any time. Skip a hook once with `git commit --no-verify` or
-`git push --no-verify`. Don't run `pnpm ci`: that's pnpm's built-in clean install, and it deletes
-`node_modules`.
+Run `pnpm check` yourself at any time, and `pnpm format` to format the whole repo. Skip a hook
+once with `git commit --no-verify` or `git push --no-verify` (CI still runs the same checks).
+Don't run `pnpm ci`: that's pnpm's built-in clean install, and it deletes `node_modules`.
 
 **GitHub Desktop / VS Code Source Control.** The hooks run there too. On macOS, GUI apps don't
 load your shell profile, so if Node or pnpm comes from nvm, fnm, or `PNPM_HOME`, the hook fails
