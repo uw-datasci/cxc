@@ -1,0 +1,139 @@
+import type { HackathonExperience, QuestionsStep, Skill } from "@/types/application";
+
+/** Routes of the application portal, in flow order. Step 1 is `/sign-up` (auth group). */
+export const APPLICATION_ROUTES = {
+  personal: "/apply/personal",
+  questions: "/apply/questions",
+  review: "/apply/review",
+  submitted: "/apply/submitted",
+} as const;
+
+/**
+ * Where "Go to dashboard" leads after submitting. There is no applicant dashboard route
+ * yet, so this is the site root until one exists.
+ */
+export const DASHBOARD_PATH = "/";
+
+/** `?from=review` on a step page sends "Continue" back to the review step. */
+export const FROM_REVIEW_PARAM = "from";
+export const FROM_REVIEW_VALUE = "review";
+
+/** Server-side cap on short text fields (`MAX_SHORT_LENGTH` in applications.validation). */
+export const MAX_SHORT_LENGTH = 200;
+/** Server-side cap on an answer's characters (`MAX_ANSWER_CHARS` in applications.validation). */
+export const MAX_ANSWER_CHARS = 4000;
+
+/** Suggestions for the University field; any other school can still be typed in. */
+export const UNIVERSITY_SUGGESTIONS = [
+  "University of Waterloo",
+  "Wilfrid Laurier University",
+  "University of Toronto",
+  "Toronto Metropolitan University",
+  "York University",
+  "McMaster University",
+  "Western University",
+  "Queen's University",
+  "University of Ottawa",
+  "Carleton University",
+  "University of Guelph",
+  "McGill University",
+  "Concordia University",
+  "University of British Columbia",
+  "Simon Fraser University",
+  "University of Alberta",
+  "University of Calgary",
+] as const;
+
+export const YEAR_OPTIONS = [
+  "1st year",
+  "2nd year",
+  "3rd year",
+  "4th year",
+  "5th year or above",
+  "Graduate student",
+  "Other",
+] as const;
+
+export const ETHNICITY_OPTIONS = [
+  "Black or African",
+  "East Asian",
+  "South Asian",
+  "Southeast Asian",
+  "Middle Eastern or North African",
+  "Hispanic or Latin American",
+  "Indigenous",
+  "White",
+  "Multiple ethnicities",
+  "Other",
+  "Prefer not to say",
+] as const;
+
+export const DIETARY_OPTIONS = [
+  "None",
+  "Vegetarian",
+  "Vegan",
+  "Halal",
+  "Kosher",
+  "Gluten-free",
+  "Lactose intolerant",
+  "Nut allergy",
+  "Other",
+] as const;
+
+export const GENDER_OPTIONS = [
+  "Woman",
+  "Man",
+  "Non-binary",
+  "Other",
+  "Prefer not to say",
+] as const;
+
+export const TSHIRT_SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL"] as const;
+
+export const HACKATHONS_ATTENDED_OPTIONS = ["0", "1-2", "3-5", "6+"] as const;
+
+export const HACKATHON_EXPERIENCE_LABELS: Record<HackathonExperience, string> = {
+  none: "None",
+  hacker: "Hacker",
+  judge: "Judge",
+  mentor: "Mentor",
+  organizer: "Organizer",
+};
+
+export const SKILL_LABELS: Record<Skill, string> = {
+  data_analysis: "Data analysis",
+  data_visualization: "Data visualization",
+  machine_learning: "Machine learning / AI",
+  programming: "Programming",
+  ui_ux_design: "UI/UX design",
+  project_management: "Project management",
+};
+
+/** The four application questions of Step 3, in order. */
+export const APPLICATION_QUESTIONS: readonly { key: keyof QuestionsStep; prompt: string }[] = [
+  { key: "goals", prompt: "What are you hoping to learn or gain from the experience?" },
+  { key: "project", prompt: "Tell us about a project you’re proud of." },
+  { key: "challenge", prompt: "Describe a challenge you’ve faced and how you approached it." },
+  { key: "funFact", prompt: "Tell us a fun fact about yourself." },
+];
+
+/** Human names for the keys `POST /api/applications/submit` returns in `missing`. */
+export const REQUIRED_FIELD_LABELS: Record<string, string> = {
+  "profile.firstName": "First name",
+  "profile.lastName": "Last name",
+  "personal.university": "University",
+  "personal.program": "Program",
+  "personal.yearOfStudy": "Year",
+  "personal.dietaryRestrictions": "Dietary restrictions",
+  "personal.tshirtSize": "T-shirt size",
+  "personal.hackathonExperience": "Prior hackathon experience",
+  "personal.hackathonsAttended": "Hackathons attended",
+  "personal.skills": "Your strongest skills",
+  "personal.discord": "Discord",
+  "personal.github": "GitHub",
+  "personal.resumeKey": "Resume",
+  "questions.goals": "Question 1",
+  "questions.project": "Question 2",
+  "questions.challenge": "Question 3",
+  "questions.funFact": "Question 4",
+};

@@ -5,27 +5,76 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SocialButtons } from "./SocialButtons";
+import { stashPendingProfile } from "@/lib/auth/pending-profile";
+import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
+import { StepNav } from "@/components/portal/StepNav";
+import { ProfileFields, type ProfileField, type ProfileFieldErrors } from "./ProfileFields";
 
-export function SignUpForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string }>) {
+const FORM_ID = "sign-up-form";
+
+/** Matches the minimum enforced on reset (see ResetPasswordForm). */
+const MIN_PASSWORD_LENGTH = 8;
+
+/** A light shape check; the auth server is the real judge of an address. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type SignUpValues = Record<ProfileField, string>;
+
+function readValues(form: HTMLFormElement): SignUpValues {
+  const data = new FormData(form);
+  const text = (name: ProfileField) => String(data.get(name) ?? "");
+  return {
+    firstName: text("firstName").trim(),
+    lastName: text("lastName").trim(),
+    preferredName: text("preferredName").trim(),
+    email: text("email").trim(),
+    // Not trimmed: spaces are legitimate password characters.
+    password: text("password"),
+  };
+}
+
+function validate(values: SignUpValues): ProfileFieldErrors {
+  const errors: ProfileFieldErrors = {};
+  if (!values.firstName) errors.firstName = "Enter your first name.";
+  if (!values.lastName) errors.lastName = "Enter your last name.";
+  if (!values.email) errors.email = "Enter your email address.";
+  else if (!EMAIL_PATTERN.test(values.email)) errors.email = "Enter a valid email address.";
+  if (values.password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+  }
+  return errors;
+}
+
+/**
+ * Step 1 of the application: "Let's get started" (Figma "Step 1.1"). Renders the whole step,
+ * not just the form, because "Continue" in the pinned {@link StepNav} submits it.
+ */
+export function SignUpForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    const values = readValues(event.currentTarget);
+    const invalid = validate(values);
+    setFieldErrors(invalid);
+    const firstInvalid = Object.keys(invalid)[0];
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
+
     setPending(true);
     setError(null);
 
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get("email"));
+    const { firstName, lastName, preferredName, email, password } = values;
     const { error: signUpError } = await authClient.signUp.email({
-      name: String(form.get("name")),
+      name: `${firstName} ${lastName}`,
       email,
-      password: String(form.get("password")),
+      password,
     });
 
     if (signUpError) {
@@ -33,6 +82,9 @@ export function SignUpForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
       setPending(false);
       return;
     }
+
+    // Saved to the application once the address is verified; see pending-profile.ts.
+    stashPendingProfile({ firstName, lastName, preferredName: preferredName || null });
 
     /**
      * Sign-up leaves the user signed in but unverified, so the code is
@@ -53,64 +105,49 @@ export function SignUpForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
     router.refresh();
   }
 
+  /** Clears a field's error as soon as the user edits it. */
+  function onInput(event: React.FormEvent<HTMLFormElement>) {
+    const name = (event.target as HTMLInputElement).name as ProfileField;
+    if (!fieldErrors[name]) return;
+    setFieldErrors((current) => {
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  }
+
   return (
-    <div className="flex flex-col gap-6">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="name">Name</Label>
-          <Input id="name" name="name" autoComplete="name" required disabled={pending} />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            disabled={pending}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            disabled={pending}
-          />
-        </div>
+    <ApplicationStepContent
+      step={1}
+      nav={
+        <StepNav
+          backHref="/apply/welcome"
+          formId={FORM_ID}
+          pending={pending}
+          continueLabel={pending ? "Creating account…" : "Continue"}
+        />
+      }
+    >
+      {/* noValidate: validate() gives per-field messages instead of browser bubbles. */}
+      <form id={FORM_ID} onSubmit={onSubmit} onInput={onInput} noValidate>
+        <ProfileFields errors={fieldErrors} disabled={pending} />
 
         {error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="mt-6 text-sm text-destructive">
             {error}
           </p>
         ) : null}
-
-        <Button type="submit" disabled={pending}>
-          {pending ? "Creating account…" : "Create account"}
-        </Button>
       </form>
 
-      <div className="flex items-center gap-3">
-        <span className="h-px flex-1 bg-border" />
-        <span className="text-xs text-muted-foreground uppercase">or</span>
-        <span className="h-px flex-1 bg-border" />
-      </div>
-
-      <SocialButtons callbackURL={redirectTo} disabled={pending} />
-
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="mt-8 text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/sign-in" className="text-foreground underline underline-offset-4">
+        <Link
+          href="/sign-in"
+          className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue"
+        >
           Sign in
         </Link>
       </p>
-    </div>
+    </ApplicationStepContent>
   );
 }

@@ -25,3 +25,26 @@ export const serverConfig = {
   resendApiKey: requireEnv("RESEND_API_KEY"),
   resendFromEmail: requireEnv("RESEND_FROM_EMAIL"),
 } as const;
+
+export interface StorageConfig {
+  accessKeyId: string;
+  endpoint: string;
+  region: string;
+  secretAccessKey: string;
+}
+
+let storageConfig: StorageConfig | undefined;
+
+/**
+ * Neon Object Storage credentials, read on first use so the app boots without them.
+ * Buckets are named in code by each `StorageService` subclass.
+ */
+export function getStorageConfig(): StorageConfig {
+  storageConfig ??= {
+    accessKeyId: requireEnv("AWS_ACCESS_KEY_ID"),
+    endpoint: requireEnv("AWS_ENDPOINT_URL_S3"),
+    region: requireEnv("AWS_REGION"),
+    secretAccessKey: requireEnv("AWS_SECRET_ACCESS_KEY"),
+  };
+  return storageConfig;
+}
