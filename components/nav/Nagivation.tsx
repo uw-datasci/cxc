@@ -102,6 +102,29 @@ export function Nav() {
         </NavigationMenu>
 
         <MobileNav />
+
+        {/* MLH trust badge: hangs from the top edge, taller than the bar, so it also slides
+            its own height when the header hides. */}
+        <a
+          id="mlh-trust-badge"
+          className={[
+            "block w-15 shrink-0 self-start transition-transform duration-300 ease-out motion-reduce:transition-none sm:w-20 lg:w-25",
+            isVisible ? "translate-y-0" : "-translate-y-full",
+          ].join(" ")}
+          href="https://www.mlh.com/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=gray"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Image
+            src="https://logged-assets.s3.amazonaws.com/trust-badge/2027/mlh-trust-badge-2027-gray.svg"
+            alt="Major League Hacking 2027 Hackathon Season"
+            width={393}
+            height={688}
+            unoptimized
+            priority
+            className="h-auto w-full"
+          />
+        </a>
       </div>
     </header>
   );
