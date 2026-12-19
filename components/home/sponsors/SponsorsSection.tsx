@@ -85,6 +85,7 @@ function SponsorTile({ sponsor, className }: Readonly<SponsorTileProps>) {
       <div className="absolute inset-1.5 bg-card sm:inset-2.5">
         <div className="absolute inset-[12%]">
           <GreyscaleImage
+            colourOnMobile
             src={sponsor.logo}
             alt={`${sponsor.name} (opens in a new tab)`}
             fill

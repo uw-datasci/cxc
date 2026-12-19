@@ -394,10 +394,10 @@ interface AboutPhotoProps extends DecorProps {
   sizes: string;
 }
 
-// A field photo in the site's drawing language: greyscale until hovered (or tapped, via the
-// hidden checkbox, on touch screens), framed by viewfinder corners over an offset BLUE block,
-// and uncovered by a BLUE wipe as it scrolls into view. The frames are close to 4:3; wider
-// shots are cropped to fit from the centre.
+// A field photo in the site's drawing language: greyscale until first hovered or tapped
+// (the hidden checkbox makes it tappable and focusable), framed by viewfinder corners over
+// an offset BLUE block, and uncovered by a BLUE wipe as it scrolls into view. The frames are
+// close to 4:3; wider shots are cropped to fit from the centre.
 function AboutPhoto({ photo, sizes, className, style }: Readonly<AboutPhotoProps>) {
   return (
     <figure style={style} className={cn("group absolute", className)}>
