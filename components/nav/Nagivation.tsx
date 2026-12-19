@@ -104,25 +104,34 @@ export function Nav() {
         <MobileNav />
 
         {/* MLH trust badge: hangs from the top edge, taller than the bar, so it also slides
-            its own height when the header hides. */}
+            its own height when the header hides. MLH has no badge in our BLUE, so the black
+            badge is recoloured: its black takes `--primary` (lighten keeps the white). A filter
+            is used because MLH's bucket sends no CORS headers, which rules out a CSS mask. */}
+        <svg aria-hidden className="absolute size-0">
+          <filter id="mlh-badge-primary" colorInterpolationFilters="sRGB">
+            <feFlood style={{ floodColor: "var(--primary)" }} />
+            <feComposite in2="SourceAlpha" operator="in" result="primary" />
+            <feBlend in="SourceGraphic" in2="primary" mode="lighten" />
+          </filter>
+        </svg>
         <a
           id="mlh-trust-badge"
           className={[
             "block w-15 shrink-0 self-start transition-transform duration-300 ease-out motion-reduce:transition-none sm:w-20 lg:w-25",
             isVisible ? "translate-y-0" : "-translate-y-full",
           ].join(" ")}
-          href="https://www.mlh.com/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=gray"
+          href="https://www.mlh.com/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=black"
           target="_blank"
           rel="noopener noreferrer"
         >
           <Image
-            src="https://logged-assets.s3.amazonaws.com/trust-badge/2027/mlh-trust-badge-2027-gray.svg"
+            src="https://logged-assets.s3.amazonaws.com/trust-badge/2027/mlh-trust-badge-2027-black.svg"
             alt="Major League Hacking 2027 Hackathon Season"
             width={393}
             height={688}
             unoptimized
             priority
-            className="h-auto w-full"
+            className="h-auto w-full [filter:url(#mlh-badge-primary)]"
           />
         </a>
       </div>
