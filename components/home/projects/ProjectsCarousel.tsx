@@ -466,51 +466,58 @@ export function ProjectsCarousel({ className }: { className?: string }) {
           ))}
         </div>
 
-        <div className="mx-auto flex w-full max-w-xl shrink-0 items-center gap-4 px-6 pt-[clamp(0.75rem,3svh,2rem)]">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Previous project"
-            onClick={() => step(-1)}
-          >
-            <CaretLeftIcon weight="bold" />
-          </Button>
+        <div className="shrink-0 -translate-y-[clamp(0.5rem,2svh,1.5rem)]">
+          <div className="mx-auto flex w-full max-w-xl items-center gap-4 px-6 pt-[clamp(0.75rem,3svh,2rem)]">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Previous project"
+              onClick={() => step(-1)}
+            >
+              <CaretLeftIcon weight="bold" />
+            </Button>
 
-          <div className="min-w-0 flex-1 text-center">
-            {/* Remounted per project, so each name decodes from scrambled glyphs. */}
-            <p className="truncate font-mono text-header-sub font-bold uppercase">
-              <ScrambleText key={focused.title} text={focused.title} duration={450} monospace />
-            </p>
+            <div className="min-w-0 flex-1 text-center">
+              {/* Remounted per project, so each name decodes from scrambled glyphs. */}
+              <p className="truncate font-mono text-header-sub font-bold uppercase">
+                <ScrambleText
+                  key={focused.title}
+                  text={focused.title}
+                  duration={450}
+                  monospace
+                />
+              </p>
+            </div>
+
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Next project"
+              onClick={() => step(1)}
+            >
+              <CaretRightIcon weight="bold" />
+            </Button>
           </div>
 
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Next project"
-            onClick={() => step(1)}
-          >
-            <CaretRightIcon weight="bold" />
-          </Button>
-        </div>
-
-        <div className="flex shrink-0 justify-center gap-1 pt-[clamp(0.25rem,1svh,0.75rem)]">
-          {PROJECTS.map((project, index) => (
-            <button
-              key={project.title}
-              type="button"
-              aria-label={`Show ${project.title}`}
-              aria-current={index === active ? "true" : undefined}
-              onClick={() => goTo(index, false)}
-              className="group/dot p-1.5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-            >
-              <span
-                className={cn(
-                  "block size-2.5 border-2 border-primary transition-colors motion-reduce:transition-none",
-                  index === active ? "bg-primary" : "group-hover/dot:bg-primary/40"
-                )}
-              />
-            </button>
-          ))}
+          <div className="flex justify-center gap-1 pt-[clamp(0.25rem,1svh,0.75rem)]">
+            {PROJECTS.map((project, index) => (
+              <button
+                key={project.title}
+                type="button"
+                aria-label={`Show ${project.title}`}
+                aria-current={index === active ? "true" : undefined}
+                onClick={() => goTo(index, false)}
+                className="group/dot p-1.5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <span
+                  className={cn(
+                    "block size-2.5 border-2 border-primary transition-colors motion-reduce:transition-none",
+                    index === active ? "bg-primary" : "group-hover/dot:bg-primary/40"
+                  )}
+                />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

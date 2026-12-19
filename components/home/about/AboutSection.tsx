@@ -12,6 +12,11 @@ interface AccentHeadingProps {
   className?: string;
 }
 
+interface Photo {
+  src: string;
+  alt: string;
+}
+
 interface Stat {
   value: number;
   prefix?: string;
@@ -56,6 +61,28 @@ const BELONG_COPY =
   "and build the project you\u2019ve always been dreaming of. With AI at the forefront of " +
   "the world recently, CxC is the perfect place for veterans and fledgling hackers to get " +
   "started!";
+
+const PHOTOS = {
+  judging: {
+    src: "/home/about-judging.webp",
+    alt: "Four hackers holding up CxC stickers",
+  },
+  food: {
+    src: "/home/about-food.webp",
+    alt: "CxC organizers posing beside the catered food tables",
+  },
+  gamesNight: {
+    src: "/home/about-games-night.webp",
+    alt: "Hackers playing a round of cards at the CxC games night",
+  },
+  ceremony: {
+    src: "/home/about-ceremony.webp",
+    alt: "Hackers with laptops watching the ceremony in a lecture hall",
+  },
+} as const satisfies Record<string, Photo>;
+
+// About 31% of the stage, which is the full viewport below lg and capped by height above it.
+const STAGE_PHOTO_SIZES = "(min-width: 640px) 32vw, 100vw";
 
 const STATS: Stat[] = [
   { value: 300, suffix: "+", label: "Participants" },
@@ -184,10 +211,26 @@ export function AboutSection() {
           style={place(-108.83, 2739.48, 921.46, 549.84, "middle")}
         />
 
-        <PhotoPlaceholder style={place(108, 3356, 392, 299.78, "bottom")} />
-        <PhotoPlaceholder style={place(800, 2207, 392, 299.78)} />
-        <PhotoPlaceholder style={place(109, 2701.7, 395, 302.07, "middle")} />
-        <PhotoPlaceholder style={place(429, 2847, 317.46, 242.78, "middle")} />
+        <AboutPhoto
+          photo={PHOTOS.ceremony}
+          sizes={STAGE_PHOTO_SIZES}
+          style={place(108, 3356, 392, 299.78, "bottom")}
+        />
+        <AboutPhoto
+          photo={PHOTOS.judging}
+          sizes={STAGE_PHOTO_SIZES}
+          style={place(800, 2207, 392, 299.78)}
+        />
+        <AboutPhoto
+          photo={PHOTOS.food}
+          sizes={STAGE_PHOTO_SIZES}
+          style={place(109, 2701.7, 395, 302.07, "middle")}
+        />
+        <AboutPhoto
+          photo={PHOTOS.gamesNight}
+          sizes="(min-width: 640px) 25vw, 100vw"
+          style={place(429, 2847, 317.46, 242.78, "middle")}
+        />
 
         <Chevrons style={place(779, 2851, 424, 59.81, "middle")} />
       </div>
@@ -210,11 +253,15 @@ function LowerCollageMobile() {
         <p className="mt-4 font-mono text-sm leading-snug">{ABOUT_COPY}</p>
       </div>
 
-      <PhotoPlaceholder className="relative aspect-4/3 w-full" />
+      <AboutPhoto photo={PHOTOS.judging} sizes="100vw" className="relative aspect-4/3 w-full" />
 
       <div className="flex gap-4">
-        <PhotoPlaceholder className="relative aspect-4/3 w-1/2" />
-        <PhotoPlaceholder className="relative aspect-4/3 w-1/2" />
+        <AboutPhoto photo={PHOTOS.food} sizes="50vw" className="relative aspect-4/3 w-1/2" />
+        <AboutPhoto
+          photo={PHOTOS.gamesNight}
+          sizes="50vw"
+          className="relative aspect-4/3 w-1/2"
+        />
       </div>
 
       <Chevrons className="relative mx-auto w-1/2" />
@@ -224,7 +271,11 @@ function LowerCollageMobile() {
         <p className="mt-4 font-mono text-sm leading-snug">{BELONG_COPY}</p>
       </div>
 
-      <PhotoPlaceholder className="relative aspect-4/3 w-full" />
+      <AboutPhoto
+        photo={PHOTOS.ceremony}
+        sizes="100vw"
+        className="relative aspect-4/3 w-full"
+      />
     </div>
   );
 }
@@ -336,13 +387,67 @@ function Chevrons({ className, style }: Readonly<DecorProps>) {
   );
 }
 
-// TODO: replace with event photography once supplied.
-function PhotoPlaceholder({ className, style }: Readonly<DecorProps>) {
+interface AboutPhotoProps extends DecorProps {
+  photo: Photo;
+  sizes: string;
+}
+
+// A field photo in the site's drawing language: greyscale until hovered (or tapped, via the
+// hidden checkbox, on touch screens), framed by viewfinder corners over an offset BLUE block,
+// and uncovered by a BLUE wipe as it scrolls into view. The frames are close to 4:3; wider
+// shots are cropped to fit from the centre.
+function AboutPhoto({ photo, sizes, className, style }: Readonly<AboutPhotoProps>) {
   return (
-    <div
-      aria-hidden
-      style={style}
-      className={cn("absolute border-2 border-border bg-muted", className)}
-    />
+    <figure style={style} className={cn("group absolute", className)}>
+      <span aria-hidden className="absolute inset-0 translate-2.5 bg-primary" />
+
+      <label className="relative block size-full cursor-pointer overflow-hidden bg-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+        <input
+          type="checkbox"
+          className="peer sr-only"
+          aria-label={`Show in colour: ${photo.alt}`}
+        />
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          sizes={sizes}
+          quality={85}
+          className="object-cover contrast-110 grayscale transition-[filter] duration-500 group-hover:grayscale-0 peer-checked:grayscale-0 motion-reduce:transition-none"
+        />
+      </label>
+
+      <ViewfinderCorners />
+
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 hidden origin-right animate-photo-wipe bg-primary motion-safe:supports-[animation-timeline:view()]:block"
+      />
+    </figure>
+  );
+}
+
+const CORNERS = [
+  "-top-2 -left-2 border-t-2 border-l-2",
+  "-top-2 -right-2 border-t-2 border-r-2",
+  "-bottom-2 -left-2 border-b-2 border-l-2",
+  "-right-2 -bottom-2 border-r-2 border-b-2",
+];
+
+function ViewfinderCorners() {
+  return (
+    <>
+      {CORNERS.map((corner) => (
+        <span
+          key={corner}
+          aria-hidden
+          className={cn("pointer-events-none absolute size-3 border-foreground", corner)}
+        />
+      ))}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-5 left-3 size-2 border-2 border-primary"
+      />
+    </>
   );
 }

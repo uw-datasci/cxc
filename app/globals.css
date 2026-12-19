@@ -193,6 +193,25 @@ html {
   }
 }
 
+/* The About photos' BLUE cover, pulled off as each photo scrolls into view. Scroll-driven, so
+   `animation-timeline` has to follow the `animation` shorthand in the same rule; that is why
+   this is a utility and not an `--animate-*` token. Gate it with `motion-safe:` and
+   `supports-[animation-timeline:view()]:`, so other browsers just show the photo. */
+@keyframes photo-wipe {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@utility animate-photo-wipe {
+  animation: photo-wipe linear both;
+  animation-timeline: view();
+  animation-range: entry 10% cover 40%;
+}
+
 :root {
   /* Brand palette — names match the Figma variables */
   --smoke: #f7f7f7;
