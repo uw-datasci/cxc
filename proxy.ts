@@ -1,9 +1,10 @@
 import { RaftResponse } from "@uw-datasci/raft";
 import { NextResponse, type NextRequest } from "next/server";
 import { COMING_SOON_PATH, siteConfig } from "@/config/site";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { auth } from "@/lib/auth/server";
 
-const requireSession = auth.middleware({ loginUrl: "/sign-in" });
+const requireSession = auth.middleware({ loginUrl: AUTH_ROUTES.signIn });
 const PRELAUNCH_API_PATHS = new Set(["/api/waitlist"]);
 
 export default function proxy(request: NextRequest) {

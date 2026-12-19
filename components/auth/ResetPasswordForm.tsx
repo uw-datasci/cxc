@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { Button } from "@/components/ui/button";
 import { PortalTextField } from "@/components/portal/PortalTextField";
 import { OtpInput } from "./OtpInput";
@@ -90,7 +92,7 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
     // The password change landed even if signing in did not (a banned account,
     // say), so don't show an error implying the reset failed.
     if (!data) {
-      router.push("/sign-in");
+      router.push(AUTH_ROUTES.signIn);
       router.refresh();
       return;
     }
@@ -103,12 +105,12 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
     // bounce them to /verify-email anyway. Same branch as SignInForm.
     if (!data.user.emailVerified) {
       await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
-      router.push("/verify-email");
+      router.push(AUTH_ROUTES.verifyEmail);
       router.refresh();
       return;
     }
 
-    router.push("/");
+    router.push(APPLICATION_ROUTES.continue);
     router.refresh();
   }
 
@@ -193,7 +195,7 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
         </Button>
 
         <Link
-          href="/forgot-password"
+          href={AUTH_ROUTES.forgotPassword}
           className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
         >
           Use a different email

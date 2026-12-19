@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { Button } from "@/components/ui/button";
 import { PortalTextField } from "@/components/portal/PortalTextField";
+import { AuthDivider } from "./AuthDivider";
 import { SocialButtons } from "./SocialButtons";
 
 export function SignInForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string }>) {
@@ -42,7 +44,7 @@ export function SignInForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
      */
     if (data && !data.user.emailVerified) {
       await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
-      router.push("/verify-email");
+      router.push(AUTH_ROUTES.verifyEmail);
       router.refresh();
       return;
     }
@@ -73,7 +75,7 @@ export function SignInForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
               disabled={pending}
             />
             <Link
-              href="/forgot-password"
+              href={AUTH_ROUTES.forgotPassword}
               className="self-end text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
             >
               Forgot password?
@@ -92,13 +94,7 @@ export function SignInForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
         </Button>
       </form>
 
-      <div className="flex items-center gap-3">
-        <span className="h-px flex-1 bg-border" />
-        <span className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
-          or
-        </span>
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      <AuthDivider label="or" />
 
       <SocialButtons
         callbackURL={redirectTo}
@@ -110,7 +106,7 @@ export function SignInForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
       <p className="text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
         <Link
-          href="/sign-up"
+          href={AUTH_ROUTES.signUp}
           className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue"
         >
           Sign up

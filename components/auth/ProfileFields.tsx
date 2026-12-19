@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { PortalTextField } from "@/components/portal/PortalTextField";
 
 /** The fields of Step 1, by their form `name`. */
-export type ProfileField = "firstName" | "lastName" | "preferredName" | "email" | "password";
+export type ProfileField =
+  "firstName" | "lastName" | "preferredName" | "email" | "password" | "confirmPassword";
 
 export type ProfileFieldErrors = Partial<Record<ProfileField, string>>;
 
@@ -64,6 +65,7 @@ export function ProfileFields({
           required
           error={errors.email}
           disabled={disabled}
+          className="sm:col-span-2"
         />
         <PortalTextField
           id="password"
@@ -72,6 +74,15 @@ export function ProfileFields({
           autoComplete="new-password"
           required
           error={errors.password}
+          disabled={disabled}
+        />
+        <PortalTextField
+          id="confirmPassword"
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          required
+          error={errors.confirmPassword}
           disabled={disabled}
         />
       </FieldGroup>

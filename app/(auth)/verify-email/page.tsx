@@ -6,6 +6,7 @@ import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
 import { StepNav } from "@/components/portal/StepNav";
 import { getAuthContext } from "@/lib/auth/guard";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 
 export const metadata: Metadata = { title: "Verify your email" };
@@ -17,16 +18,19 @@ export default async function VerifyEmailPage() {
    * This is the one page that has to inspect the session by hand.
    */
   const ctx = await getAuthContext();
-  if (!ctx) redirect("/sign-in");
-  if (ctx.emailVerified) redirect(APPLICATION_ROUTES.personal);
+  if (!ctx) redirect(AUTH_ROUTES.signIn);
+  if (ctx.emailVerified) redirect(APPLICATION_ROUTES.continue);
 
   return (
     <>
       {/* Step 1, inert, as the backdrop of the verification dialog (Figma "Step 1.2"). */}
-      <ApplicationStepContent step={1} nav={<StepNav backHref="/apply/welcome" pending />}>
+      <ApplicationStepContent
+        step={1}
+        nav={<StepNav backHref={APPLICATION_ROUTES.welcome} pending />}
+      >
         <ProfileFields disabled />
       </ApplicationStepContent>
-      <VerifyEmailForm email={ctx.email} redirectTo={APPLICATION_ROUTES.personal} />
+      <VerifyEmailForm email={ctx.email} redirectTo={APPLICATION_ROUTES.continue} />
     </>
   );
 }

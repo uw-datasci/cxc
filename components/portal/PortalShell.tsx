@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+import { PortalBrand } from "@/components/portal/PortalBrand";
 import { PortalSidePanel } from "@/components/portal/PortalSidePanel";
 import { cn } from "@/lib/utils";
 
@@ -16,26 +17,31 @@ import { cn } from "@/lib/utils";
  *
  * Pass `wordmark={false}` on screens that show their own large CxC logo (the welcome
  * screens); the side panel and mobile header then show only the DSC logo.
+ *
+ * Pass `homeLink` to put the CxC | DSC lockup ({@link PortalBrand}) in the top-left
+ * corner, with the CxC wordmark linking back to the home page.
  */
 export function PortalShell({
   children,
   wordmark = true,
+  homeLink = false,
   className,
 }: {
   children: ReactNode;
   wordmark?: boolean;
+  homeLink?: boolean;
   className?: string;
 }) {
   return (
     <div className="min-h-dvh bg-card text-foreground lg:flex">
-      <PortalSidePanel wordmark={wordmark} className="hidden lg:block" />
+      <PortalSidePanel wordmark={wordmark} homeLink={homeLink} className="hidden lg:block" />
       <div
         className={cn(
           "flex min-h-dvh min-w-0 flex-1 flex-col lg:border-l lg:border-border",
           className
         )}
       >
-        <PortalMobileHeader wordmark={wordmark} className="lg:hidden" />
+        <PortalMobileHeader wordmark={wordmark} homeLink={homeLink} className="lg:hidden" />
         {children}
       </div>
     </div>
@@ -45,20 +51,26 @@ export function PortalShell({
 /** Mobile logo header (Figma "Frame 236"): DSC logo on the left, CxC wordmark centred. */
 function PortalMobileHeader({
   wordmark,
+  homeLink,
   className,
 }: {
   wordmark: boolean;
+  homeLink: boolean;
   className?: string;
 }) {
   return (
     <header className={cn("relative h-[87px] shrink-0", className)}>
-      <Image
-        src="/home/dsc-logo.svg"
-        alt="UW Data Science Club"
-        width={43}
-        height={41}
-        className="absolute top-6.25 left-6.25"
-      />
+      {homeLink ? (
+        <PortalBrand size="sm" className="absolute top-6.25 left-6.25" />
+      ) : (
+        <Image
+          src="/home/dsc-logo.svg"
+          alt="UW Data Science Club"
+          width={43}
+          height={41}
+          className="absolute top-6.25 left-6.25"
+        />
+      )}
       {wordmark && (
         <Image
           src="/portal/cxc-wordmark.svg"

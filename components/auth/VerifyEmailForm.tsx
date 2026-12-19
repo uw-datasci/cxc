@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircleIcon } from "@phosphor-icons/react";
 
 import { authClient } from "@/lib/auth/client";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { savePendingProfile } from "@/lib/auth/pending-profile";
 import { Button } from "@/components/ui/button";
 import {
@@ -103,7 +104,7 @@ export function VerifyEmailForm({
      * on, but it beats a redirect loop if that setting ever changes.
      */
     await authClient.signOut();
-    router.push("/sign-in");
+    router.push(AUTH_ROUTES.signIn);
     router.refresh();
   }
 
@@ -135,7 +136,7 @@ export function VerifyEmailForm({
 
   async function onUseAnotherEmail() {
     await authClient.signOut();
-    router.push("/sign-up");
+    router.push(AUTH_ROUTES.signUp);
     router.refresh();
   }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PortalMobileTerrain } from "@/components/portal/PortalMobileTerrain";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { Button } from "@/components/ui/button";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
 
 /**
  * Welcome screen of the application portal (Figma CxC W27 "Welcome" 1355:39633 and mobile
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
  */
 export function WelcomeScreen() {
   return (
-    <PortalShell wordmark={false}>
+    <PortalShell wordmark={false} homeLink>
       <main className="flex flex-1 flex-col items-center px-6 pt-21.75 pb-14 lg:items-start lg:justify-end lg:px-11.25 lg:pt-24 lg:pb-11">
         <div className="flex w-full max-w-sm flex-col items-center text-center lg:max-w-181.5 lg:items-start lg:text-left">
           <Image
@@ -44,7 +45,7 @@ export function WelcomeScreen() {
             asChild
             className="mt-7.25 h-14 w-full text-base lg:mt-5 lg:h-16 lg:w-99.75 lg:text-xl"
           >
-            <Link href="/sign-up">Sign Up</Link>
+            <Link href={AUTH_ROUTES.signUp}>Sign Up</Link>
           </Button>
 
           <hr className="mt-9.75 w-full border-t-2 border-border lg:mt-11.5" />
@@ -53,7 +54,7 @@ export function WelcomeScreen() {
             Already have an account?
             <br />
             <Link
-              href="/sign-in"
+              href={AUTH_ROUTES.signIn}
               className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue"
             >
               Continue application

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PlayIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { Button } from "@/components/ui/button";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { cn } from "@/lib/utils";
 import { HeroGrid } from "./HeroGrid";
 import { HeroReticle } from "./HeroReticle";
@@ -100,7 +101,7 @@ export function Hero() {
         <div className="mb-6 flex items-center gap-3 lg:mb-8">
           <PlayIcon aria-hidden weight="fill" className="size-4 text-primary" />
           <Button asChild size="lg" className="px-10 py-6 text-lg font-normal uppercase">
-            <Link href="/sign-up">Register now</Link>
+            <Link href={APPLICATION_ROUTES.welcome}>Apply now</Link>
           </Button>
         </div>
 

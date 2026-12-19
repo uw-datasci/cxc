@@ -155,7 +155,8 @@ Avoid arbitrary `text-[17px]` values.
 - **Radius is 0.** `--radius: 0` makes every `rounded-*` utility — and every radius inside
   the shadcn components — resolve to square. Don't add arbitrary radii
   (`rounded-[8px]`) or `rounded-full`. The only exception is genuinely circular things:
-  avatars and radial/circle decorations.
+  radial/circle decorations. Avatars are square too: `@/components/ui/avatar` defaults to
+  `rounded-none`.
 - **Borders, not shadows.** Separate surfaces with `border border-border` and a fill
   change (`bg-card` on `bg-background`). `shadow-xs` is the ceiling.
 - **Spacing:** Tailwind's default spacing scale. Layouts are airy, with generous section

@@ -36,7 +36,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
    - `font-mono` is Atkinson Hyperlegible Mono (weights 200–800), for nav, buttons, labels, meta text, and data.
 9. **Mono labels:** `font-mono uppercase tracking-widest`. **Section titles:** `font-bold uppercase`.
 10. **Header scale:** `text-header-main` 36 / `text-header-sub` 20 / `text-header-small` 18 / `text-header-tiny` 16. `h1`–`h4` apply these by default, so use semantic heading tags.
-11. **Square corners** (`--radius: 0`). No `rounded-full` or arbitrary radii except true circles.
+11. **Square corners** (`--radius: 0`). No `rounded-full` or arbitrary radii except true circles. Avatars are square.
 12. **Borders, not shadows.** `shadow-xs` at most. **Motion** uses the `animate-*` tokens in `globals.css` and always pairs with `motion-reduce:` (guide §4.1).
 13. **Reuse `@/components/ui`** (Button, Card, Input, Label) before writing markup. Add primitives with `pnpm ui:add <name>`.
 14. **Icons are Phosphor:** `@phosphor-icons/react`, with `/dist/ssr` in server components, and the `*Icon` names. Not Lucide.
@@ -141,7 +141,7 @@ server/                    # Server-side code, organized by DOMAIN not by layer
 #### Feature Components (`components/[feature]/`)
 
 - **Purpose**: Business logic or feature-specific components
-- **Examples**: `SignInForm`, `HomeAuthActions`, `UserProfile`, `Dashboard`
+- **Examples**: `SignInForm`, `ProfileMenu`, `UserProfile`, `Dashboard`
 - **Characteristics**:
   - May contain business logic
   - Composes UI components

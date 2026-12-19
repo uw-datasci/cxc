@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { Button } from "@/components/ui/button";
 import { PortalTextField } from "@/components/portal/PortalTextField";
 
@@ -37,7 +38,7 @@ export function ForgotPasswordForm() {
 
     // In the query string because the next screen has no session to read it from,
     // and unlike component state it survives a refresh.
-    router.push(`/reset-password?email=${encodeURIComponent(email)}`);
+    router.push(`${AUTH_ROUTES.resetPassword}?email=${encodeURIComponent(email)}`);
     router.refresh();
   }
 
@@ -70,7 +71,7 @@ export function ForgotPasswordForm() {
       <p className="text-sm text-muted-foreground">
         Remembered it?{" "}
         <Link
-          href="/sign-in"
+          href={AUTH_ROUTES.signIn}
           className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue"
         >
           Sign in

@@ -5,10 +5,14 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { stashPendingProfile } from "@/lib/auth/pending-profile";
 import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
 import { StepNav } from "@/components/portal/StepNav";
+import { AuthDivider } from "./AuthDivider";
 import { ProfileFields, type ProfileField, type ProfileFieldErrors } from "./ProfileFields";
+import { SocialButtons } from "./SocialButtons";
 
 const FORM_ID = "sign-up-form";
 
@@ -30,6 +34,7 @@ function readValues(form: HTMLFormElement): SignUpValues {
     email: text("email").trim(),
     // Not trimmed: spaces are legitimate password characters.
     password: text("password"),
+    confirmPassword: text("confirmPassword"),
   };
 }
 
@@ -41,6 +46,8 @@ function validate(values: SignUpValues): ProfileFieldErrors {
   else if (!EMAIL_PATTERN.test(values.email)) errors.email = "Enter a valid email address.";
   if (values.password.length < MIN_PASSWORD_LENGTH) {
     errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+  } else if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = "Passwords don't match.";
   }
   return errors;
 }
@@ -101,7 +108,7 @@ export function SignUpForm() {
 
     // No role provisioning needed: a user with no `user_role` row resolves to
     // the base `user` role in getAuthContext().
-    router.push("/verify-email");
+    router.push(AUTH_ROUTES.verifyEmail);
     router.refresh();
   }
 
@@ -121,7 +128,7 @@ export function SignUpForm() {
       step={1}
       nav={
         <StepNav
-          backHref="/apply/welcome"
+          backHref={APPLICATION_ROUTES.welcome}
           formId={FORM_ID}
           pending={pending}
           continueLabel={pending ? "Creating account…" : "Continue"}
@@ -139,10 +146,22 @@ export function SignUpForm() {
         ) : null}
       </form>
 
+      {/* Google / GitHub skip the form above; /apply/continue picks the step, and their
+          names are asked for inline on review. */}
+      <div className="mt-8 flex flex-col gap-8">
+        <AuthDivider label="or" />
+        <SocialButtons
+          callbackURL={APPLICATION_ROUTES.continue}
+          disabled={pending}
+          className="grid gap-4 sm:grid-cols-2"
+          buttonClassName="h-14 text-base"
+        />
+      </div>
+
       <p className="mt-8 text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link
-          href="/sign-in"
+          href={AUTH_ROUTES.signIn}
           className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue"
         >
           Sign in

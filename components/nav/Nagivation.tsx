@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { MobileNav } from "components/nav/MobileNavigation";
+import { ProfileMenu } from "components/nav/ProfileMenu";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -68,7 +69,7 @@ export function Nav() {
           className="hidden max-w-none flex-1 justify-end lg:flex"
           viewport={false}
         >
-          <NavigationMenuList className="gap-8 lg:gap-12">
+          <NavigationMenuList className="gap-6 lg:gap-8">
             {navLinks.map((link) => (
               <NavigationMenuItem key={link.href}>
                 <NavigationMenuLink
@@ -82,7 +83,12 @@ export function Nav() {
           </NavigationMenuList>
         </NavigationMenu>
 
-        <MobileNav />
+        {/* The profile tab is the last tab at every width; only the MLH badge sits to its
+            right. The row's gap-8 matches the links' lg:gap-8. */}
+        <div className="flex shrink-0 items-center gap-2">
+          <MobileNav />
+          <ProfileMenu />
+        </div>
 
         {/* MLH trust badge: hangs from the top edge, taller than the bar, so it also slides
             its own height when the header hides. MLH has no badge in our BLUE, so the black

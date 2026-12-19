@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 import { authClient } from "@/lib/auth/client";
@@ -16,8 +17,8 @@ interface SocialButtonsProps {
 }
 
 const PROVIDERS = [
-  { id: "google", label: "Continue with Google" },
-  { id: "github", label: "Continue with GitHub" },
+  { id: "google", label: "Continue with Google", logo: "/auth/google.svg" },
+  { id: "github", label: "Continue with GitHub", logo: "/auth/github.svg" },
 ] as const;
 
 export function SocialButtons({
@@ -54,6 +55,13 @@ export function SocialButtons({
             onClick={() => signInWith(provider.id)}
             className={buttonClassName}
           >
+            <Image
+              src={provider.logo}
+              alt=""
+              width={16}
+              height={16}
+              className="size-4 shrink-0"
+            />
             {pending === provider.id ? "Redirecting…" : provider.label}
           </Button>
         ))}
