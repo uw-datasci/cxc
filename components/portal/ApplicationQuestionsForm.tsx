@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { ApplicationStep } from "@/components/portal/ApplicationStep";
 import { DraftStatus } from "@/components/portal/DraftStatus";
 import { StepNav } from "@/components/portal/StepNav";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationApiError } from "@/lib/api/applications";
@@ -16,7 +17,11 @@ import {
 } from "@/lib/constants/application-form";
 import { useStepDraft } from "@/lib/hooks/useStepDraft";
 import { cn } from "@/lib/utils";
-import { MAX_ANSWER_WORDS, countWords, type QuestionsStep } from "@/types/application";
+import {
+  ANSWER_CHARACTER_LIMITS,
+  countCharacters,
+  type QuestionsStep,
+} from "@/types/application";
 
 const FORM_ID = "application-questions-form";
 
@@ -25,18 +30,19 @@ type AnswerValues = Record<QuestionKey, string>;
 
 function toValues(questions: QuestionsStep | null): AnswerValues {
   return {
-    goals: questions?.goals ?? "",
     project: questions?.project ?? "",
-    challenge: questions?.challenge ?? "",
-    funFact: questions?.funFact ?? "",
+    aiHallucination: questions?.aiHallucination ?? "",
+    prompt: questions?.prompt ?? "",
+    cxcName: questions?.cxcName ?? "",
   };
 }
 
-function answerError(answer: string): string | null {
+function answerError(key: QuestionKey, answer: string): string | null {
   if (answer.trim() === "") return "Answer this question to continue.";
-  const words = countWords(answer);
-  if (words > MAX_ANSWER_WORDS) {
-    return `Shorten your answer to ${MAX_ANSWER_WORDS} words or fewer (it is ${words}).`;
+  const limit = ANSWER_CHARACTER_LIMITS[key];
+  const characters = countCharacters(answer);
+  if (characters > limit) {
+    return `Shorten your answer to ${limit} characters or fewer (it is ${characters}).`;
   }
   return null;
 }
@@ -44,9 +50,10 @@ function answerError(answer: string): string | null {
 /**
  * Step 2 of the application: "Your story" (Figma "Step 9" desktop / "Step 6" mobile).
  *
- * Four required questions, each with a live word counter capped at {@link MAX_ANSWER_WORDS}.
- * Answers autosave as a draft while every answer is within the limit (the server rejects
- * longer ones); "Continue" requires all four and moves on to the review.
+ * Four required questions, each with a live character counter against its limit in
+ * {@link ANSWER_CHARACTER_LIMITS}. Answers autosave as a draft while every answer is within
+ * its limit (the server rejects longer ones); "Continue" requires all four, each within its
+ * limit, and moves on to the review.
  */
 export function ApplicationQuestionsForm({
   initial,
@@ -62,7 +69,7 @@ export function ApplicationQuestionsForm({
   const [pending, setPending] = useState(false);
 
   const withinLimit = APPLICATION_QUESTIONS.every(
-    ({ key }) => countWords(values[key]) <= MAX_ANSWER_WORDS
+    ({ key }) => countCharacters(values[key]) <= ANSWER_CHARACTER_LIMITS[key]
   );
   const { status, save } = useStepDraft("questions", values, { enabled: withinLimit });
 
@@ -81,7 +88,7 @@ export function ApplicationQuestionsForm({
 
     const invalid: Partial<Record<QuestionKey, string>> = {};
     for (const { key } of APPLICATION_QUESTIONS) {
-      const error = answerError(values[key]);
+      const error = answerError(key, values[key]);
       if (error) invalid[key] = error;
     }
     setErrors(invalid);
@@ -120,12 +127,14 @@ export function ApplicationQuestionsForm({
     >
       {/* noValidate: per-question messages instead of browser bubbles. */}
       <form id={FORM_ID} onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-        {APPLICATION_QUESTIONS.map(({ key, prompt }, index) => (
+        {APPLICATION_QUESTIONS.map(({ key, prompt, multiline }, index) => (
           <QuestionField
             key={key}
             id={key}
             number={index + 1}
             prompt={prompt}
+            limit={ANSWER_CHARACTER_LIMITS[key]}
+            multiline={multiline}
             value={values[key]}
             onChange={(answer) => update(key, answer)}
             error={errors[key]}
@@ -146,11 +155,16 @@ export function ApplicationQuestionsForm({
   );
 }
 
-/** One question (Figma "Frame 220"): number, BLUE prompt, answer box, and word counter. */
+/**
+ * One question (Figma "Frame 220"): number, BLUE prompt, answer box (a one-line field when
+ * not `multiline`), and a character counter at its bottom right that turns red over `limit`.
+ */
 function QuestionField({
   id,
   number,
   prompt,
+  limit,
+  multiline,
   value,
   onChange,
   error,
@@ -159,15 +173,33 @@ function QuestionField({
   id: string;
   number: number;
   prompt: string;
+  limit: number;
+  multiline: boolean;
   value: string;
   onChange: (value: string) => void;
   error?: string;
   disabled?: boolean;
 }) {
-  const words = countWords(value);
-  const overLimit = words > MAX_ANSWER_WORDS;
+  const characters = countCharacters(value);
+  const overLimit = characters > limit;
   const counterId = `${id}-count`;
   const errorId = `${id}-error`;
+  const answerProps = {
+    id,
+    name: id,
+    value,
+    placeholder: "Enter response here...",
+    required: true,
+    disabled,
+    // A hard cap only, far above every limit, so going over shows in the counter.
+    maxLength: MAX_ANSWER_CHARS,
+    "aria-invalid": error || overLimit ? true : undefined,
+    "aria-describedby": error ? `${counterId} ${errorId}` : counterId,
+  };
+  const fieldClassName = cn(
+    "border-0 border-b-[1.5px] border-muted-foreground bg-background text-base shadow-none md:text-base",
+    "focus-visible:border-primary"
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -183,22 +215,20 @@ function QuestionField({
       </Label>
 
       <div className="flex flex-col gap-1">
-        <Textarea
-          id={id}
-          name={id}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder="Enter response here..."
-          required
-          disabled={disabled}
-          maxLength={MAX_ANSWER_CHARS}
-          aria-invalid={error || overLimit ? true : undefined}
-          aria-describedby={error ? `${counterId} ${errorId}` : counterId}
-          className={cn(
-            "field-sizing-fixed h-42.25 resize-y border-0 border-b-[1.5px] border-muted-foreground bg-background p-4.5 text-base shadow-none md:text-base",
-            "focus-visible:border-primary"
-          )}
-        />
+        {multiline ? (
+          <Textarea
+            {...answerProps}
+            onChange={(event) => onChange(event.target.value)}
+            className={cn("field-sizing-fixed h-42.25 resize-y p-4.5", fieldClassName)}
+          />
+        ) : (
+          <Input
+            {...answerProps}
+            onChange={(event) => onChange(event.target.value)}
+            autoComplete="off"
+            className={cn("h-14 px-4.5", fieldClassName)}
+          />
+        )}
         <p
           id={counterId}
           className={cn(
@@ -206,7 +236,8 @@ function QuestionField({
             overLimit ? "text-destructive" : "text-muted-foreground"
           )}
         >
-          {words}/{MAX_ANSWER_WORDS} words max.
+          {characters}/{limit} characters
+          {overLimit && <span className="sr-only"> (over the limit)</span>}
         </p>
         {error && (
           <p id={errorId} className="text-sm text-destructive">

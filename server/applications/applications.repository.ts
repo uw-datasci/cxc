@@ -79,11 +79,11 @@ export class ApplicationsRepository extends BaseRepository {
     return this.queryOne<ApplicationRow>(
       (txn) => txn`
         update application set
-          answer_goals     = ${step.goals},
-          answer_project   = ${step.project},
-          answer_challenge = ${step.challenge},
-          answer_fun_fact  = ${step.funFact},
-          updated_at       = now()
+          answer_project          = ${step.project},
+          answer_ai_hallucination = ${step.aiHallucination},
+          answer_prompt           = ${step.prompt},
+          answer_cxc_name         = ${step.cxcName},
+          updated_at              = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
         returning *`
     );

@@ -116,12 +116,38 @@ export const SKILL_LABELS: Record<Skill, string> = {
   project_management: "Project management",
 };
 
-/** The four application questions of Step 2, in order. */
-export const APPLICATION_QUESTIONS: readonly { key: keyof QuestionsStep; prompt: string }[] = [
-  { key: "goals", prompt: "What are you hoping to learn or gain from the experience?" },
-  { key: "project", prompt: "Tell us about a project you’re proud of." },
-  { key: "challenge", prompt: "Describe a challenge you’ve faced and how you approached it." },
-  { key: "funFact", prompt: "Tell us a fun fact about yourself." },
+/**
+ * The four application questions of Step 2, in order. `multiline: false` answers in a
+ * one-line field instead of a text box. Character limits: `ANSWER_CHARACTER_LIMITS`.
+ */
+export const APPLICATION_QUESTIONS: readonly {
+  key: keyof QuestionsStep;
+  prompt: string;
+  multiline: boolean;
+}[] = [
+  {
+    key: "project",
+    prompt:
+      "Tell us about your favourite project. What problem did it solve, what was the hardest part, and what would you change if you built it again?",
+    multiline: true,
+  },
+  {
+    key: "aiHallucination",
+    prompt:
+      "Describe a time an AI tool hallucinated a wrong answer. How did you catch it, and what did you do next?",
+    multiline: true,
+  },
+  {
+    key: "prompt",
+    prompt:
+      "Write the prompt you would use to answer the questions above to the best of “your” abilities. Include any context your “assistant” would need.",
+    multiline: true,
+  },
+  {
+    key: "cxcName",
+    prompt: "What does CxC stand for (wrong answers only)?",
+    multiline: false,
+  },
 ];
 
 /** Human names for the keys `POST /api/applications/submit` returns in `missing`. */
@@ -139,8 +165,8 @@ export const REQUIRED_FIELD_LABELS: Record<string, string> = {
   "personal.discord": "Discord",
   "personal.github": "GitHub",
   "personal.resumeKey": "Resume",
-  "questions.goals": "Question 1",
-  "questions.project": "Question 2",
-  "questions.challenge": "Question 3",
-  "questions.funFact": "Question 4",
+  "questions.project": "Question 1",
+  "questions.aiHallucination": "Question 2",
+  "questions.prompt": "Question 3",
+  "questions.cxcName": "Question 4",
 };

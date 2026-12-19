@@ -29,10 +29,10 @@ export interface ApplicationRow {
   linkedin: string | null;
   x_handle: string | null;
   resume_key: string | null;
-  answer_goals: string | null;
   answer_project: string | null;
-  answer_challenge: string | null;
-  answer_fun_fact: string | null;
+  answer_ai_hallucination: string | null;
+  answer_prompt: string | null;
+  answer_cxc_name: string | null;
   submitted_at: Date | null;
   created_at: Date;
   updated_at: Date;

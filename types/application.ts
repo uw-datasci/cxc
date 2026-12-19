@@ -13,12 +13,23 @@ export const SKILLS = [
 ] as const;
 export type Skill = (typeof SKILLS)[number];
 
-/** Each application question answer is capped at this many words. */
-export const MAX_ANSWER_WORDS = 300;
+/**
+ * Most characters each application question's answer may have, enforced on the client
+ * (live counter, Continue blocked while over) and by the server.
+ */
+export const ANSWER_CHARACTER_LIMITS = {
+  project: 800,
+  aiHallucination: 600,
+  prompt: 500,
+  cxcName: 30,
+} as const satisfies Record<keyof QuestionsStep, number>;
 
-/** Words in an answer, counted the same way on the client (live counter) and the server. */
-export function countWords(text: string): number {
-  return text.split(/\s+/).filter(Boolean).length;
+/**
+ * Characters in an answer, counted the same way on the client and the server: after
+ * trimming (as the server stores it), and by code point, so an emoji counts once.
+ */
+export function countCharacters(text: string): number {
+  return [...text.trim()].length;
 }
 
 /** The dietary option that needs a free-text detail. */
@@ -93,10 +104,10 @@ export interface ResumeUploadTicket {
 }
 
 export interface QuestionsStep {
-  goals: string | null;
   project: string | null;
-  challenge: string | null;
-  funFact: string | null;
+  aiHallucination: string | null;
+  prompt: string | null;
+  cxcName: string | null;
 }
 
 /** The steps a draft can be saved for, as used in `PUT /api/applications/steps/{step}`. */

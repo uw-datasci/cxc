@@ -1,12 +1,13 @@
 import {
+  ANSWER_CHARACTER_LIMITS,
   HACKATHON_EXPERIENCE,
   DIETARY_OTHER,
-  MAX_ANSWER_WORDS,
   SKILLS,
-  countWords,
+  countCharacters,
   type Application,
   type ApplicationStep,
   type HackathonExperience,
+  type QuestionsStep,
   type Skill,
 } from "@/types/application";
 
@@ -14,7 +15,7 @@ import type { Parsed, StepValues } from "./applications.types";
 
 /** Short single-line fields (names, dropdown values, handles). */
 const MAX_SHORT_LENGTH = 200;
-/** Hard cap on a free-text answer, so a word count can't hide a huge payload. */
+/** Hard cap on a free-text answer's raw length, checked before the per-question limit. */
 const MAX_ANSWER_CHARS = 4000;
 
 type Input = Record<string, unknown>;
@@ -58,10 +59,10 @@ const PARSERS: { [S in ApplicationStep]: (input: Input) => StepValues[S] } = {
   },
 
   questions: (input) => ({
-    goals: optionalAnswer(input, "goals"),
     project: optionalAnswer(input, "project"),
-    challenge: optionalAnswer(input, "challenge"),
-    funFact: optionalAnswer(input, "funFact"),
+    aiHallucination: optionalAnswer(input, "aiHallucination"),
+    prompt: optionalAnswer(input, "prompt"),
+    cxcName: optionalAnswer(input, "cxcName"),
   }),
 };
 
@@ -102,10 +103,10 @@ export function missingRequiredFields(app: Application): string[] {
     "personal.discord": personal.discord,
     "personal.github": personal.github,
     "personal.resumeKey": personal.resumeKey,
-    "questions.goals": questions.goals,
     "questions.project": questions.project,
-    "questions.challenge": questions.challenge,
-    "questions.funFact": questions.funFact,
+    "questions.aiHallucination": questions.aiHallucination,
+    "questions.prompt": questions.prompt,
+    "questions.cxcName": questions.cxcName,
   };
 
   return Object.entries(required)
@@ -126,10 +127,12 @@ function optionalText(input: Input, key: string, maxLength = MAX_SHORT_LENGTH): 
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function optionalAnswer(input: Input, key: string): string | null {
+/** An answer within its question's character limit (see ANSWER_CHARACTER_LIMITS). */
+function optionalAnswer(input: Input, key: keyof QuestionsStep): string | null {
   const answer = optionalText(input, key, MAX_ANSWER_CHARS);
-  if (answer && countWords(answer) > MAX_ANSWER_WORDS) {
-    throw new FieldError(`${key} must be at most ${MAX_ANSWER_WORDS} words.`);
+  const limit = ANSWER_CHARACTER_LIMITS[key];
+  if (answer && countCharacters(answer) > limit) {
+    throw new FieldError(`${key} must be at most ${limit} characters.`);
   }
   return answer;
 }

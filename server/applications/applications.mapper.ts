@@ -41,10 +41,10 @@ export function toApplication(row: ApplicationRow): Application {
       resumeKey: row.resume_key,
     },
     questions: {
-      goals: row.answer_goals,
       project: row.answer_project,
-      challenge: row.answer_challenge,
-      funFact: row.answer_fun_fact,
+      aiHallucination: row.answer_ai_hallucination,
+      prompt: row.answer_prompt,
+      cxcName: row.answer_cxc_name,
     },
     submittedAt: row.submitted_at ? new Date(row.submitted_at).toISOString() : null,
     updatedAt: new Date(row.updated_at).toISOString(),
