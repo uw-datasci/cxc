@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
 
+import { GreyscaleImage } from "@/components/ui/greyscale-image";
 import { SectionBar } from "@/components/ui/section-bar";
 import { cn } from "@/lib/utils";
 
@@ -408,13 +409,13 @@ function AboutPhoto({ photo, sizes, className, style }: Readonly<AboutPhotoProps
           className="peer sr-only"
           aria-label={`Show in colour: ${photo.alt}`}
         />
-        <Image
+        <GreyscaleImage
           src={photo.src}
           alt={photo.alt}
           fill
           sizes={sizes}
           quality={85}
-          className="object-cover contrast-110 grayscale transition-[filter] duration-500 group-hover:grayscale-0 peer-checked:grayscale-0 motion-reduce:transition-none"
+          className="object-cover contrast-110"
         />
       </label>
 

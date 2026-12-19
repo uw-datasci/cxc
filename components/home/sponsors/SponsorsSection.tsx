@@ -1,5 +1,4 @@
-import Image from "next/image";
-
+import { GreyscaleImage } from "@/components/ui/greyscale-image";
 import { SectionBar } from "@/components/ui/section-bar";
 import { SPONSOR_TIERS, type Sponsor, type SponsorTier } from "@/lib/constants/sponsors";
 import { cn } from "@/lib/utils";
@@ -85,7 +84,7 @@ function SponsorTile({ sponsor, className }: Readonly<SponsorTileProps>) {
       />
       <div className="absolute inset-1.5 bg-card sm:inset-2.5">
         <div className="absolute inset-[12%]">
-          <Image
+          <GreyscaleImage
             src={sponsor.logo}
             alt={`${sponsor.name} (opens in a new tab)`}
             fill

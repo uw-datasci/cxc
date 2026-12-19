@@ -35,9 +35,10 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
   },
   {
     id: "gold",
-    label: "Gold sponsor",
+    label: "Gold sponsors",
     sponsors: [
       { name: "Huawei", href: "https://www.huawei.com", logo: "/sponsors/huawei.svg" },
+      { name: "Pax AI", href: "https://www.paxai.com", logo: "/sponsors/pax.svg" },
     ],
     row: "w-full sm:w-[77.2%]",
     tile: "w-full sm:w-[48%]",
@@ -50,6 +51,8 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
     // In-kind sponsors, shown in the silver tier.
     sponsors: [
       { name: "Backboard.io", href: "https://backboard.io", logo: "/sponsors/backboard.svg" },
+      { name: "Billennium", href: "https://billennium.com", logo: "/sponsors/billennium.svg" },
+      { name: "DEG Services", href: "https://www.degservices.ca", logo: "/sponsors/deg.svg" },
       {
         name: "Mathematics Endowment Fund",
         href: "https://uwaterloo.ca/math-endowment-fund",
