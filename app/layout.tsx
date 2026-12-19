@@ -3,7 +3,6 @@ import "./globals.css";
 import { Atkinson_Hyperlegible_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import type { Metadata, Viewport } from "next";
-import { ThemeProvider } from "@/components/theme-provider";
 import { baseMetadata, baseViewport } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
@@ -59,7 +58,7 @@ export default function RootLayout({
       className={cn("font-sans antialiased", fontSans.variable, fontMono.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        {children}
         <Analytics />
       </body>
     </html>

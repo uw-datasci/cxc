@@ -32,8 +32,8 @@ A light, technical, editorial look — think engineering drawing meets Swiss pos
   for section titles and big numbers.
 - Dark, monochrome 3D imagery sits on top of the light canvas. The UI itself stays light.
 
-There is **one theme: light**. `components/theme-provider.tsx` forces it; there is no dark
-mode to support.
+There is **one theme: light**. The tokens live on `:root` in `app/globals.css`, and there is
+no theme provider or dark mode to support.
 
 ---
 

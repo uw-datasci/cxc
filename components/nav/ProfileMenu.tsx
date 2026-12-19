@@ -2,7 +2,7 @@
 
 import { UserIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { siteConfig } from "@/config/site";
-import { AUTH_ROUTES } from "@/lib/auth/routes";
+import { signInHref } from "@/lib/auth/routes";
 import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,7 @@ const ITEM_CLASS =
  */
 export function ProfileMenu() {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, isPending, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const openedByHover = useRef(false);
@@ -149,7 +150,7 @@ export function ProfileMenu() {
           ) : (
             <>
               <DropdownMenuItem asChild className={ITEM_CLASS}>
-                <Link href={AUTH_ROUTES.signIn}>[Sign in]</Link>
+                <Link href={signInHref(pathname)}>[Sign in]</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className={ITEM_CLASS}>
                 <Link href={APPLICATION_ROUTES.welcome}>[Apply]</Link>
@@ -177,16 +178,7 @@ function ProfileTile({ user, large = false }: { user: TileUser | null; large?: b
         )}
       >
         {user?.image ? (
-          <AvatarImage
-            src={user.image}
-            alt=""
-            referrerPolicy="no-referrer"
-            className={cn(
-              "transition-[filter] duration-500 motion-reduce:transition-none",
-              !large &&
-                "grayscale group-hover/profile:grayscale-0 group-focus-visible/profile:grayscale-0 group-data-[state=open]/profile:grayscale-0"
-            )}
-          />
+          <AvatarImage src={user.image} alt="" referrerPolicy="no-referrer" />
         ) : null}
         {user ? (
           <AvatarFallback className="bg-primary font-mono text-sm font-bold tracking-widest text-primary-foreground">

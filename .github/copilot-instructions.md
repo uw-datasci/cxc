@@ -96,7 +96,7 @@ app/                       # Next.js App Router
 ├── api/                   # API route handlers
 ├── [routes]/              # Route segments
 ├── fonts/                 # Self-hosted font files (Alte Haas Grotesk + licence)
-├── layout.tsx             # Root layout (fonts, ThemeProvider)
+├── layout.tsx             # Root layout (fonts, analytics)
 ├── page.tsx               # Pages
 └── globals.css            # Design tokens
 

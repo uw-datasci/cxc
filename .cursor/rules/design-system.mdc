@@ -83,7 +83,7 @@ app/                       # Next.js App Router
 ├── (auth)/                # Auth route group (sign-in, sign-up, …)
 ├── api/                   # API routes (Raft SDK — see .github/context/raft-reference.md)
 ├── fonts/                 # Self-hosted font files (Alte Haas Grotesk + licence)
-├── layout.tsx             # Root layout (fonts, ThemeProvider)
+├── layout.tsx             # Root layout (fonts, analytics)
 ├── page.tsx               # Pages
 └── globals.css            # Design tokens
 

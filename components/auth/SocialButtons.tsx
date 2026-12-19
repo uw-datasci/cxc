@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { authClient } from "@/lib/auth/client";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -21,20 +23,43 @@ const PROVIDERS = [
   { id: "github", label: "Continue with GitHub", logo: "/auth/github.svg" },
 ] as const;
 
+/**
+ * Message for the `?error=` code Better Auth appends to `errorCallbackURL` when the
+ * provider round trip fails, or null when the page was not reached that way.
+ */
+function providerErrorMessage(code: string | null): string | null {
+  if (!code) return null;
+  if (code === "access_denied") return "Sign-in was cancelled.";
+  if (code === "account_not_linked") {
+    return "An account with this email already exists. Sign in with your email and password.";
+  }
+  return "Couldn't sign in with that provider. Try again.";
+}
+
 export function SocialButtons({
-  callbackURL = "/",
+  callbackURL = APPLICATION_ROUTES.continue,
   disabled,
   className,
   buttonClassName,
 }: Readonly<SocialButtonsProps>) {
   const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  // Read once: a retry clears it, and the stale ?error= in the URL must not bring it back.
+  const [error, setError] = useState<string | null>(() =>
+    providerErrorMessage(searchParams.get("error"))
+  );
 
   async function signInWith(provider: (typeof PROVIDERS)[number]["id"]) {
     setPending(provider);
     setError(null);
 
-    const { error: signInError } = await authClient.signIn.social({ provider, callbackURL });
+    // A failed or cancelled round trip comes back to this page (sign-in or sign-up) with
+    // ?error=, instead of the auth server's own error page.
+    const { error: signInError } = await authClient.signIn.social({
+      provider,
+      callbackURL,
+      errorCallbackURL: window.location.pathname,
+    });
 
     // On success the browser is redirected, so this only runs on failure.
     if (signInError) {
