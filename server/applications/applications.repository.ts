@@ -35,7 +35,7 @@ export class ApplicationsRepository extends BaseRepository {
     );
   }
 
-  /** Writes step 1. Returns `null` when no draft row matched (e.g. already submitted). */
+  /** Writes the profile step (names). Returns `null` when no draft row matched (e.g. already submitted). */
   async updateProfile(step: ProfileStep): Promise<ApplicationRow | null> {
     return this.queryOne<ApplicationRow>(
       (txn) => txn`
@@ -49,7 +49,7 @@ export class ApplicationsRepository extends BaseRepository {
     );
   }
 
-  /** Writes step 2. Returns `null` when no draft row matched. */
+  /** Writes the personal step. Returns `null` when no draft row matched. */
   async updatePersonal(step: PersonalStepInput): Promise<ApplicationRow | null> {
     return this.queryOne<ApplicationRow>(
       (txn) => txn`
@@ -74,7 +74,7 @@ export class ApplicationsRepository extends BaseRepository {
     );
   }
 
-  /** Writes step 3. Returns `null` when no draft row matched. */
+  /** Writes the questions step. Returns `null` when no draft row matched. */
   async updateQuestions(step: QuestionsStep): Promise<ApplicationRow | null> {
     return this.queryOne<ApplicationRow>(
       (txn) => txn`

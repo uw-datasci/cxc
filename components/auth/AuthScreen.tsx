@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * Content column of an auth page that is not an application step (sign-in, password
- * recovery). The Figma file has no frames for these, so it reuses the Step 1 language:
+ * recovery). The Figma file has no frames for these, so it reuses the Step 0 (sign-up) language:
  * the 731px column and gutters of {@link ApplicationStepContent}, a mono eyebrow over a
  * bold title, with the header aligned to where step pages put theirs.
  */

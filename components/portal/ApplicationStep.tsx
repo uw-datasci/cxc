@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { StepHeader } from "@/components/portal/StepHeader";
 import { StepProgress } from "@/components/portal/StepProgress";
-import type { ApplicationStepNumber } from "@/lib/constants/application-steps";
+import type { PortalStepNumber } from "@/lib/constants/application-steps";
 
 /**
  * Layout of one numbered application step: progress bar, step header, the step's content,
@@ -17,7 +17,7 @@ export function ApplicationStep({
   nav,
   children,
 }: {
-  step: ApplicationStepNumber;
+  step: PortalStepNumber;
   nav: ReactNode;
   children: ReactNode;
 }) {
@@ -32,14 +32,14 @@ export function ApplicationStep({
 
 /**
  * {@link ApplicationStep} without the {@link PortalShell}, for routes whose layout already
- * renders the shell (Step 1 lives in the `(auth)` route group).
+ * renders the shell (Step 0, account creation, lives in the `(auth)` route group).
  */
 export function ApplicationStepContent({
   step,
   nav,
   children,
 }: {
-  step: ApplicationStepNumber;
+  step: PortalStepNumber;
   nav: ReactNode;
   children: ReactNode;
 }) {

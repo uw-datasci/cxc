@@ -116,7 +116,7 @@ export const SKILL_LABELS: Record<Skill, string> = {
   project_management: "Project management",
 };
 
-/** The four application questions of Step 3, in order. */
+/** The four application questions of Step 2, in order. */
 export const APPLICATION_QUESTIONS: readonly { key: keyof QuestionsStep; prompt: string }[] = [
   { key: "goals", prompt: "What are you hoping to learn or gain from the experience?" },
   { key: "project", prompt: "Tell us about a project you’re proud of." },

@@ -2,16 +2,18 @@
 
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 
 import { ApplicationStep } from "@/components/portal/ApplicationStep";
 import { DraftStatus } from "@/components/portal/DraftStatus";
 import { PortalCheckboxGroup } from "@/components/portal/PortalCheckboxGroup";
+import { PortalComboboxField } from "@/components/portal/PortalComboboxField";
 import { PortalSelectField } from "@/components/portal/PortalSelectField";
 import { PortalTextField } from "@/components/portal/PortalTextField";
 import { ResumeUpload } from "@/components/portal/ResumeUpload";
 import { StepNav } from "@/components/portal/StepNav";
 import { ApplicationApiError } from "@/lib/api/applications";
+import { authClient } from "@/lib/auth/client";
 import {
   APPLICATION_ROUTES,
   DIETARY_OPTIONS,
@@ -25,15 +27,24 @@ import {
   UNIVERSITY_SUGGESTIONS,
   YEAR_OPTIONS,
 } from "@/lib/constants/application-form";
-import { useStepDraft } from "@/lib/hooks/useStepDraft";
+import { useStepDraft, type DraftSaveStatus } from "@/lib/hooks/useStepDraft";
 import { cn } from "@/lib/utils";
-import type { HackathonExperience, PersonalStep, Skill } from "@/types/application";
+import {
+  DIETARY_OTHER,
+  joinDietary,
+  maxDietaryDetailLength,
+  splitDietary,
+  type HackathonExperience,
+  type PersonalStep,
+  type ProfileStep,
+  type Skill,
+} from "@/types/application";
 
 const FORM_ID = "personal-details-form";
 /** Focus target for the resume field, whose input id is generated inside ResumeUpload. */
 const RESUME_ANCHOR_ID = "resume";
 
-/** Step 2 as edited in the form: blank text is `""`; the server stores it as `null`. */
+/** The personal step as edited in the form: blank text is `""`; the server stores `null`. */
 type PersonalValues = {
   [K in keyof Omit<PersonalStep, "resumeKey">]: PersonalStep[K] extends string | null
     ? string
@@ -42,7 +53,27 @@ type PersonalValues = {
 type TextField = {
   [K in keyof PersonalValues]: PersonalValues[K] extends string ? K : never;
 }[keyof PersonalValues];
-type FieldErrors = Partial<Record<keyof PersonalValues | "resume", string>>;
+type NameValues = { [K in keyof ProfileStep]: string };
+type FieldErrors = Partial<
+  Record<keyof PersonalValues | keyof NameValues | "dietaryOther" | "resume", string>
+>;
+
+/** The names fields, as in the old sign-up form. */
+const NAME_FIELDS: {
+  field: keyof NameValues;
+  label: string;
+  autoComplete: string;
+  required: boolean;
+}[] = [
+  { field: "firstName", label: "First name", autoComplete: "given-name", required: true },
+  { field: "lastName", label: "Last name", autoComplete: "family-name", required: true },
+  {
+    field: "preferredName",
+    label: "Preferred name",
+    autoComplete: "nickname",
+    required: false,
+  },
+];
 
 /** Required fields in on-screen order, with the message shown when one is blank. */
 const REQUIRED: [keyof PersonalValues, string][] = [
@@ -58,13 +89,22 @@ const REQUIRED: [keyof PersonalValues, string][] = [
   ["github", "Enter your GitHub username or profile link."],
 ];
 
+function toNames(profile: ProfileStep | null): NameValues {
+  return {
+    firstName: profile?.firstName ?? "",
+    lastName: profile?.lastName ?? "",
+    preferredName: profile?.preferredName ?? "",
+  };
+}
+
 function toValues(personal: PersonalStep | null): PersonalValues {
   return {
     university: personal?.university ?? "",
     program: personal?.program ?? "",
     yearOfStudy: personal?.yearOfStudy ?? "",
     ethnicity: personal?.ethnicity ?? "",
-    dietaryRestrictions: personal?.dietaryRestrictions ?? "",
+    // The dropdown choice only; an "Other" detail lives in its own state (see the form).
+    dietaryRestrictions: splitDietary(personal?.dietaryRestrictions ?? null).choice,
     gender: personal?.gender ?? "",
     tshirtSize: personal?.tshirtSize ?? "",
     hackathonExperience: personal?.hackathonExperience ?? [],
@@ -77,12 +117,27 @@ function toValues(personal: PersonalStep | null): PersonalValues {
   };
 }
 
-function validate(values: PersonalValues, resumeKey: string | null): FieldErrors {
+function validate(
+  names: NameValues,
+  values: PersonalValues,
+  dietaryOther: string,
+  resumeKey: string | null
+): FieldErrors {
   const errors: FieldErrors = {};
+  // Names come first on screen, so they're checked first: focus goes to the first error.
+  if (!names.firstName.trim()) errors.firstName = "Enter your first name.";
+  if (!names.lastName.trim()) errors.lastName = "Enter your last name.";
   for (const [field, message] of REQUIRED) {
     const value = values[field];
     const blank = typeof value === "string" ? value.trim() === "" : value.length === 0;
     if (blank) errors[field] = message;
+    if (
+      field === "dietaryRestrictions" &&
+      values.dietaryRestrictions === DIETARY_OTHER &&
+      !dietaryOther.trim()
+    ) {
+      errors.dietaryOther = "Tell us your dietary restriction.";
+    }
   }
   if (!resumeKey) errors.resume = "Upload your resume as a PDF.";
   return errors;
@@ -97,28 +152,59 @@ function nextExperience(
   return next.length > 1 ? next.filter((option) => option !== "none") : next;
 }
 
+/** One line for two autosaving drafts: busy or failing if either is, else saved if either is. */
+function combinedStatus(a: DraftSaveStatus, b: DraftSaveStatus): DraftSaveStatus {
+  for (const status of ["saving", "error", "saved"] as const) {
+    if (a === status || b === status) return status;
+  }
+  return "idle";
+}
+
 /**
- * Step 2 of the application: "About you" (Figma "Step 8" desktop / "Step 5" mobile).
+ * Step 1 of the application: "About you" (Figma "Step 8" desktop / "Step 5" mobile), after
+ * Step 0 created the account. It asks every applicant for their names (saved as the
+ * `profile` step, so Google / GitHub sign-ups answer them too) and their personal details
+ * (the `personal` step).
  *
- * Edits autosave as a draft; "Continue" checks the required fields, saves, and moves on to
- * Step 3 (or back to the review when opened from it). The resume uploads on its own as soon
- * as a file is picked.
+ * Edits autosave as drafts; "Continue" checks the required fields, saves both steps, and
+ * moves on to Step 2 (or back to the review when opened from it). The resume uploads on its
+ * own as soon as a file is picked.
  */
 export function PersonalDetailsForm({
+  initialProfile,
   initial,
   returnToReview,
 }: {
+  initialProfile: ProfileStep | null;
   initial: PersonalStep | null;
   returnToReview: boolean;
 }) {
   const router = useRouter();
-  const universityListId = useId();
+  const [names, setNames] = useState(() => toNames(initialProfile));
   const [values, setValues] = useState(() => toValues(initial));
+  // Kept apart from `values` so typing isn't trimmed mid-word; joined into the saved value.
+  const [dietaryOther, setDietaryOther] = useState(
+    () => splitDietary(initial?.dietaryRestrictions ?? null).detail
+  );
+  const draft = useMemo(
+    () => ({
+      ...values,
+      dietaryRestrictions: joinDietary(values.dietaryRestrictions, dietaryOther),
+    }),
+    [values, dietaryOther]
+  );
   const [resumeKey, setResumeKey] = useState(initial?.resumeKey ?? null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const { status, save } = useStepDraft("personal", values);
+  const profileDraft = useStepDraft("profile", names);
+  const personalDraft = useStepDraft("personal", draft);
+  const status = combinedStatus(profileDraft.status, personalDraft.status);
+
+  function updateName(field: keyof NameValues, value: string) {
+    setNames((current) => ({ ...current, [field]: value }));
+    clearError(field);
+  }
 
   function update<K extends keyof PersonalValues>(field: K, value: PersonalValues[K]) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -161,7 +247,7 @@ export function PersonalDetailsForm({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const invalid = validate(values, resumeKey);
+    const invalid = validate(names, values, dietaryOther, resumeKey);
     setErrors(invalid);
     const firstInvalid = Object.keys(invalid)[0];
     if (firstInvalid) {
@@ -173,7 +259,12 @@ export function PersonalDetailsForm({
     setPending(true);
     setFormError(null);
     try {
-      await save();
+      await Promise.all([profileDraft.save(), personalDraft.save()]);
+      // The account name was left blank at sign-up; keep it in step with the application so
+      // the navbar shows it. Best effort: the application already holds the names.
+      await authClient
+        .updateUser({ name: `${names.firstName.trim()} ${names.lastName.trim()}` })
+        .catch(() => undefined);
       router.push(returnToReview ? APPLICATION_ROUTES.review : APPLICATION_ROUTES.questions);
     } catch (error) {
       setFormError(
@@ -187,13 +278,13 @@ export function PersonalDetailsForm({
 
   return (
     <ApplicationStep
-      step={2}
+      step={1}
       nav={
         <StepNav
           backHref={returnToReview ? APPLICATION_ROUTES.review : undefined}
           formId={FORM_ID}
           pending={pending}
-          continueLabel={pending ? "Saving…" : "Continue"}
+          pendingLabel="Saving"
         />
       }
     >
@@ -204,30 +295,43 @@ export function PersonalDetailsForm({
         noValidate
         className="flex flex-col gap-10 lg:gap-7.25"
       >
+        <FieldGroup legend="Your details">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {NAME_FIELDS.map(({ field, label, autoComplete, required }) => (
+              <PortalTextField
+                key={field}
+                id={field}
+                label={label}
+                autoComplete={autoComplete}
+                required={required}
+                maxLength={MAX_SHORT_LENGTH}
+                value={names[field]}
+                error={errors[field]}
+                disabled={pending}
+                onChange={(event) => updateName(field, event.target.value)}
+              />
+            ))}
+          </div>
+        </FieldGroup>
+
         <FieldGroup legend="Education">
           <div className="grid gap-4 sm:grid-cols-2">
-            <PortalTextField
-              {...text("university")}
+            <PortalComboboxField
+              {...select("university")}
               label="University"
               required
-              autoComplete="organization"
-              list={universityListId}
+              maxLength={MAX_SHORT_LENGTH}
+              suggestions={UNIVERSITY_SUGGESTIONS}
               startIcon={<MagnifyingGlassIcon />}
             />
-            <datalist id={universityListId}>
-              {UNIVERSITY_SUGGESTIONS.map((university) => (
-                <option key={university} value={university} />
-              ))}
-            </datalist>
             <PortalTextField {...text("program")} label="Program" required />
+            <PortalSelectField
+              {...select("yearOfStudy")}
+              label="Year"
+              options={YEAR_OPTIONS}
+              required
+            />
           </div>
-          <PortalSelectField
-            {...select("yearOfStudy")}
-            label="Year"
-            options={YEAR_OPTIONS}
-            required
-            className="sm:w-41.5"
-          />
         </FieldGroup>
 
         <FieldGroup legend="Personal details">
@@ -243,6 +347,22 @@ export function PersonalDetailsForm({
               options={DIETARY_OPTIONS}
               required
             />
+            {values.dietaryRestrictions === DIETARY_OTHER && (
+              <PortalTextField
+                id="dietaryOther"
+                label="Please specify your dietary restriction"
+                value={dietaryOther}
+                maxLength={maxDietaryDetailLength(MAX_SHORT_LENGTH)}
+                required
+                error={errors.dietaryOther}
+                disabled={pending}
+                onChange={(event) => {
+                  setDietaryOther(event.target.value);
+                  clearError("dietaryOther");
+                }}
+                className="sm:col-span-2"
+              />
+            )}
             <PortalSelectField {...select("gender")} label="Gender" options={GENDER_OPTIONS} />
             <PortalSelectField
               {...select("tshirtSize")}
@@ -253,44 +373,48 @@ export function PersonalDetailsForm({
           </div>
         </FieldGroup>
 
-        <div className="flex flex-col gap-4">
+        <div className="grid items-start gap-10 sm:grid-cols-2 sm:gap-4">
+          <div className="flex flex-col gap-4">
+            <PortalCheckboxGroup
+              id="hackathonExperience"
+              legend="Prior hackathon experience"
+              options={HACKATHON_EXPERIENCE_LABELS}
+              value={values.hackathonExperience}
+              onValueChange={(next) =>
+                update("hackathonExperience", nextExperience(values.hackathonExperience, next))
+              }
+              required
+              disabled={pending}
+              error={errors.hackathonExperience}
+            />
+            <PortalSelectField
+              {...select("hackathonsAttended")}
+              label="Hackathons attended"
+              options={HACKATHONS_ATTENDED_OPTIONS}
+              required
+              className="sm:w-64.5"
+            />
+          </div>
+
           <PortalCheckboxGroup
-            id="hackathonExperience"
-            legend="Prior hackathon experience"
-            options={HACKATHON_EXPERIENCE_LABELS}
-            value={values.hackathonExperience}
-            onValueChange={(next) =>
-              update("hackathonExperience", nextExperience(values.hackathonExperience, next))
-            }
+            id="skills"
+            legend="Your strongest skills"
+            options={SKILL_LABELS}
+            value={values.skills}
+            onValueChange={(next: Skill[]) => update("skills", next)}
             required
             disabled={pending}
-            error={errors.hackathonExperience}
-          />
-          <PortalSelectField
-            {...select("hackathonsAttended")}
-            label="Hackathons attended"
-            options={HACKATHONS_ATTENDED_OPTIONS}
-            required
-            className="sm:w-64.5"
+            error={errors.skills}
           />
         </div>
 
-        <PortalCheckboxGroup
-          id="skills"
-          legend="Your strongest skills"
-          options={SKILL_LABELS}
-          value={values.skills}
-          onValueChange={(next: Skill[]) => update("skills", next)}
-          required
-          disabled={pending}
-          error={errors.skills}
-        />
-
-        <FieldGroup legend="Contact & Documents" className="sm:max-w-88.5">
-          <PortalTextField {...text("discord")} label="Discord" required autoComplete="off" />
-          <PortalTextField {...text("github")} label="GitHub" required autoComplete="off" />
-          <PortalTextField {...text("linkedin")} label="LinkedIn" autoComplete="off" />
-          <PortalTextField {...text("xHandle")} label="X" autoComplete="off" />
+        <FieldGroup legend="Contact & Documents">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <PortalTextField {...text("discord")} label="Discord" required autoComplete="off" />
+            <PortalTextField {...text("github")} label="GitHub" required autoComplete="off" />
+            <PortalTextField {...text("linkedin")} label="LinkedIn" autoComplete="off" />
+            <PortalTextField {...text("xHandle")} label="X" autoComplete="off" />
+          </div>
           <div id={RESUME_ANCHOR_ID} tabIndex={-1} className="outline-none">
             <ResumeUpload
               resumeKey={resumeKey}
@@ -317,7 +441,7 @@ export function PersonalDetailsForm({
   );
 }
 
-/** A titled group of fields (Figma "Frame 220"/"Frame 228"), as in Step 1. */
+/** A titled group of fields (Figma "Frame 220"/"Frame 228"), as in Step 0. */
 function FieldGroup({
   legend,
   className,

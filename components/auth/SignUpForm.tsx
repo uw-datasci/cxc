@@ -7,11 +7,10 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth/client";
 import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
-import { stashPendingProfile } from "@/lib/auth/pending-profile";
 import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
 import { StepNav } from "@/components/portal/StepNav";
+import { AccountFields, type AccountField, type AccountFieldErrors } from "./AccountFields";
 import { AuthDivider } from "./AuthDivider";
-import { ProfileFields, type ProfileField, type ProfileFieldErrors } from "./ProfileFields";
 import { SocialButtons } from "./SocialButtons";
 
 const FORM_ID = "sign-up-form";
@@ -22,15 +21,12 @@ const MIN_PASSWORD_LENGTH = 8;
 /** A light shape check; the auth server is the real judge of an address. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type SignUpValues = Record<ProfileField, string>;
+type SignUpValues = Record<AccountField, string>;
 
 function readValues(form: HTMLFormElement): SignUpValues {
   const data = new FormData(form);
-  const text = (name: ProfileField) => String(data.get(name) ?? "");
+  const text = (name: AccountField) => String(data.get(name) ?? "");
   return {
-    firstName: text("firstName").trim(),
-    lastName: text("lastName").trim(),
-    preferredName: text("preferredName").trim(),
     email: text("email").trim(),
     // Not trimmed: spaces are legitimate password characters.
     password: text("password"),
@@ -38,10 +34,8 @@ function readValues(form: HTMLFormElement): SignUpValues {
   };
 }
 
-function validate(values: SignUpValues): ProfileFieldErrors {
-  const errors: ProfileFieldErrors = {};
-  if (!values.firstName) errors.firstName = "Enter your first name.";
-  if (!values.lastName) errors.lastName = "Enter your last name.";
+function validate(values: SignUpValues): AccountFieldErrors {
+  const errors: AccountFieldErrors = {};
   if (!values.email) errors.email = "Enter your email address.";
   else if (!EMAIL_PATTERN.test(values.email)) errors.email = "Enter a valid email address.";
   if (values.password.length < MIN_PASSWORD_LENGTH) {
@@ -53,14 +47,15 @@ function validate(values: SignUpValues): ProfileFieldErrors {
 }
 
 /**
- * Step 1 of the application: "Let's get started" (Figma "Step 1.1"). Renders the whole step,
- * not just the form, because "Continue" in the pinned {@link StepNav} submits it.
+ * Step 0, account creation: "Let's get started" (Figma "Step 1.1"). Renders the whole step,
+ * not just the form, because "Continue" in the pinned {@link StepNav} submits it. Names are
+ * not asked for here; Step 1 collects them from every applicant, social sign-ups included.
  */
 export function SignUpForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
+  const [fieldErrors, setFieldErrors] = useState<AccountFieldErrors>({});
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -77,21 +72,16 @@ export function SignUpForm() {
     setPending(true);
     setError(null);
 
-    const { firstName, lastName, preferredName, email, password } = values;
-    const { error: signUpError } = await authClient.signUp.email({
-      name: `${firstName} ${lastName}`,
-      email,
-      password,
-    });
+    const { email, password } = values;
+    // The account name stays blank until Step 1 asks for it (the navbar shows the email
+    // meanwhile); PersonalDetailsForm copies the applicant's name onto the account.
+    const { error: signUpError } = await authClient.signUp.email({ name: "", email, password });
 
     if (signUpError) {
       setError(signUpError.message ?? "Could not create that account.");
       setPending(false);
       return;
     }
-
-    // Saved to the application once the address is verified; see pending-profile.ts.
-    stashPendingProfile({ firstName, lastName, preferredName: preferredName || null });
 
     /**
      * Sign-up leaves the user signed in but unverified, so the code is
@@ -114,7 +104,7 @@ export function SignUpForm() {
 
   /** Clears a field's error as soon as the user edits it. */
   function onInput(event: React.FormEvent<HTMLFormElement>) {
-    const name = (event.target as HTMLInputElement).name as ProfileField;
+    const name = (event.target as HTMLInputElement).name as AccountField;
     if (!fieldErrors[name]) return;
     setFieldErrors((current) => {
       const next = { ...current };
@@ -125,19 +115,19 @@ export function SignUpForm() {
 
   return (
     <ApplicationStepContent
-      step={1}
+      step={0}
       nav={
         <StepNav
           backHref={APPLICATION_ROUTES.welcome}
           formId={FORM_ID}
           pending={pending}
-          continueLabel={pending ? "Creating account…" : "Continue"}
+          pendingLabel="Creating account"
         />
       }
     >
       {/* noValidate: validate() gives per-field messages instead of browser bubbles. */}
       <form id={FORM_ID} onSubmit={onSubmit} onInput={onInput} noValidate>
-        <ProfileFields errors={fieldErrors} disabled={pending} />
+        <AccountFields errors={fieldErrors} disabled={pending} />
 
         {error ? (
           <p role="alert" className="mt-6 text-sm text-destructive">
@@ -146,8 +136,7 @@ export function SignUpForm() {
         ) : null}
       </form>
 
-      {/* Google / GitHub skip the form above; /apply/continue picks the step, and their
-          names are asked for inline on review. */}
+      {/* Google / GitHub skip the form above; /apply/continue then picks the step. */}
       <div className="mt-8 flex flex-col gap-8">
         <AuthDivider label="or" />
         <SocialButtons

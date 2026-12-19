@@ -50,7 +50,7 @@ export type SubmitResult =
 
 export type { Parsed } from "@/server/shared/storage";
 
-/** Step 2 as saved through the step endpoint; `resumeKey` is owned by the resume upload. */
+/** The personal step as saved through the step endpoint; `resumeKey` is owned by the resume upload. */
 export type PersonalStepInput = Omit<PersonalStep, "resumeKey">;
 
 /** The parsed payload for each saveable step. */

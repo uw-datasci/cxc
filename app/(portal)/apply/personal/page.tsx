@@ -14,7 +14,9 @@ export const metadata: Metadata = { title: "About you" };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/** Step 2: personal details. Loads the saved draft so edits persist across visits. */
+/**
+ * Step 1: names and personal details. Loads the saved draft so edits persist across visits.
+ */
 export default async function PersonalDetailsPage({ searchParams }: Props) {
   const auth = await requireUser();
   const application = await applicationService.getMine(auth.userId);
@@ -24,6 +26,7 @@ export default async function PersonalDetailsPage({ searchParams }: Props) {
 
   return (
     <PersonalDetailsForm
+      initialProfile={application?.profile ?? null}
       initial={application?.personal ?? null}
       returnToReview={returnToReview}
     />

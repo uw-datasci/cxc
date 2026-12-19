@@ -1,5 +1,6 @@
 import {
   HACKATHON_EXPERIENCE,
+  DIETARY_OTHER,
   MAX_ANSWER_WORDS,
   SKILLS,
   countWords,
@@ -91,7 +92,9 @@ export function missingRequiredFields(app: Application): string[] {
     "personal.university": personal.university,
     "personal.program": personal.program,
     "personal.yearOfStudy": personal.yearOfStudy,
-    "personal.dietaryRestrictions": personal.dietaryRestrictions,
+    // "Other" without saying what it is (see joinDietary) is not an answer yet.
+    "personal.dietaryRestrictions":
+      personal.dietaryRestrictions === DIETARY_OTHER ? null : personal.dietaryRestrictions,
     "personal.tshirtSize": personal.tshirtSize,
     "personal.hackathonExperience": personal.hackathonExperience.length || null,
     "personal.hackathonsAttended": personal.hackathonsAttended,

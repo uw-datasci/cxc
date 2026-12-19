@@ -1,4 +1,4 @@
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { CaretLeftIcon, CaretRightIcon, CircleNotchIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ type StepNavProps = {
   continueHref?: string;
   formId?: string;
   continueLabel?: string;
+  pendingLabel?: string;
   pending?: boolean;
   className?: string;
 };
@@ -22,13 +23,23 @@ export function StepNav({
   continueHref,
   formId,
   continueLabel = "Continue",
+  pendingLabel,
   pending = false,
   className,
 }: StepNavProps) {
+  // With a pendingLabel, a pending Continue shows that label and a spinner in place of the
+  // arrow. Without one (e.g. verify-email), pending only disables the button.
+  const busy = pending && pendingLabel !== undefined;
   const continueContent = (
     <>
-      {continueLabel}
-      <CaretRightIcon aria-hidden className="size-7.5" />
+      {busy ? pendingLabel : continueLabel}
+      <span aria-hidden className="flex size-7.5 items-center justify-center">
+        {busy ? (
+          <CircleNotchIcon className="size-6 animate-spin motion-reduce:animate-none" />
+        ) : (
+          <CaretRightIcon className="size-7.5" />
+        )}
+      </span>
     </>
   );
 
@@ -59,7 +70,7 @@ export function StepNav({
         {continueHref ? (
           <Button
             asChild
-            className="h-14 w-51.25 min-w-0 shrink justify-end gap-0 pr-0 text-lg"
+            className="h-14 w-51.25 min-w-0 shrink justify-end gap-0 pr-3 text-lg"
           >
             <Link href={continueHref}>{continueContent}</Link>
           </Button>
@@ -69,7 +80,7 @@ export function StepNav({
             form={formId}
             disabled={pending}
             aria-busy={pending || undefined}
-            className="h-14 w-51.25 min-w-0 shrink justify-end gap-0 pr-0 text-lg"
+            className="h-14 w-51.25 min-w-0 shrink justify-end gap-0 pr-3 text-lg"
           >
             {continueContent}
           </Button>

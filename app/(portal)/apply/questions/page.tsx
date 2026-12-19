@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Your story" };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/** Step 3: application questions. Loads the saved draft so answers persist across visits. */
+/** Step 2: application questions. Loads the saved draft so answers persist across visits. */
 export default async function ApplicationQuestionsPage({ searchParams }: Props) {
   const auth = await requireUser();
   const application = await applicationService.getMine(auth.userId);

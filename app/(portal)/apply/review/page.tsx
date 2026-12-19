@@ -8,7 +8,7 @@ import { applicationService } from "@/server/applications/applications.service";
 
 export const metadata: Metadata = { title: "Review application" };
 
-/** Step 4: review & submit. */
+/** Step 3: review & submit. */
 export default async function ReviewApplicationPage() {
   const auth = await requireUser();
   const application = await applicationService.getMine(auth.userId);

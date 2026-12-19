@@ -1,18 +1,19 @@
 import {
   APPLICATION_STEPS_INFO,
-  type ApplicationStepNumber,
+  type PortalStepNumber,
 } from "@/lib/constants/application-steps";
 import { cn } from "@/lib/utils";
 
 /**
  * Diamond-and-rule progress bar (Figma "Frame 214"). Reached steps, and the rules leading
  * to them, are BLUE; upcoming ones are GRID GREY. It stretches to the content column.
+ * On Step 0 (account creation) every step is still upcoming.
  */
 export function StepProgress({
   current,
   className,
 }: {
-  current: ApplicationStepNumber;
+  current: PortalStepNumber;
   className?: string;
 }) {
   return (

@@ -1,8 +1,8 @@
-/** Checkbox options from the "Prior hackathon experience" field (step 2). */
+/** Checkbox options from the "Prior hackathon experience" field (Step 1). */
 export const HACKATHON_EXPERIENCE = ["none", "hacker", "judge", "mentor", "organizer"] as const;
 export type HackathonExperience = (typeof HACKATHON_EXPERIENCE)[number];
 
-/** Checkbox options from the "Your strongest skills" field (step 2). */
+/** Checkbox options from the "Your strongest skills" field (Step 1). */
 export const SKILLS = [
   "data_analysis",
   "data_visualization",
@@ -21,16 +21,42 @@ export function countWords(text: string): number {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
+/** The dietary option that needs a free-text detail. */
+export const DIETARY_OTHER = "Other";
+const DIETARY_OTHER_PREFIX = `${DIETARY_OTHER}: `;
+
+/**
+ * Dietary restrictions are stored in one column: a listed option ("Vegan"), or
+ * "Other: <detail>" when the applicant picked Other and said what it is. A bare "Other"
+ * is an unfinished draft. Used by the form (both directions) and the submit check.
+ */
+export function joinDietary(choice: string, detail: string): string {
+  if (choice !== DIETARY_OTHER) return choice;
+  const trimmed = detail.trim();
+  return trimmed ? `${DIETARY_OTHER_PREFIX}${trimmed}` : DIETARY_OTHER;
+}
+
+/** Inverse of {@link joinDietary}: the dropdown choice and the "Other" detail. */
+export function splitDietary(stored: string | null): { choice: string; detail: string } {
+  if (stored?.startsWith(DIETARY_OTHER_PREFIX)) {
+    return { choice: DIETARY_OTHER, detail: stored.slice(DIETARY_OTHER_PREFIX.length) };
+  }
+  return { choice: stored ?? "", detail: "" };
+}
+
+/** Longest "Other" detail that still fits the column's short-text cap once prefixed. */
+export function maxDietaryDetailLength(maxStoredLength: number): number {
+  return maxStoredLength - DIETARY_OTHER_PREFIX.length;
+}
+
 export type ApplicationStatus = "draft" | "submitted";
 
-/** Step 1: profile setup. Email and password belong to the account, not the application. */
 export interface ProfileStep {
   firstName: string | null;
   lastName: string | null;
   preferredName: string | null;
 }
 
-/** Step 2: personal details. */
 export interface PersonalStep {
   university: string | null;
   program: string | null;
@@ -66,7 +92,6 @@ export interface ResumeUploadTicket {
   expiresAt: string;
 }
 
-/** Step 3: application questions. */
 export interface QuestionsStep {
   goals: string | null;
   project: string | null;

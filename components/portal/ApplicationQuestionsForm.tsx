@@ -42,7 +42,7 @@ function answerError(answer: string): string | null {
 }
 
 /**
- * Step 3 of the application: "Your story" (Figma "Step 9" desktop / "Step 6" mobile).
+ * Step 2 of the application: "Your story" (Figma "Step 9" desktop / "Step 6" mobile).
  *
  * Four required questions, each with a live word counter capped at {@link MAX_ANSWER_WORDS}.
  * Answers autosave as a draft while every answer is within the limit (the server rejects
@@ -108,13 +108,13 @@ export function ApplicationQuestionsForm({
 
   return (
     <ApplicationStep
-      step={3}
+      step={2}
       nav={
         <StepNav
           backHref={returnToReview ? APPLICATION_ROUTES.review : APPLICATION_ROUTES.personal}
           formId={FORM_ID}
           pending={pending}
-          continueLabel={pending ? "Saving…" : "Continue"}
+          pendingLabel="Saving"
         />
       }
     >

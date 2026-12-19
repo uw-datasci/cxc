@@ -6,7 +6,6 @@ import { CheckCircleIcon } from "@phosphor-icons/react";
 
 import { authClient } from "@/lib/auth/client";
 import { AUTH_ROUTES } from "@/lib/auth/routes";
-import { savePendingProfile } from "@/lib/auth/pending-profile";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,7 +22,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 const OTP_LENGTH = 6;
 
 /**
- * The verification dialog of Step 1 (Figma "Step 1.2" / "Verify box") and, once the code is
+ * The verification dialog of Step 0, account creation (Figma "Step 1.2" / "Verify box") and, once the code is
  * accepted, its "Email confirmed" state (Figma "Step 1.3").
  *
  * It is always open and cannot be dismissed: the page behind it is only a backdrop, and
@@ -89,8 +88,6 @@ export function VerifyEmailForm({
      * it returns fresh data but sets no cookie, leaving the stale one in place.
      */
     if (data?.token) {
-      // The first request that can see the verified session: save the Step 1 names.
-      await savePendingProfile();
       setVerified(true);
       setPending(false);
       return;

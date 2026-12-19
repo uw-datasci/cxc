@@ -23,7 +23,7 @@ type ResumeUploadProps = {
 };
 
 /**
- * Resume field of the application portal (step 2). Styled like {@link PortalTextField}: a
+ * Resume field of the application portal (Step 1). Styled like {@link PortalTextField}: a
  * GREY field with a MID GREY bottom rule. Picking a PDF uploads it immediately, straight
  * to storage, with a progress bar; picking another one replaces it.
  */

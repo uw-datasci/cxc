@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { ProfileFields } from "@/components/auth/ProfileFields";
+import { AccountFields } from "@/components/auth/AccountFields";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
 import { StepNav } from "@/components/portal/StepNav";
@@ -23,12 +23,12 @@ export default async function VerifyEmailPage() {
 
   return (
     <>
-      {/* Step 1, inert, as the backdrop of the verification dialog (Figma "Step 1.2"). */}
+      {/* Step 0, inert, as the backdrop of the verification dialog (Figma "Step 1.2"). */}
       <ApplicationStepContent
-        step={1}
+        step={0}
         nav={<StepNav backHref={APPLICATION_ROUTES.welcome} pending />}
       >
-        <ProfileFields disabled />
+        <AccountFields disabled />
       </ApplicationStepContent>
       <VerifyEmailForm email={ctx.email} redirectTo={APPLICATION_ROUTES.continue} />
     </>

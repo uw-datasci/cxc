@@ -6,21 +6,15 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { ApplicationStep } from "@/components/portal/ApplicationStep";
-import { PortalTextField } from "@/components/portal/PortalTextField";
 import { StepNav } from "@/components/portal/StepNav";
 import { Button } from "@/components/ui/button";
-import {
-  ApplicationApiError,
-  saveApplicationStep,
-  submitApplication,
-} from "@/lib/api/applications";
+import { ApplicationApiError, submitApplication } from "@/lib/api/applications";
 import {
   APPLICATION_QUESTIONS,
   APPLICATION_ROUTES,
   FROM_REVIEW_PARAM,
   FROM_REVIEW_VALUE,
   HACKATHON_EXPERIENCE_LABELS,
-  MAX_SHORT_LENGTH,
   REQUIRED_FIELD_LABELS,
   SKILL_LABELS,
 } from "@/lib/constants/application-form";
@@ -34,6 +28,7 @@ const MISSING_ALERT_ID = "review-missing";
 const OUTLINE_PRIMARY =
   "border-primary bg-card text-primary shadow-none hover:border-dark-blue hover:bg-card hover:text-dark-blue";
 
+/** Where each reviewed step is edited. The `profile` names are edited with Step 1. */
 const EDIT_HREF: Record<Exclude<StepKey, "profile">, string> = {
   personal: `${APPLICATION_ROUTES.personal}?${FROM_REVIEW_PARAM}=${FROM_REVIEW_VALUE}`,
   questions: `${APPLICATION_ROUTES.questions}?${FROM_REVIEW_PARAM}=${FROM_REVIEW_VALUE}`,
@@ -49,14 +44,14 @@ type Field = {
 };
 
 /**
- * Step 4 of the application: "Review application" (Figma "Step 10" desktop / "Step 7"
- * mobile). Each earlier step is a collapsible row listing its answers, with a way back to
- * edit it: Steps 2 and 3 link to their pages (and return here), and Step 1's names are
- * edited inline, since Step 1 itself is account creation. "Submit application" submits
- * through `POST /api/applications/submit`, then shows the confirmation screen.
+ * Step 3 of the application: "Review application" (Figma "Step 10" desktop / "Step 7"
+ * mobile). Steps 1 and 2 are collapsible rows listing their answers, each linking back to
+ * its page (which returns here). Step 1's row also shows the account email, read-only.
+ * "Submit" submits through `POST /api/applications/submit`, then shows the confirmation
+ * screen.
  */
 export function ReviewApplication({
-  application: initialApplication,
+  application,
   email,
   missing: initialMissing,
 }: {
@@ -66,14 +61,14 @@ export function ReviewApplication({
   missing: string[];
 }) {
   const router = useRouter();
-  const [application, setApplication] = useState(initialApplication);
   const [missing, setMissing] = useState(initialMissing);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const missingRef = useRef<HTMLDivElement>(null);
 
-  const { personal, questions } = application;
-  const missingIn = (step: StepKey) => missing.filter((key) => key.startsWith(`${step}.`));
+  const { profile, personal, questions } = application;
+  const missingIn = (...steps: StepKey[]) =>
+    missing.filter((key) => steps.some((step) => key.startsWith(`${step}.`)));
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,19 +102,11 @@ export function ReviewApplication({
     }
   }
 
-  function onProfileSaved(next: Application) {
-    setApplication(next);
-    // Profile fields that are now filled in are no longer missing.
-    setMissing((current) =>
-      current.filter((key) => {
-        if (key === "profile.firstName") return !next.profile.firstName;
-        if (key === "profile.lastName") return !next.profile.lastName;
-        return true;
-      })
-    );
-  }
-
   const personalFields: Field[] = [
+    { label: "First name", value: profile.firstName, requiredKey: "profile.firstName" },
+    { label: "Last name", value: profile.lastName, requiredKey: "profile.lastName" },
+    { label: "Preferred name", value: profile.preferredName },
+    { label: "Email", value: email },
     { label: "University", value: personal.university, requiredKey: "personal.university" },
     { label: "Program", value: personal.program, requiredKey: "personal.program" },
     { label: "Year", value: personal.yearOfStudy, requiredKey: "personal.yearOfStudy" },
@@ -170,13 +157,14 @@ export function ReviewApplication({
 
   return (
     <ApplicationStep
-      step={4}
+      step={3}
       nav={
         <StepNav
           backHref={APPLICATION_ROUTES.questions}
           formId={FORM_ID}
           pending={pending}
-          continueLabel={pending ? "Submitting…" : "Submit"}
+          continueLabel="Submit"
+          pendingLabel="Submitting"
         />
       }
     >
@@ -210,28 +198,15 @@ export function ReviewApplication({
 
         <ReviewSection
           step={1}
-          defaultOpen={missingIn("profile").length > 0 || missing.length === 0}
-          incomplete={missingIn("profile").length > 0}
-        >
-          <ProfileReview
-            application={application}
-            email={email}
-            missing={missing}
-            onSaved={onProfileSaved}
-          />
-        </ReviewSection>
-
-        <ReviewSection
-          step={2}
-          defaultOpen={missingIn("personal").length > 0}
-          incomplete={missingIn("personal").length > 0}
+          defaultOpen={missingIn("profile", "personal").length > 0 || missing.length === 0}
+          incomplete={missingIn("profile", "personal").length > 0}
         >
           <FieldGrid fields={personalFields} missing={missing} />
           <EditLink href={EDIT_HREF.personal} />
         </ReviewSection>
 
         <ReviewSection
-          step={3}
+          step={2}
           defaultOpen={missingIn("questions").length > 0}
           incomplete={missingIn("questions").length > 0}
         >
@@ -253,7 +228,7 @@ function ReviewSection({
   incomplete,
   children,
 }: {
-  step: 1 | 2 | 3;
+  step: 1 | 2;
   defaultOpen: boolean;
   incomplete: boolean;
   children: ReactNode;
@@ -328,164 +303,6 @@ function EditLink({ href }: { href: string }) {
         Edit answers
       </Link>
     </Button>
-  );
-}
-
-/**
- * Step 1's answers. Step 1 is the sign-up form, which can't be revisited once the account
- * exists, so the names are edited here; the email belongs to the account and is read-only.
- */
-function ProfileReview({
-  application,
-  email,
-  missing,
-  onSaved,
-}: {
-  application: Application;
-  email: string;
-  missing: string[];
-  onSaved: (application: Application) => void;
-}) {
-  const { profile } = application;
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [errors, setErrors] = useState<{ firstName?: string; lastName?: string }>({});
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [values, setValues] = useState({
-    firstName: profile.firstName ?? "",
-    lastName: profile.lastName ?? "",
-    preferredName: profile.preferredName ?? "",
-  });
-
-  function startEditing() {
-    setValues({
-      firstName: profile.firstName ?? "",
-      lastName: profile.lastName ?? "",
-      preferredName: profile.preferredName ?? "",
-    });
-    setErrors({});
-    setSaveError(null);
-    setEditing(true);
-  }
-
-  async function save() {
-    const invalid: typeof errors = {};
-    if (!values.firstName.trim()) invalid.firstName = "Enter your first name.";
-    if (!values.lastName.trim()) invalid.lastName = "Enter your last name.";
-    setErrors(invalid);
-    const firstInvalid = Object.keys(invalid)[0];
-    if (firstInvalid) {
-      document.getElementById(`review-${firstInvalid}`)?.focus();
-      return;
-    }
-
-    setSaving(true);
-    setSaveError(null);
-    try {
-      onSaved(await saveApplicationStep("profile", values));
-      setEditing(false);
-    } catch (caught) {
-      setSaveError(
-        caught instanceof ApplicationApiError
-          ? caught.message
-          : "We couldn’t save your name. Please try again."
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  if (!editing) {
-    return (
-      <>
-        <FieldGrid
-          missing={missing}
-          fields={[
-            { label: "First name", value: profile.firstName, requiredKey: "profile.firstName" },
-            { label: "Last name", value: profile.lastName, requiredKey: "profile.lastName" },
-            { label: "Preferred name", value: profile.preferredName },
-            { label: "Email", value: email },
-          ]}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          onClick={startEditing}
-          className={cn("self-start", OUTLINE_PRIMARY)}
-        >
-          <PencilSimpleIcon aria-hidden />
-          Edit name
-        </Button>
-      </>
-    );
-  }
-
-  // Not a nested <form> (this sits inside the review form); Enter is handled by hand.
-  return (
-    <div
-      className="flex flex-col gap-4"
-      onKeyDown={(event) => {
-        if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
-          event.preventDefault();
-          void save();
-        }
-      }}
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        {(
-          [
-            ["firstName", "First name", true, "given-name"],
-            ["lastName", "Last name", true, "family-name"],
-            ["preferredName", "Preferred name", false, "nickname"],
-          ] as const
-        ).map(([field, label, required, autoComplete]) => (
-          <PortalTextField
-            key={field}
-            id={`review-${field}`}
-            label={label}
-            required={required}
-            autoComplete={autoComplete}
-            maxLength={MAX_SHORT_LENGTH}
-            value={values[field]}
-            disabled={saving}
-            error={field === "preferredName" ? undefined : errors[field]}
-            inputClassName="bg-card"
-            onChange={(event) => {
-              const value = event.target.value;
-              setValues((current) => ({ ...current, [field]: value }));
-            }}
-          />
-        ))}
-      </div>
-
-      {saveError && (
-        <p role="alert" className="text-sm text-destructive">
-          {saveError}
-        </p>
-      )}
-
-      <div className="flex gap-3">
-        {/* Outline, not filled: "Submit" stays the one primary action of the view. */}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={save}
-          disabled={saving}
-          aria-busy={saving || undefined}
-          className={OUTLINE_PRIMARY}
-        >
-          {saving ? "Saving…" : "Save name"}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setEditing(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-      </div>
-    </div>
   );
 }
 
