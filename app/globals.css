@@ -92,6 +92,7 @@ html {
   --animate-pop-in: pop-in 250ms cubic-bezier(0.2, 0, 0, 1) both;
   --animate-draw-x: draw-x 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
   --animate-draw-y: draw-y 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-photo-wipe: photo-wipe 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
 
   /* Swing, damp out, hold on north; get nudged, settle on a new heading; drift back. */
   @keyframes compass-needle {
@@ -182,6 +183,11 @@ html {
       transform: scaleY(0);
     }
   }
+  @keyframes photo-wipe {
+    to {
+      transform: scaleX(0);
+    }
+  }
 
   @keyframes pixel-hold {
     from {
@@ -191,25 +197,6 @@ html {
       opacity: 1;
     }
   }
-}
-
-/* The About photos' BLUE cover, pulled off as each photo scrolls into view. Scroll-driven, so
-   `animation-timeline` has to follow the `animation` shorthand in the same rule; that is why
-   this is a utility and not an `--animate-*` token. Gate it with `motion-safe:` and
-   `supports-[animation-timeline:view()]:`, so other browsers just show the photo. */
-@keyframes photo-wipe {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
-
-@utility animate-photo-wipe {
-  animation: photo-wipe linear both;
-  animation-timeline: view();
-  animation-range: entry 10% cover 40%;
 }
 
 :root {

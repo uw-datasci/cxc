@@ -5,6 +5,7 @@ import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { SectionBar } from "@/components/ui/section-bar";
 import { cn } from "@/lib/utils";
 
+import { PhotoWipe } from "./PhotoWipe";
 import { StatCounter } from "./StatCounter";
 
 interface AccentHeadingProps {
@@ -419,10 +420,7 @@ function AboutPhoto({ photo, sizes, className, style }: Readonly<AboutPhotoProps
 
       <ViewfinderCorners />
 
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 hidden origin-right animate-photo-wipe bg-primary motion-safe:supports-[animation-timeline:view()]:block"
-      />
+      <PhotoWipe />
     </figure>
   );
 }
