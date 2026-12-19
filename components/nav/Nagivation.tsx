@@ -131,7 +131,8 @@ export function Nav() {
             height={688}
             unoptimized
             priority
-            className="h-auto w-full [filter:url(#mlh-badge-primary)]"
+            className="h-auto w-full origin-top animate-banner-drop [filter:url(#mlh-badge-primary)] motion-reduce:animate-none"
+            style={{ animationDelay: "400ms" }}
           />
         </a>
       </div>

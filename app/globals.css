@@ -93,6 +93,7 @@ html {
   --animate-draw-x: draw-x 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
   --animate-draw-y: draw-y 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
   --animate-photo-wipe: photo-wipe 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-banner-drop: banner-drop 1300ms linear both;
 
   /* Swing, damp out, hold on north; get nudged, settle on a new heading; drift back. */
   @keyframes compass-needle {
@@ -186,6 +187,37 @@ html {
   @keyframes photo-wipe {
     to {
       transform: scaleX(0);
+    }
+  }
+  /* MLH badge (pivot at its top edge): falls in, overshoots, springs back, then swings
+     side to side and damps to rest like a hanging banner. Plays once on load. */
+  @keyframes banner-drop {
+    0% {
+      transform: translateY(-100%) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    34% {
+      transform: translateY(6%) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
+    }
+    48% {
+      transform: translateY(-2.5%) rotate(-4deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    62% {
+      transform: translateY(1%) rotate(3deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    76% {
+      transform: translateY(0) rotate(-1.5deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    89% {
+      transform: translateY(0) rotate(0.6deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    100% {
+      transform: translateY(0) rotate(0deg);
     }
   }
 
