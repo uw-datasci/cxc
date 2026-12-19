@@ -47,40 +47,21 @@ export function Nav() {
       ].join(" ")}
     >
       <div className="flex h-(--nav-h) items-center justify-between gap-8 px-4 sm:px-6">
-        <div className="flex shrink-0 items-center gap-4 sm:gap-5">
-          <a
-            aria-label="UW Data Science Club website"
-            className="shrink-0"
-            href="https://uwdatascience.ca"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              src="/home/dsc-logo.svg"
-              alt="UW Data Science Club"
-              width={55}
-              height={52}
-              priority
-            />
-          </a>
-          <span aria-hidden className="h-8 w-px bg-border" />
-          <a
-            aria-label="Major League Hacking website"
-            className="shrink-0"
-            href="https://mlh.io"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              src="/mlh-logo-grayscale.svg"
-              alt="Major League Hacking"
-              width={311}
-              height={131}
-              priority
-              className="h-6 w-auto sm:h-7"
-            />
-          </a>
-        </div>
+        <a
+          aria-label="UW Data Science Club website"
+          className="shrink-0"
+          href="https://uwdatascience.ca"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Image
+            src="/home/dsc-logo.svg"
+            alt="UW Data Science Club"
+            width={55}
+            height={52}
+            priority
+          />
+        </a>
 
         <NavigationMenu
           aria-label="Main navigation"
