@@ -11,6 +11,7 @@ import { Footer } from "@/components/home/footer/Footer";
 import { ProjectsSection } from "@/components/home/projects/ProjectsSection";
 import { SponsorsSection } from "@/components/home/sponsors/SponsorsSection";
 import { Team } from "@/components/home/team/Team";
+import { MlhTrustBadge } from "@/components/home/MlhTrustBadge";
 import { Nav } from "@/components/nav";
 
 // const hasLaunched = (): boolean => Date.now() >= new Date(siteConfig.launchAt).getTime();
@@ -23,6 +24,7 @@ export default function Page() {
   return (
     <div>
       <Nav />
+      <MlhTrustBadge />
       {/* {heroSection} */}
       {/* ----- TODO: remove once countdown set ----- */}
       <ComingSoon>
