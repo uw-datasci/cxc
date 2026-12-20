@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { ApplicationQuestionsForm } from "@/components/portal/ApplicationQuestionsForm";
+import { NotOpenScreen } from "@/components/portal/NotOpenScreen";
+import { hasLaunched } from "@/config/site";
 import { requireUser } from "@/lib/auth/guard";
 import {
   APPLICATION_ROUTES,
@@ -17,6 +19,8 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 /** Step 2: application questions. Loads the saved draft so answers persist across visits. */
 export default async function ApplicationQuestionsPage({ searchParams }: Props) {
   const auth = await requireUser();
+  if (!hasLaunched()) return <NotOpenScreen />;
+
   const application = await applicationService.getMine(auth.userId);
   if (application?.status === "submitted") redirect(APPLICATION_ROUTES.submitted);
 

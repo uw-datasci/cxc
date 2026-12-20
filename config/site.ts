@@ -1,29 +1,41 @@
 /**
  * Site-wide switches.
  *
- * These are plain constants, not environment variables: flipping one is a reviewed code
+ * These are plain constants, not environment variables: changing one is a reviewed code
  * change that ships with a deploy, not something that can drift per environment.
  * Safe to import from anywhere — proxy, server, or client code.
  */
 export const siteConfig = {
   /**
-   * Pre-launch lockdown. While `true`, only the coming-soon page (`/`) and explicitly
-   * allowlisted pre-launch API routes are reachable. Every other page redirects to `/`,
-   * and every other API route returns 404.
-   *
-   * Enforced in `proxy.ts`, and again in `withAuth`, `requireUser`, the `(auth)` layout,
-   * and the Neon Auth handler, so a single missed check can't expose anything.
+   * When applications open (Dec 28, 2026, 8:00 PM Eastern). Until then the home page shows
+   * the countdown and the application refuses drafts; accounts can still be created. An ISO
+   * string with an explicit UTC offset.
    */
-  comingSoon: false, // TODO: remove once the application release date is confirmed
-
-  /**
-   * When the home page countdown ends and the hero replaces it. An ISO string with an
-   * explicit UTC offset. Independent of `comingSoon`, which must still be turned off by hand.
-   *
-   * TODO: placeholder until the application release date is confirmed.
-   */
-  launchAt: "2026-12-06T09:00:00-05:00",
+  launchAt: "2026-12-28T20:00:00-05:00",
 } as const;
 
-/** The only page that is served while {@link siteConfig.comingSoon} is on. */
-export const COMING_SOON_PATH = "/";
+/** Whether `launchAt` has passed. Call it per request, never at module scope or build time. */
+export function hasLaunched(now: number = Date.now()): boolean {
+  return now >= new Date(siteConfig.launchAt).getTime();
+}
+
+/**
+ * `launchAt` in Eastern time for display: `"date"` gives "December 28", `"datetime"` gives
+ * "December 28 at 8:00 PM ET".
+ */
+export function formatLaunchAt(format: "date" | "datetime" = "datetime"): string {
+  const at = new Date(siteConfig.launchAt);
+  const day = at.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    timeZone: "America/Toronto",
+  });
+  if (format === "date") return day;
+
+  const time = at.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/Toronto",
+  });
+  return `${day} at ${time} ET`;
+}

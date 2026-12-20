@@ -1,6 +1,7 @@
 import { RaftResponse } from "@uw-datasci/raft";
 
 import { withAuth } from "@/lib/auth/guard";
+import { APPLICATIONS_NOT_OPEN_COPY } from "@/lib/constants/application-form";
 import { applicationService } from "@/server/applications/applications.service";
 
 /**
@@ -14,6 +15,10 @@ export const PUT = withAuth(async (request, _context, auth) => {
 
   const result = await applicationService.attachResume(auth.userId, body);
   if (result.ok) return RaftResponse.ok(result.application);
+
+  if (result.reason === "not_open") {
+    return RaftResponse.forbidden(APPLICATIONS_NOT_OPEN_COPY.apiMessage);
+  }
 
   if (result.reason === "already_submitted") {
     return RaftResponse.json(

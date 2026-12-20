@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { RaftResponse, withRaft } from "@uw-datasci/raft";
 
-import { siteConfig } from "@/config/site";
 import { UserService } from "@/server/users/users.service";
 import type { AuthContext } from "@/types/auth";
 import type { Role } from "./roles";
@@ -56,7 +55,6 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
  * on, in a loop.
  */
 export async function requireUser(): Promise<AuthContext> {
-  if (siteConfig.comingSoon) notFound();
   const ctx = await getAuthContext();
   if (!ctx) redirect(AUTH_ROUTES.signIn);
   if (!ctx.emailVerified) redirect(AUTH_ROUTES.verifyEmail);
@@ -135,8 +133,6 @@ export function withAuth<TParams extends RouteParams = Record<string, string>>(
   options?: { roles?: readonly Role[]; allowUnverified?: boolean }
 ) {
   return withRaft<RouteContext<TParams>>(async (request, context) => {
-    if (siteConfig.comingSoon) return RaftResponse.notFound();
-
     const ctx = await getAuthContext();
 
     if (!ctx) return RaftResponse.unauthorized();

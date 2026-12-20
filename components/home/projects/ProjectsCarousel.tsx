@@ -262,8 +262,9 @@ export function ProjectsCarousel({ className }: { className?: string }) {
 
   /** Resting the pointer on the focused card holds the track on it. */
   const onCardHover = (index: number, event: PointerEvent) => {
-    if (event.pointerType !== "mouse" || dragRef.current?.moved || !hoverArmedRef.current)
+    if (event.pointerType !== "mouse" || dragRef.current?.moved || !hoverArmedRef.current) {
       return;
+    }
     if (holdsRef.current.has("hover") || index !== focusedIndex(posRef.current, N)) return;
     holdsRef.current.add("hover");
     interact();

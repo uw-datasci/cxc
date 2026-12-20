@@ -100,10 +100,10 @@ It walks through adding a domain end to end. The `users` domain (`server/users/`
     (`pnpm migrate:create <name>`). New tables default to full DML for `app_public`.
 12. **Privileged writes** use a `SECURITY DEFINER` function (model: `grant_user_role()`),
     never `adminSql`.
-13. **Pre-launch lockdown:** while `siteConfig.comingSoon` (`config/site.ts`) is `true`, only
-    `/` is served. `proxy.ts`, `withAuth`, `requireUser`, the `(auth)` layout, and the auth
-    handler all enforce it; new public pages and `withRaft` routes must check it too
-    (guide §4.1).
+13. **Application launch:** applications open at `siteConfig.launchAt` (`config/site.ts`);
+    check it with `hasLaunched()` per request. `ApplicationService` refuses writes before
+    then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and
+    sign-in are always open (guide §4.1).
 
 Run the self-check at the end of the server guide (§5) before finishing any server task.
 

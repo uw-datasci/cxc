@@ -387,21 +387,20 @@ export async function fetchMyApplication(): Promise<Application | null> {
 - **Organizer reads across users** belong in RLS (`OR (SELECT app_current_role()) =
   'organizer'`), not in the app layer.
 
-### 4.1 Pre-launch lockdown
+### 4.1 Application launch
 
-`siteConfig.comingSoon` in `config/site.ts` is a plain constant, not an env var. While it
-is `true`, only the coming-soon page (`/`) is reachable:
+`siteConfig.launchAt` in `config/site.ts` is a plain constant, not an env var: when
+applications open. Check it with `hasLaunched()`, per request (never at module scope, or
+a static render freezes the build-time answer). The rest of the site, sign-up and sign-in
+included, is open the whole time.
 
-| Layer | Behaviour while locked |
+| Layer | Before `launchAt` |
 | --- | --- |
-| `proxy.ts` (primary) | Pages redirect to `/`; anything under `/api` returns 404 |
-| `withAuth` | Every guarded route returns 404 before resolving the caller |
-| `requireUser()` / `requireRole()` | `notFound()` — covers Server Components and Server Actions |
-| `app/(auth)/layout.tsx` | `notFound()` for every auth page |
-| `app/api/auth/[...path]` | The Neon Auth handler returns 404 |
+| `ApplicationService` (primary) | Every write (`saveStep`, `submit`, resume upload and attach) returns `not_open`; the routes answer 403 |
+| `app/(portal)/apply/*` step pages | Render `NotOpenScreen` after `requireUser()` |
+| `app/page.tsx` | Shows the countdown instead of the hero |
 
-New public pages or `withRaft` routes are not covered by the guard helpers, so check
-`siteConfig.comingSoon` in them too if they must stay dark. The proxy matcher excludes
+The proxy matcher excludes
 `_next/`, `favicon.ico`, and `home/` (static landing-page assets); don't widen it to "any
 path with an extension", or a dynamic route like `/api/auth/[...path]` becomes reachable as
 `/api/auth/x.json`.

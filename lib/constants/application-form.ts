@@ -1,3 +1,4 @@
+import { formatLaunchAt } from "@/config/site";
 import type { HackathonExperience, QuestionsStep, Skill } from "@/types/application";
 
 /**
@@ -175,3 +176,11 @@ export const REQUIRED_FIELD_LABELS: Record<string, string> = {
   "questions.prompt": "Question 3",
   "questions.cxcName": "Question 4",
 };
+
+/** Shown on the application steps, and returned by the API, before `siteConfig.launchAt`. */
+export const APPLICATIONS_NOT_OPEN_COPY = {
+  title: "Applications not open yet",
+  body: `Applications open ${formatLaunchAt("date")}. Your account is all set, so come back then to start your application.`,
+  cta: "Back to home",
+  apiMessage: `Applications open ${formatLaunchAt()}.`,
+} as const;

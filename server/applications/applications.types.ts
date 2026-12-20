@@ -42,11 +42,12 @@ export interface ApplicationRow {
 export type SaveStepResult =
   | { ok: true; application: Application }
   | { ok: false; reason: "invalid_input"; message: string }
-  | { ok: false; reason: "already_submitted" };
+  | { ok: false; reason: "already_submitted" }
+  | { ok: false; reason: "not_open" };
 
 export type SubmitResult =
   | { ok: true; application: Application }
-  | { ok: false; reason: "not_started" | "already_submitted" }
+  | { ok: false; reason: "not_started" | "already_submitted" | "not_open" }
   | { ok: false; reason: "incomplete"; missing: string[] };
 
 export type { Parsed } from "@/server/shared/storage";
@@ -64,12 +65,14 @@ export interface StepValues {
 export type CreateResumeUploadResult =
   | { ok: true; upload: ResumeUploadTicket }
   | { ok: false; reason: "invalid_input"; message: string }
-  | { ok: false; reason: "already_submitted" };
+  | { ok: false; reason: "already_submitted" }
+  | { ok: false; reason: "not_open" };
 
 export type AttachResumeResult =
   | { ok: true; application: Application }
   | { ok: false; reason: "invalid_input" | "invalid_file"; message: string }
-  | { ok: false; reason: "already_submitted" };
+  | { ok: false; reason: "already_submitted" }
+  | { ok: false; reason: "not_open" };
 
 /** `application` after a resume update, with the key it replaced. */
 export interface ResumeUpdateRow extends ApplicationRow {

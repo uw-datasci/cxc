@@ -13,7 +13,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { siteConfig } from "@/config/site";
 import { signInHref } from "@/lib/auth/routes";
 import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { useAuth } from "@/lib/hooks/useAuth";
@@ -44,9 +43,6 @@ export function ProfileMenu() {
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
-
-  // Pre-launch, every auth and portal route redirects home, so the tab would lead nowhere.
-  if (siteConfig.comingSoon) return null;
 
   if (isPending) {
     return <span aria-hidden className="block size-9 bg-muted lg:size-10" />;
@@ -223,11 +219,12 @@ function ReticleTicks() {
 /** Up to two initials from the name, else the first character of the email. */
 function initials({ name, email }: TileUser): string {
   const words = name?.trim().split(/\s+/).filter(Boolean) ?? [];
-  if (words.length > 0)
+  if (words.length > 0) {
     return words
       .slice(0, 2)
       .map((word) => word[0])
       .join("")
       .toUpperCase();
+  }
   return email.charAt(0).toUpperCase();
 }
