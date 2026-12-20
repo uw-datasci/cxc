@@ -81,7 +81,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
 7. **Expected outcomes are returned, not thrown.** Services return `null` or a discriminated result union, and the route maps it to `RaftResponse.notFound()` / `.badRequest()`. Anything thrown becomes a quarantined 500.
 8. **Identity always comes from `auth.userId`** (from `withAuth` / `requireUser()`), never from the request body or query string.
 9. **Route `params` are a `Promise`:** `await` them, and type them with a `type` alias, not an `interface`.
-10. **Server Components and Actions:** `requireUser()` or `requireRole("organizer")`, then a service. Client components call `app/api` routes through fetchers in `lib/api/`.
+10. **Server Components and Actions:** `requireUser()`, `requireRole("organizer")` or `requireMinRole("volunteer")`, then a service. Staff portal pages call `requireStaffPage(href)` (entry in `lib/staff/nav.ts`). Client components call `app/api` routes through fetchers in `lib/api/`.
 11. **Every new table enables RLS and defines its policies in the same migration** (`pnpm migrate:create <name>`). New tables default to full DML for `app_public`.
 12. **Privileged writes** use a `SECURITY DEFINER` function (model: `grant_user_role()`), never `adminSql`.
 13. **Application launch:** applications open at `clientConfig.launchAt` (`config/client.ts`); check it with `isPast()` (`lib/utils/date.ts`) per request. `ApplicationService` refuses writes before then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and sign-in are always open (guide §4.1).

@@ -5,7 +5,6 @@
  */
 
 export interface CardLook {
-  /** Horizontal shift from the centre, as a percentage of the card's own width. */
   x: number;
   scale: number;
   opacity: number;

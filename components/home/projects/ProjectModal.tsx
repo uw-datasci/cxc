@@ -12,18 +12,14 @@ export interface Project {
   title: string;
   blurb: string;
   team: string[];
-  /** The project's Devpost page. */
   url: string;
-  /** Screenshot from that page's gallery. */
   image: string;
   summary: string;
 }
 
 interface ProjectModalProps {
   project: Project;
-  /** Returns the carousel card the modal grows out of and shrinks back into. */
   getOrigin: () => HTMLElement | null;
-  /** Called once the close animation has finished; the parent then unmounts the modal. */
   onClosed: () => void;
 }
 

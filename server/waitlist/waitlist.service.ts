@@ -2,6 +2,7 @@ import "server-only";
 
 import { createElement } from "react";
 
+import { isEmail } from "@/lib/utils/validation";
 import { emailService } from "@/server/email/email.service";
 import {
   WAITLIST_CONFIRMATION_SUBJECT,
@@ -12,9 +13,7 @@ import {
 import { WaitlistRepository } from "./waitlist.repository";
 
 const MAX_EMAIL_LENGTH = 254;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Result of a waitlist submission; `isNew` is never returned to the client. */
 export type WaitlistResult =
   { ok: true; isNew: boolean } | { ok: false; reason: "invalid_email" };
 
@@ -32,7 +31,7 @@ class WaitlistService {
     const email = input.email.trim().toLowerCase();
 
     // Normalization makes case variants collide with the email primary key.
-    if (email.length === 0 || email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email)) {
+    if (email.length === 0 || email.length > MAX_EMAIL_LENGTH || !isEmail(email)) {
       return { ok: false, reason: "invalid_email" };
     }
 

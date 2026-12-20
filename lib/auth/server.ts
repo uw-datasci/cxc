@@ -29,5 +29,4 @@ export const auth = createNeonAuth({
   },
 });
 
-/** Session shape as returned by the SDK, for typing downstream helpers. */
 export type NeonSession = NonNullable<Awaited<ReturnType<typeof auth.getSession>>["data"]>;
