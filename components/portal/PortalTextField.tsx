@@ -7,12 +7,9 @@ import { cn } from "@/lib/utils";
 type PortalTextFieldProps = Omit<ComponentProps<typeof Input>, "id" | "placeholder"> & {
   id: string;
   label: string;
-  /** Inline error under the field; also marks the input `aria-invalid`. */
   error?: string | null;
-  /** Classes for the wrapper (grid placement, width). */
   className?: string;
   inputClassName?: string;
-  /** Decorative icon at the start of the field (e.g. a search glyph); 18px, MID GREY. */
   startIcon?: ReactNode;
 };
 

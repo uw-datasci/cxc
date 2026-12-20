@@ -15,12 +15,12 @@ import { applicationService } from "@/server/applications/applications.service";
 
 export const metadata: Metadata = { title: "About you" };
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
 /**
  * Step 1: names and personal details. Loads the saved draft so edits persist across visits.
  */
-export default async function PersonalDetailsPage({ searchParams }: Props) {
+export default async function PersonalDetailsPage({
+  searchParams,
+}: PageProps<"/apply/personal">) {
   const auth = await requireUser();
   if (!isPast(clientConfig.launchAt)) return <NotOpenScreen />;
 

@@ -1,9 +1,52 @@
 import "server-only";
 
-import { BaseRepository } from "@/server/shared/base.repository";
+import { BaseRepository, type Txn } from "@/server/shared/base.repository";
 import type { ApplicationAgreements, ProfileStep, QuestionsStep } from "@/types/application";
 
-import type { ApplicationRow, PersonalStepInput, ResumeUpdateRow } from "./applications.types";
+import type {
+  ApplicationRecord,
+  PersonalStepInput,
+  ResumeUpdateRecord,
+} from "./applications.types";
+
+/** Every `application` column, aliased to `ApplicationRecord`'s keys. Qualified for joins. */
+const COLUMNS = (txn: Txn) => txn`
+  application.id,
+  application.user_id                 as "userId",
+  application.status,
+  application.first_name              as "firstName",
+  application.last_name               as "lastName",
+  application.preferred_name          as "preferredName",
+  application.phone,
+  application.country,
+  application.university,
+  application.program,
+  application.year_of_study           as "yearOfStudy",
+  application.age,
+  application.ethnicity,
+  application.dietary_restrictions    as "dietaryRestrictions",
+  application.gender,
+  application.tshirt_size             as "tshirtSize",
+  application.hackathon_experience    as "hackathonExperience",
+  application.hackathons_attended     as "hackathonsAttended",
+  application.skills,
+  application.discord,
+  application.github,
+  application.linkedin,
+  application.x_handle                as "xHandle",
+  application.resume_key              as "resumeKey",
+  application.resume_sponsor_consent  as "resumeSponsorConsent",
+  application.mlh_code_of_conduct     as "mlhCodeOfConduct",
+  application.mlh_data_sharing        as "mlhDataSharing",
+  application.mlh_emails              as "mlhEmails",
+  application.cxc_terms               as "cxcTerms",
+  application.answer_project         as "project",
+  application.answer_ai_hallucination as "aiHallucination",
+  application.answer_prompt           as "prompt",
+  application.answer_cxc_name         as "cxcName",
+  application.submitted_at            as "submittedAt",
+  application.created_at              as "createdAt",
+  application.updated_at              as "updatedAt"`;
 
 /**
  * Data access for the applications domain. Internal to this folder — the app layer goes
@@ -16,9 +59,9 @@ export class ApplicationsRepository extends BaseRepository {
   }
 
   /** The bound user's application, or `null` if they have not started one. */
-  async findMine(): Promise<ApplicationRow | null> {
-    return this.queryOne<ApplicationRow>(
-      (txn) => txn`select * from application where user_id = ${this.userId}::uuid`
+  async findMine(): Promise<ApplicationRecord | null> {
+    return this.queryOne<ApplicationRecord>(
+      (txn) => txn`select ${COLUMNS(txn)} from application where user_id = ${this.userId}::uuid`
     );
   }
 
@@ -36,8 +79,8 @@ export class ApplicationsRepository extends BaseRepository {
   }
 
   /** Writes the profile step (names). Returns `null` when no draft row matched (e.g. already submitted). */
-  async updateProfile(step: ProfileStep): Promise<ApplicationRow | null> {
-    return this.queryOne<ApplicationRow>(
+  async updateProfile(step: ProfileStep): Promise<ApplicationRecord | null> {
+    return this.queryOne<ApplicationRecord>(
       (txn) => txn`
         update application set
           first_name     = ${step.firstName},
@@ -45,13 +88,13 @@ export class ApplicationsRepository extends BaseRepository {
           preferred_name = ${step.preferredName},
           updated_at     = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
-        returning *`
+        returning ${COLUMNS(txn)}`
     );
   }
 
   /** Writes the personal step. Returns `null` when no draft row matched. */
-  async updatePersonal(step: PersonalStepInput): Promise<ApplicationRow | null> {
-    return this.queryOne<ApplicationRow>(
+  async updatePersonal(step: PersonalStepInput): Promise<ApplicationRecord | null> {
+    return this.queryOne<ApplicationRecord>(
       (txn) => txn`
         update application set
           phone                  = ${step.phone},
@@ -74,13 +117,13 @@ export class ApplicationsRepository extends BaseRepository {
           resume_sponsor_consent = ${step.resumeSponsorConsent},
           updated_at             = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
-        returning *`
+        returning ${COLUMNS(txn)}`
     );
   }
 
   /** Writes the questions step. Returns `null` when no draft row matched. */
-  async updateQuestions(step: QuestionsStep): Promise<ApplicationRow | null> {
-    return this.queryOne<ApplicationRow>(
+  async updateQuestions(step: QuestionsStep): Promise<ApplicationRecord | null> {
+    return this.queryOne<ApplicationRecord>(
       (txn) => txn`
         update application set
           answer_project          = ${step.project},
@@ -89,7 +132,7 @@ export class ApplicationsRepository extends BaseRepository {
           answer_cxc_name         = ${step.cxcName},
           updated_at              = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
-        returning *`
+        returning ${COLUMNS(txn)}`
     );
   }
 
@@ -99,8 +142,8 @@ export class ApplicationsRepository extends BaseRepository {
    * other one wrote and no object is left unreferenced. Returns `null` when no draft
    * row matched.
    */
-  async updateResumeKey(key: string): Promise<ResumeUpdateRow | null> {
-    return this.queryOne<ResumeUpdateRow>(
+  async updateResumeKey(key: string): Promise<ResumeUpdateRecord | null> {
+    return this.queryOne<ResumeUpdateRecord>(
       (txn) => txn`
         with previous as (
           select resume_key
@@ -113,13 +156,13 @@ export class ApplicationsRepository extends BaseRepository {
           updated_at = now()
         from previous
         where user_id = ${this.userId}::uuid and status = 'draft'
-        returning application.*, previous.resume_key as previous_resume_key`
+        returning ${COLUMNS(txn)}, previous.resume_key as "previousResumeKey"`
     );
   }
 
   /** Marks the draft submitted. Returns `null` when no draft row matched. */
-  async markSubmitted(agreements: ApplicationAgreements): Promise<ApplicationRow | null> {
-    return this.queryOne<ApplicationRow>(
+  async markSubmitted(agreements: ApplicationAgreements): Promise<ApplicationRecord | null> {
+    return this.queryOne<ApplicationRecord>(
       (txn) => txn`
         update application set
           status              = 'submitted',
@@ -130,7 +173,7 @@ export class ApplicationsRepository extends BaseRepository {
           submitted_at        = now(),
           updated_at          = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
-        returning *`
+        returning ${COLUMNS(txn)}`
     );
   }
 }

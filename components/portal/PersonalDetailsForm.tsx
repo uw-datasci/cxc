@@ -57,10 +57,6 @@ const COUNTRY_OPTIONS = [
 /** Focus target for the resume field, whose input id is generated inside ResumeUpload. */
 const RESUME_ANCHOR_ID = "resume";
 
-/**
- * The personal step as edited in the form: blank text is `""`; the server stores `null`.
- * Age is edited as text too and sent as a number (see `draft` in the form).
- */
 type PersonalValues = {
   [K in keyof Omit<PersonalStep, "resumeKey" | "dietaryRestrictions">]: PersonalStep[K] extends
     string | number | null

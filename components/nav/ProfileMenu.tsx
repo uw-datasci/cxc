@@ -13,9 +13,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { canApply } from "@/lib/auth/roles";
 import { signInHref } from "@/lib/auth/routes";
 import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useRole } from "@/lib/hooks/useRole";
+import { staffHomeFor } from "@/lib/staff/nav";
 import { cn } from "@/lib/utils";
 
 type TileUser = { name?: string | null; email: string; image?: string | null };
@@ -38,6 +41,8 @@ export function ProfileMenu() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isPending, signOut } = useAuth();
+  const role = useRole(user?.id);
+  const staffHome = role ? staffHomeFor(role) : null;
   const [open, setOpen] = useState(false);
   const openedByHover = useRef(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -135,9 +140,16 @@ export function ProfileMenu() {
         <div className="p-1">
           {user ? (
             <>
-              <DropdownMenuItem asChild className={ITEM_CLASS}>
-                <Link href={APPLICATION_ROUTES.continue}>[My application]</Link>
-              </DropdownMenuItem>
+              {staffHome ? (
+                <DropdownMenuItem asChild className={ITEM_CLASS}>
+                  <Link href={staffHome}>[Staff portal]</Link>
+                </DropdownMenuItem>
+              ) : null}
+              {role === null || canApply(role) ? (
+                <DropdownMenuItem asChild className={ITEM_CLASS}>
+                  <Link href={APPLICATION_ROUTES.continue}>[My application]</Link>
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuSeparator />
               <DropdownMenuItem className={ITEM_CLASS} onSelect={handleSignOut}>
                 [Sign out]

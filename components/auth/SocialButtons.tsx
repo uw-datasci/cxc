@@ -10,10 +10,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface SocialButtonsProps {
-  /** Where to land after the provider redirects back. */
   callbackURL?: string;
   disabled?: boolean;
-  /** Layout of the button row, e.g. a two-column grid. Defaults to a stack. */
   className?: string;
   buttonClassName?: string;
 }

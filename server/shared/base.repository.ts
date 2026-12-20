@@ -7,7 +7,6 @@ import type {
 
 import { sql } from "@/config/db";
 
-/** Tagged-template function scoped to an open transaction. */
 export type Txn = NeonQueryFunctionInTransaction<false, false>;
 
 /**

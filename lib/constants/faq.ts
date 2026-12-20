@@ -1,9 +1,7 @@
 import { MLH_POLICY_LINKS } from "@/lib/constants/legal";
 
-/** A piece of an answer: plain text, or a link. */
 export type FaqAnswerPart = string | { text: string; href: string };
 
-/** An answer is plain text, or a list of parts when it contains links. */
 export type FaqAnswer = string | readonly FaqAnswerPart[];
 
 export interface FaqItem {

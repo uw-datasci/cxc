@@ -12,12 +12,9 @@ import { RESUME_CONTENT_TYPE, RESUME_MAX_BYTES, type Application } from "@/types
 const MAX_MB = RESUME_MAX_BYTES / (1024 * 1024);
 
 type ResumeUploadProps = {
-  /** The resume already on the application (`application.personal.resumeKey`). */
   resumeKey: string | null;
-  /** Called with the updated application once a new resume is attached. */
   onUploaded?: (application: Application) => void;
   required?: boolean;
-  /** An error from outside, e.g. "required" when the step is submitted without a resume. */
   error?: string | null;
   className?: string;
 };

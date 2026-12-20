@@ -9,7 +9,6 @@ type Ring = { cx: number; cy: number; r: number; tone: Tone };
 
 type ReticleGeometry = {
   size: number;
-  /** Shared centre of the inner rings — the point the animations pivot on. */
   center: { x: number; y: number };
   rings: Ring[];
 };

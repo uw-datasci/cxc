@@ -1,6 +1,7 @@
 import "server-only";
 
 import { clientConfig } from "@/config/client";
+import { canApply } from "@/lib/auth/roles";
 import { isPast } from "@/lib/utils/date";
 import { ResumeService } from "@/server/resumes/resumes.service";
 import {
@@ -12,7 +13,8 @@ import {
 import { toApplication } from "./applications.mapper";
 import { ApplicationsRepository } from "./applications.repository";
 import type {
-  ApplicationRow,
+  Applicant,
+  ApplicationRecord,
   AttachResumeResult,
   CreateResumeUploadResult,
   SaveStepResult,
@@ -26,7 +28,7 @@ const WRITERS: {
   [S in ApplicationStep]: (
     repository: ApplicationsRepository,
     value: StepValues[S]
-  ) => Promise<ApplicationRow | null>;
+  ) => Promise<ApplicationRecord | null>;
 } = {
   profile: (repository, value) => repository.updateProfile(value),
   personal: (repository, value) => repository.updatePersonal(value),
@@ -59,10 +61,11 @@ class ApplicationService {
 
   /** Saves one step of the user's draft, creating the draft on first save. */
   async saveStep(
-    userId: string,
+    { userId, role }: Applicant,
     step: ApplicationStep,
     input: unknown
   ): Promise<SaveStepResult> {
+    if (!canApply(role)) return { ok: false, reason: "staff" };
     if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
     const repository = new ApplicationsRepository(userId);
 
@@ -76,7 +79,8 @@ class ApplicationService {
    * Submits the user's draft once every required field is filled in and the required
    * agreements (`input`, see REQUIRED_AGREEMENTS) are given; the agreements are saved with it.
    */
-  async submit(userId: string, input: unknown): Promise<SubmitResult> {
+  async submit({ userId, role }: Applicant, input: unknown): Promise<SubmitResult> {
+    if (!canApply(role)) return { ok: false, reason: "staff" };
     if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
     const agreements = parseAgreements(input);
     if (!agreements.ok) {
@@ -101,7 +105,11 @@ class ApplicationService {
   }
 
   /** Returns a presigned resume upload URL; {@link attachResume} confirms the upload. */
-  async createResumeUpload(userId: string, input: unknown): Promise<CreateResumeUploadResult> {
+  async createResumeUpload(
+    { userId, role }: Applicant,
+    input: unknown
+  ): Promise<CreateResumeUploadResult> {
+    if (!canApply(role)) return { ok: false, reason: "staff" };
     if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
     const existing = await new ApplicationsRepository(userId).findMine();
     if (existing?.status === "submitted") return { ok: false, reason: "already_submitted" };
@@ -115,7 +123,8 @@ class ApplicationService {
    * Verifies an uploaded resume, attaches it to the draft, and deletes the one it replaces.
    * Rejected uploads are deleted.
    */
-  async attachResume(userId: string, input: unknown): Promise<AttachResumeResult> {
+  async attachResume({ userId, role }: Applicant, input: unknown): Promise<AttachResumeResult> {
+    if (!canApply(role)) return { ok: false, reason: "staff" };
     if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
     const resumes = new ResumeService(userId);
     const parsed = resumes.parseKey(input);
@@ -126,7 +135,7 @@ class ApplicationService {
     const existing = await repository.findMine();
 
     // Already attached (a retried request).
-    if (existing?.resume_key === key) return { ok: true, application: toApplication(existing) };
+    if (existing?.resumeKey === key) return { ok: true, application: toApplication(existing) };
 
     if (existing?.status === "submitted") {
       await resumes.remove(key);
@@ -147,7 +156,7 @@ class ApplicationService {
       return { ok: false, reason: "already_submitted" };
     }
 
-    const previous = row.previous_resume_key;
+    const previous = row.previousResumeKey;
     if (previous && previous !== key) await resumes.remove(previous);
     return { ok: true, application: toApplication(row) };
   }

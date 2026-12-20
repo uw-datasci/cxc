@@ -1,7 +1,6 @@
 export interface Sponsor {
   name: string;
   href: string;
-  /** Path under `public/`. Logos are full-colour marks shown on the light `bg-card` tile. */
   logo: string;
 }
 

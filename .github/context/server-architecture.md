@@ -7,7 +7,8 @@ Related, more detailed references:
 
 - `server/README.md` — the server folder spec, including the RLS rationale
 - `.github/context/raft-reference.md` — the Raft SDK (`withRaft`, `RaftResponse`)
-- `lib/auth/guard.ts` — `withAuth`, `requireUser`, `requireRole`, `getAuthContext`
+- `lib/auth/guard.ts` — `withAuth`, `requireUser`, `requireRole`, `requireMinRole`, `getAuthContext`
+- `lib/staff/` — staff portal nav registry (`STAFF_NAV`) and `requireStaffPage`
 - The `users` domain (`server/users/`) and `app/api/me/route.ts` — the working reference
   implementation
 
@@ -103,7 +104,7 @@ CREATE POLICY application_read ON application
   FOR SELECT TO app_public
   USING (
     user_id = (SELECT app_current_user_id())
-    OR (SELECT app_current_role()) = 'organizer'
+    OR (SELECT app_role_at_least('organizer'))
   );
 
 CREATE POLICY application_insert ON application
@@ -116,8 +117,10 @@ CREATE POLICY application_insert ON application
 > new tables. A table without RLS is readable and writable by *every* signed-in user.
 > Grant only the operations the feature needs: no policy means that operation is denied.
 
-Wrap `app_current_user_id()` and `app_current_role()` in `(SELECT …)` as shown, so Postgres
-evaluates them once per statement. Mirror
+Wrap `app_current_user_id()`, `app_current_role()`, and `app_role_at_least()` in `(SELECT …)`
+as shown, so Postgres evaluates them once per statement. Gate staff access with
+`app_role_at_least('organizer')`, not `app_current_role() = 'organizer'`, so `superadmin`
+(ranked above organizer) passes too. Mirror
 `migrations/sqls/20260812031828-rls-policies-up.sql`. Write the matching `-down.sql`.
 
 ### 3.2 Repository — SQL only
@@ -349,7 +352,14 @@ export async function submitApplication(formData: FormData) {
 ```
 
 - Use `requireRole("organizer")` for organizer-only pages. It returns a 404 to everyone
-  else.
+  else. `superadmin` passes every role gate (`hasRole()` in `lib/auth/roles.ts`), so never
+  list it alongside `organizer`.
+- For "this role or above", use `requireMinRole("volunteer")` (or `withAuth(…, { minRole })`).
+  Ranks mirror `app_role.rank`: user < hacker < volunteer < organizer < superadmin.
+- **Staff portal pages** (`app/(staff)/staff/*`, `app/(staff)/admin/*`) get an entry in
+  `STAFF_NAV` (`lib/staff/nav.ts`) and start with `await requireStaffPage("<href>")`. The
+  entry's `minRole` drives both the sidebar and the gate. Guard every page, not just the
+  layout: a layout check does not stop its pages from rendering.
 - Use `getAuthContext()` only for pages that must work for signed-out or unverified users,
   such as `/verify-email`.
 - **Prefer Server Components and Server Actions for the app's own pages.** Add an
@@ -384,8 +394,11 @@ export async function fetchMyApplication(): Promise<Application | null> {
   migration that checks the caller's authority itself, grant `EXECUTE` to `app_public`,
   and call it from a repository. `grant_user_role()` in the rls-policies migration is the
   model.
-- **Organizer reads across users** belong in RLS (`OR (SELECT app_current_role()) =
-  'organizer'`), not in the app layer.
+- **Organizer reads across users** belong in RLS (`OR (SELECT app_role_at_least('organizer'))`),
+  not in the app layer.
+- **Names and emails** live in `neon_auth."user"`, which only `app_admin` can read (columns
+  `id, name, email, "createdAt"`). Reach them through a rank-checking `SECURITY DEFINER`
+  function, like the `staff_*` functions in the staff-directory migration.
 
 ### 4.1 Application launch
 

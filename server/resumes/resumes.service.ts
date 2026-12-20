@@ -1,7 +1,8 @@
 import "server-only";
 
 import { PDF, StorageService, type FilePolicy, type Parsed } from "@/server/shared/storage";
-import { RESUME_MAX_BYTES, type ResumeUploadTicket } from "@/types/application";
+import { RESUME_MAX_BYTES } from "@/types/application";
+import type { UploadTicket } from "@/types/storage";
 
 const RESUME_BUCKET = "resumes";
 const UPLOAD_TTL_SECONDS = 5 * 60;
@@ -13,7 +14,7 @@ const RESUME_POLICY: FilePolicy = {
 };
 
 export type CreateUploadResult =
-  { ok: true; upload: ResumeUploadTicket } | { ok: false; message: string };
+  { ok: true; upload: UploadTicket } | { ok: false; message: string };
 
 /** A user's resume PDFs, stored at `{userId}/{uuid}.pdf` in the `resumes` bucket. */
 export class ResumeService extends StorageService {
