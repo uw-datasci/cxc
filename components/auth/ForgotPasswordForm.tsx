@@ -44,7 +44,7 @@ export function ForgotPasswordForm() {
 
   return (
     <div className="flex flex-col gap-8">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <PortalTextField
             id="email"

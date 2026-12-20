@@ -133,7 +133,7 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-4">
           <p id="otp-label" className="text-header-small text-dark-grey">
             Reset code

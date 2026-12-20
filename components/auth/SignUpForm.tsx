@@ -126,7 +126,7 @@ export function SignUpForm() {
       }
     >
       {/* noValidate: validate() gives per-field messages instead of browser bubbles. */}
-      <form id={FORM_ID} onSubmit={onSubmit} onInput={onInput} noValidate>
+      <form method="post" id={FORM_ID} onSubmit={onSubmit} onInput={onInput} noValidate>
         <AccountFields errors={fieldErrors} disabled={pending} />
 
         {error ? (
