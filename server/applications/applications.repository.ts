@@ -57,6 +57,7 @@ export class ApplicationsRepository extends BaseRepository {
           university           = ${step.university},
           program              = ${step.program},
           year_of_study        = ${step.yearOfStudy},
+          age                  = ${step.age},
           ethnicity            = ${step.ethnicity},
           dietary_restrictions = ${step.dietaryRestrictions},
           gender               = ${step.gender},

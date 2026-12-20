@@ -109,7 +109,16 @@ export function ReviewApplication({
     { label: "Email", value: email },
     { label: "University", value: personal.university, requiredKey: "personal.university" },
     { label: "Program", value: personal.program, requiredKey: "personal.program" },
-    { label: "Year", value: personal.yearOfStudy, requiredKey: "personal.yearOfStudy" },
+    {
+      label: "Level of study",
+      value: personal.yearOfStudy,
+      requiredKey: "personal.yearOfStudy",
+    },
+    {
+      label: "Age",
+      value: personal.age === null ? null : String(personal.age),
+      requiredKey: "personal.age",
+    },
     { label: "Ethnicity", value: personal.ethnicity },
     {
       label: "Dietary restrictions",

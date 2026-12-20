@@ -17,6 +17,7 @@ export interface ApplicationRow {
   university: string | null;
   program: string | null;
   year_of_study: string | null;
+  age: number | null;
   ethnicity: string | null;
   dietary_restrictions: string | null;
   gender: string | null;

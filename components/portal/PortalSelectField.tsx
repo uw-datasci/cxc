@@ -58,7 +58,9 @@ export function PortalSelectField({
           className={cn(
             "w-full border-0 border-b-[1.5px] border-muted-foreground bg-background px-4.5 text-base shadow-none data-[size=default]:h-14",
             "focus-visible:border-primary data-placeholder:text-muted-foreground",
-            "[&>svg]:size-5 [&>svg]:text-foreground"
+            "[&>svg]:size-5 [&>svg]:text-foreground",
+            // Long options (Level of study) end in an ellipsis instead of pushing out the chevron.
+            "*:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate"
           )}
         >
           <SelectValue

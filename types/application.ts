@@ -60,6 +60,15 @@ export function maxDietaryDetailLength(maxStoredLength: number): number {
   return maxStoredLength - DIETARY_OTHER_PREFIX.length;
 }
 
+/** Accepted ages: a sanity range, not an eligibility rule. Keep in sync with the DB CHECK. */
+export const AGE_MIN = 1;
+export const AGE_MAX = 120;
+
+/** Whether `age` is a whole number of years in {@link AGE_MIN}–{@link AGE_MAX}. */
+export function isValidAge(age: number): boolean {
+  return Number.isInteger(age) && age >= AGE_MIN && age <= AGE_MAX;
+}
+
 export type ApplicationStatus = "draft" | "submitted";
 
 export interface ProfileStep {
@@ -72,6 +81,7 @@ export interface PersonalStep {
   university: string | null;
   program: string | null;
   yearOfStudy: string | null;
+  age: number | null;
   ethnicity: string | null;
   dietaryRestrictions: string | null;
   gender: string | null;

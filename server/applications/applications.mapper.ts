@@ -22,6 +22,7 @@ export function toApplication(row: ApplicationRow): Application {
       university: row.university,
       program: row.program,
       yearOfStudy: row.year_of_study,
+      age: row.age,
       ethnicity: row.ethnicity,
       dietaryRestrictions: row.dietary_restrictions,
       gender: row.gender,

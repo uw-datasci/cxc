@@ -1,9 +1,12 @@
 import {
+  AGE_MAX,
+  AGE_MIN,
   ANSWER_CHARACTER_LIMITS,
   HACKATHON_EXPERIENCE,
   DIETARY_OTHER,
   SKILLS,
   countCharacters,
+  isValidAge,
   type Application,
   type ApplicationStep,
   type HackathonExperience,
@@ -44,6 +47,7 @@ const PARSERS: { [S in ApplicationStep]: (input: Input) => StepValues[S] } = {
       university: optionalText(input, "university"),
       program: optionalText(input, "program"),
       yearOfStudy: optionalText(input, "yearOfStudy"),
+      age: optionalAge(input, "age"),
       ethnicity: optionalText(input, "ethnicity"),
       dietaryRestrictions: optionalText(input, "dietaryRestrictions"),
       gender: optionalText(input, "gender"),
@@ -93,6 +97,7 @@ export function missingRequiredFields(app: Application): string[] {
     "personal.university": personal.university,
     "personal.program": personal.program,
     "personal.yearOfStudy": personal.yearOfStudy,
+    "personal.age": personal.age,
     // "Other" without saying what it is (see joinDietary) is not an answer yet.
     "personal.dietaryRestrictions":
       personal.dietaryRestrictions === DIETARY_OTHER ? null : personal.dietaryRestrictions,
@@ -125,6 +130,16 @@ function optionalText(input: Input, key: string, maxLength = MAX_SHORT_LENGTH): 
     throw new FieldError(`${key} must be at most ${maxLength} characters.`);
   }
   return trimmed.length > 0 ? trimmed : null;
+}
+
+/** A whole number of years in AGE_MIN–AGE_MAX, or `null` when absent. */
+function optionalAge(input: Input, key: string): number | null {
+  const value = input[key];
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "number" || !isValidAge(value)) {
+    throw new FieldError(`${key} must be a whole number from ${AGE_MIN} to ${AGE_MAX}.`);
+  }
+  return value;
 }
 
 /** An answer within its question's character limit (see ANSWER_CHARACTER_LIMITS). */

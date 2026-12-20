@@ -30,7 +30,10 @@ import {
 import { useStepDraft, type DraftSaveStatus } from "@/lib/hooks/useStepDraft";
 import { cn } from "@/lib/utils";
 import {
+  AGE_MAX,
+  AGE_MIN,
   DIETARY_OTHER,
+  isValidAge,
   joinDietary,
   maxDietaryDetailLength,
   splitDietary,
@@ -44,9 +47,12 @@ const FORM_ID = "personal-details-form";
 /** Focus target for the resume field, whose input id is generated inside ResumeUpload. */
 const RESUME_ANCHOR_ID = "resume";
 
-/** The personal step as edited in the form: blank text is `""`; the server stores `null`. */
+/**
+ * The personal step as edited in the form: blank text is `""`; the server stores `null`.
+ * Age is edited as text too and sent as a number (see `draft` in the form).
+ */
 type PersonalValues = {
-  [K in keyof Omit<PersonalStep, "resumeKey">]: PersonalStep[K] extends string | null
+  [K in keyof Omit<PersonalStep, "resumeKey">]: PersonalStep[K] extends string | number | null
     ? string
     : PersonalStep[K];
 };
@@ -79,7 +85,8 @@ const NAME_FIELDS: {
 const REQUIRED: [keyof PersonalValues, string][] = [
   ["university", "Enter your university."],
   ["program", "Enter your program."],
-  ["yearOfStudy", "Choose your year."],
+  ["yearOfStudy", "Choose your level of study."],
+  ["age", "Enter your age."],
   ["dietaryRestrictions", "Choose your dietary restrictions, or “None”."],
   ["tshirtSize", "Choose a T-shirt size."],
   ["hackathonExperience", "Choose at least one option, or “None”."],
@@ -102,6 +109,7 @@ function toValues(personal: PersonalStep | null): PersonalValues {
     university: personal?.university ?? "",
     program: personal?.program ?? "",
     yearOfStudy: personal?.yearOfStudy ?? "",
+    age: personal?.age == null ? "" : String(personal.age),
     ethnicity: personal?.ethnicity ?? "",
     // The dropdown choice only; an "Other" detail lives in its own state (see the form).
     dietaryRestrictions: splitDietary(personal?.dietaryRestrictions ?? null).choice,
@@ -131,6 +139,9 @@ function validate(
     const value = values[field];
     const blank = typeof value === "string" ? value.trim() === "" : value.length === 0;
     if (blank) errors[field] = message;
+    if (field === "age" && !blank && !isValidAge(Number(values.age))) {
+      errors.age = `Enter an age from ${AGE_MIN} to ${AGE_MAX}.`;
+    }
     if (
       field === "dietaryRestrictions" &&
       values.dietaryRestrictions === DIETARY_OTHER &&
@@ -189,16 +200,19 @@ export function PersonalDetailsForm({
   const draft = useMemo(
     () => ({
       ...values,
+      age: values.age === "" ? null : Number(values.age),
       dietaryRestrictions: joinDietary(values.dietaryRestrictions, dietaryOther),
     }),
     [values, dietaryOther]
   );
+  // The server refuses an age out of range, so one isn't autosaved; Continue flags it.
+  const ageSavable = draft.age === null || isValidAge(draft.age);
   const [resumeKey, setResumeKey] = useState(initial?.resumeKey ?? null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const profileDraft = useStepDraft("profile", names);
-  const personalDraft = useStepDraft("personal", draft);
+  const personalDraft = useStepDraft("personal", draft, { enabled: ageSavable });
   const status = combinedStatus(profileDraft.status, personalDraft.status);
 
   function updateName(field: keyof NameValues, value: string) {
@@ -327,9 +341,19 @@ export function PersonalDetailsForm({
             <PortalTextField {...text("program")} label="Program" required />
             <PortalSelectField
               {...select("yearOfStudy")}
-              label="Year"
+              label="Level of study"
               options={YEAR_OPTIONS}
               required
+            />
+            <PortalTextField
+              {...text("age")}
+              label="Age"
+              required
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={3}
+              // Digits only, so the value is always a whole number or blank.
+              onChange={(event) => update("age", event.target.value.replace(/\D/g, ""))}
             />
           </div>
         </FieldGroup>

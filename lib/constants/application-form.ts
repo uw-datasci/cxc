@@ -52,13 +52,17 @@ export const UNIVERSITY_SUGGESTIONS = [
 ] as const;
 
 export const YEAR_OPTIONS = [
-  "1st year",
-  "2nd year",
-  "3rd year",
-  "4th year",
-  "5th year or above",
-  "Graduate student",
+  "Less than Secondary / High School",
+  "Secondary / High School",
+  "Undergraduate University (2 year - community college or similar)",
+  "Undergraduate University (3+ year)",
+  "Graduate University (Masters, Professional, Doctoral, etc)",
+  "Code School / Bootcamp",
+  "Other Vocational / Trade Program or Apprenticeship",
+  "Post Doctorate",
   "Other",
+  "I’m not currently a student",
+  "Prefer not to answer",
 ] as const;
 
 export const ETHNICITY_OPTIONS = [
@@ -156,7 +160,8 @@ export const REQUIRED_FIELD_LABELS: Record<string, string> = {
   "profile.lastName": "Last name",
   "personal.university": "University",
   "personal.program": "Program",
-  "personal.yearOfStudy": "Year",
+  "personal.yearOfStudy": "Level of study",
+  "personal.age": "Age",
   "personal.dietaryRestrictions": "Dietary restrictions",
   "personal.tshirtSize": "T-shirt size",
   "personal.hackathonExperience": "Prior hackathon experience",
