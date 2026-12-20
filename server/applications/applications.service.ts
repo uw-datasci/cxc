@@ -1,6 +1,7 @@
 import "server-only";
 
-import { hasLaunched } from "@/config/site";
+import { clientConfig } from "@/config/client";
+import { isPast } from "@/lib/utils/date";
 import { ResumeService } from "@/server/resumes/resumes.service";
 import type { Application, ApplicationStep } from "@/types/application";
 
@@ -35,7 +36,7 @@ const WRITERS: {
  * repository bound to that user is created per call. Use the shared
  * {@link applicationService} instance rather than constructing one per request.
  *
- * Every write is refused with `not_open` until `siteConfig.launchAt`.
+ * Every write is refused with `not_open` until `clientConfig.launchAt`.
  */
 class ApplicationService {
   /** The user's application, or `null` if they have not started one. */
@@ -58,7 +59,7 @@ class ApplicationService {
     step: ApplicationStep,
     input: unknown
   ): Promise<SaveStepResult> {
-    if (!hasLaunched()) return { ok: false, reason: "not_open" };
+    if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
     const repository = new ApplicationsRepository(userId);
 
     const existing = await repository.findMine();
@@ -69,7 +70,7 @@ class ApplicationService {
 
   /** Submits the user's draft once every required field is filled in. */
   async submit(userId: string): Promise<SubmitResult> {
-    if (!hasLaunched()) return { ok: false, reason: "not_open" };
+    if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
     const repository = new ApplicationsRepository(userId);
 
     const existing = await repository.findMine();
@@ -86,7 +87,7 @@ class ApplicationService {
 
   /** Returns a presigned resume upload URL; {@link attachResume} confirms the upload. */
   async createResumeUpload(userId: string, input: unknown): Promise<CreateResumeUploadResult> {
-    if (!hasLaunched()) return { ok: false, reason: "not_open" };
+    if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
     const existing = await new ApplicationsRepository(userId).findMine();
     if (existing?.status === "submitted") return { ok: false, reason: "already_submitted" };
 
@@ -100,7 +101,7 @@ class ApplicationService {
    * Rejected uploads are deleted.
    */
   async attachResume(userId: string, input: unknown): Promise<AttachResumeResult> {
-    if (!hasLaunched()) return { ok: false, reason: "not_open" };
+    if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
     const resumes = new ResumeService(userId);
     const parsed = resumes.parseKey(input);
     if (!parsed.ok) return { ok: false, reason: "invalid_input", message: parsed.message };

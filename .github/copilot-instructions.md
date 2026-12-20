@@ -84,7 +84,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
 10. **Server Components and Actions:** `requireUser()` or `requireRole("organizer")`, then a service. Client components call `app/api` routes through fetchers in `lib/api/`.
 11. **Every new table enables RLS and defines its policies in the same migration** (`pnpm migrate:create <name>`). New tables default to full DML for `app_public`.
 12. **Privileged writes** use a `SECURITY DEFINER` function (model: `grant_user_role()`), never `adminSql`.
-13. **Application launch:** applications open at `siteConfig.launchAt` (`config/site.ts`); check it with `hasLaunched()` per request. `ApplicationService` refuses writes before then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and sign-in are always open (guide §4.1).
+13. **Application launch:** applications open at `clientConfig.launchAt` (`config/client.ts`); check it with `isPast()` (`lib/utils/date.ts`) per request. `ApplicationService` refuses writes before then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and sign-in are always open (guide §4.1).
 
 ## File Organization
 

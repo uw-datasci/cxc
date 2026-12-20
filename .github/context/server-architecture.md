@@ -389,8 +389,8 @@ export async function fetchMyApplication(): Promise<Application | null> {
 
 ### 4.1 Application launch
 
-`siteConfig.launchAt` in `config/site.ts` is a plain constant, not an env var: when
-applications open. Check it with `hasLaunched()`, per request (never at module scope, or
+`clientConfig.launchAt` in `config/client.ts` is a plain constant, not an env var: when
+applications open. Check it with `isPast(clientConfig.launchAt)` from `lib/utils/date.ts`, per request (never at module scope, or
 a static render freezes the build-time answer). The rest of the site, sign-up and sign-in
 included, is open the whole time.
 

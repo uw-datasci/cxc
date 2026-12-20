@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 
 import { PersonalDetailsForm } from "@/components/portal/PersonalDetailsForm";
 import { NotOpenScreen } from "@/components/portal/NotOpenScreen";
-import { hasLaunched } from "@/config/site";
+import { clientConfig } from "@/config/client";
+import { isPast } from "@/lib/utils/date";
 import { requireUser } from "@/lib/auth/guard";
 import {
   APPLICATION_ROUTES,
@@ -21,7 +22,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
  */
 export default async function PersonalDetailsPage({ searchParams }: Props) {
   const auth = await requireUser();
-  if (!hasLaunched()) return <NotOpenScreen />;
+  if (!isPast(clientConfig.launchAt)) return <NotOpenScreen />;
 
   const application = await applicationService.getMine(auth.userId);
   if (application?.status === "submitted") redirect(APPLICATION_ROUTES.submitted);

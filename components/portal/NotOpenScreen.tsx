@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { APPLICATIONS_NOT_OPEN_COPY } from "@/lib/constants/application-form";
 
 /**
- * Shown on the application steps before `siteConfig.launchAt`. Laid out like
+ * Shown on the application steps before `clientConfig.launchAt`. Laid out like
  * {@link SubmittedScreen}: centred over a terrain strip on mobile, bottom-aligned in the
  * right column on desktop.
  */

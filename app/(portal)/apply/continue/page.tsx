@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 
 import { ResumeApplication, type ResumeStepRow } from "@/components/portal/ResumeApplication";
 import { NotOpenScreen } from "@/components/portal/NotOpenScreen";
-import { hasLaunched } from "@/config/site";
+import { clientConfig } from "@/config/client";
+import { isPast } from "@/lib/utils/date";
 import { requireUser } from "@/lib/auth/guard";
 import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import {
@@ -29,7 +30,7 @@ const LAST_SAVED_FORMAT = new Intl.DateTimeFormat("en-CA", {
  */
 export default async function ContinueApplicationPage() {
   const auth = await requireUser();
-  if (!hasLaunched()) return <NotOpenScreen />;
+  if (!isPast(clientConfig.launchAt)) return <NotOpenScreen />;
 
   const application = await applicationService.getMine(auth.userId);
   if (!application) redirect(APPLICATION_ROUTES.personal);

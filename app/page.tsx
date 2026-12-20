@@ -1,7 +1,8 @@
 import { connection } from "next/server";
 import { CountdownPanel } from "@/components/home/coming-soon/CountdownPanel";
 import { Hero } from "@/components/home/hero/Hero";
-import { hasLaunched } from "@/config/site";
+import { clientConfig } from "@/config/client";
+import { isPast } from "@/lib/utils/date";
 
 import { AboutSection } from "@/components/home/about/AboutSection";
 import { ComingSoon } from "@/components/home/coming-soon/ComingSoon";
@@ -15,7 +16,7 @@ import { Nav } from "@/components/nav";
 export default async function Page() {
   await connection(); // Render per request, so the check uses the current time rather than the build time.
 
-  const heroSection = hasLaunched() ? (
+  const heroSection = isPast(clientConfig.launchAt) ? (
     <Hero />
   ) : (
     <ComingSoon>

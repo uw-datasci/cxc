@@ -1,5 +1,5 @@
 /**
- * Client-safe environment variables (exposed to the browser).
+ * Client-safe config: `NEXT_PUBLIC_` environment variables and plain constants that ship with a deploy.
  *
  * Usage:
  * 1. Define variables in `.env` with the `NEXT_PUBLIC_` prefix. Only these are inlined into the client bundle at build time.
@@ -17,4 +17,5 @@ function requireEnv(name: string): string {
 
 export const clientConfig = {
   // appUrl: requireEnv("NEXT_PUBLIC_APP_URL"),
+  launchAt: "2026-12-28T20:00:00-05:00",
 } as const;
