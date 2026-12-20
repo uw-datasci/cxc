@@ -15,10 +15,27 @@ export function StepHeader({
   const { name, title } = portalStepInfo(step);
 
   return (
+    <StepHeading
+      eyebrow={step === 0 ? name : `Step ${step}: ${name}`}
+      title={title}
+      className={className}
+    />
+  );
+}
+
+/** The markup of {@link StepHeader}, for portal screens that aren't a step (the resume screen). */
+export function StepHeading({
+  eyebrow,
+  title,
+  className,
+}: {
+  eyebrow: string;
+  title: string;
+  className?: string;
+}) {
+  return (
     <header className={cn("flex flex-col gap-1.25", className)}>
-      <p className="font-mono text-sm text-muted-foreground lg:text-xl">
-        {step === 0 ? name : `Step ${step}: ${name}`}
-      </p>
+      <p className="font-mono text-sm text-muted-foreground lg:text-xl">{eyebrow}</p>
       <h1 className="font-bold">{title}</h1>
     </header>
   );

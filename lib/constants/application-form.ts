@@ -3,8 +3,8 @@ import type { HackathonExperience, QuestionsStep, Skill } from "@/types/applicat
 /**
  * Routes of the application portal, in flow order. `welcome` is the public entry screen
  * (every "Apply" link points there), then `/sign-up` (auth group). `continue` is where every
- * "take me to my application" link points (sign-in, email verification), and it redirects
- * to the step the user left off at.
+ * "take me to my application" link points (sign-in, email verification): with a draft in
+ * progress it shows "Pick up where you left off", otherwise it redirects (Step 1 or submitted).
  */
 export const APPLICATION_ROUTES = {
   welcome: "/apply/welcome",

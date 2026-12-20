@@ -32,3 +32,9 @@ export function portalStepInfo(step: PortalStepNumber): ApplicationStepInfo {
     ? ACCOUNT_STEP_INFO
     : APPLICATION_STEPS_INFO[step - 1];
 }
+
+/** Header copy of the resume screen (`/apply/continue` with a draft in progress). */
+export const RESUME_SCREEN_COPY = {
+  eyebrow: "Welcome back",
+  title: "Pick up where you left off",
+} as const;
