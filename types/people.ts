@@ -8,6 +8,8 @@ export type Person = {
   joinedAt: Date;
 };
 
+export type PersonName = Pick<Person, "userId" | "name" | "email">;
+
 export type TeamLogEntry = {
   id: string;
   targetName: string | null;

@@ -1,6 +1,6 @@
-import { roleAtLeast, type Role } from "@/lib/auth/roles";
+import { REVIEWER_MIN_ROLE, roleAtLeast, type Role } from "@/lib/auth/roles";
 
-export type StaffNavGroup = "desk" | "manage";
+export type StaffNavGroup = "desk" | "review" | "manage";
 
 export type StaffNavItem = {
   href: string;
@@ -20,8 +20,21 @@ export const STAFF_NAV = [
   { href: "/staff/lookup", label: "Lookup", minRole: "volunteer", group: "desk" },
   { href: "/staff/badges", label: "Badge desk", minRole: "volunteer", group: "desk" },
   { href: "/staff/shifts", label: "My shifts", minRole: "volunteer", group: "desk" },
+  {
+    href: "/admin/applications",
+    label: "Applications",
+    minRole: REVIEWER_MIN_ROLE,
+    group: "review",
+  },
+  { href: "/admin/review", label: "Review", minRole: REVIEWER_MIN_ROLE, group: "review" },
+  {
+    href: "/admin/review/mine",
+    label: "My reviews",
+    minRole: REVIEWER_MIN_ROLE,
+    group: "review",
+  },
+  { href: "/admin/review/concerns", label: "Concerns", minRole: "organizer", group: "review" },
   { href: "/admin", label: "Overview", minRole: "organizer", group: "manage" },
-  { href: "/admin/applications", label: "Applications", minRole: "organizer", group: "manage" },
   { href: "/admin/people", label: "People", minRole: "organizer", group: "manage" },
   { href: "/admin/events", label: "Events", minRole: "organizer", group: "manage" },
   {
@@ -39,6 +52,7 @@ export type StaffHref = (typeof STAFF_NAV)[number]["href"];
 
 export const STAFF_GROUP_LABEL: Record<StaffNavGroup, string> = {
   desk: "Desk",
+  review: "Review",
   manage: "Manage",
 };
 

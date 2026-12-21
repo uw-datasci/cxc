@@ -85,6 +85,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
 11. **Every new table enables RLS and defines its policies in the same migration** (`pnpm migrate:create <name>`). New tables default to full DML for `app_public`.
 12. **Privileged writes** use a `SECURITY DEFINER` function (model: `grant_user_role()`), never `adminSql`.
 13. **Application launch:** applications open at `clientConfig.launchAt` (`config/client.ts`); check it with `isPast()` (`lib/utils/date.ts`) per request. `ApplicationService` refuses writes before then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and sign-in are always open (guide §4.1).
+14. **Application review:** `ReviewService` (`server/review/`) returns only the blinded `ReviewView`; never add identifying fields to it. The rubric lives in `config/review-rubric.ts`, and review writes go through the `review_*` SQL functions (guide §4.3).
 
 ## File Organization
 

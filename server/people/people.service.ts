@@ -15,6 +15,7 @@ import type {
   ChangeRoleResult,
   InviteResult,
   Person,
+  PersonName,
   RoleInvite,
   TeamLogEntry,
 } from "@/types/people";
@@ -36,6 +37,13 @@ class PeopleService {
       teamOnly ? 50 : 25
     );
     return rows.map((row) => ({ ...row, role: toRole(row.role) }));
+  }
+
+  /** Organizer+: names and emails by user id. Deleted accounts are left out. */
+  async namesFor(userId: string, userIds: string[]): Promise<Map<string, PersonName>> {
+    if (userIds.length === 0) return new Map();
+    const rows = await new PeopleRepository(userId).findNames([...new Set(userIds)]);
+    return new Map(rows.map((row) => [row.userId, row]));
   }
 
   /** Superadmin: recent changes into or out of the CxC team. */

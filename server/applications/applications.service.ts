@@ -9,11 +9,13 @@ import {
   type Application,
   type ApplicationStep,
 } from "@/types/application";
+import type { ReviewableApplication } from "@/types/review";
 
-import { toApplication } from "./applications.mapper";
+import { toApplication, toReviewable } from "./applications.mapper";
 import { ApplicationsRepository } from "./applications.repository";
 import type {
   Applicant,
+  ApplicantNameRecord,
   ApplicationRecord,
   AttachResumeResult,
   CreateResumeUploadResult,
@@ -159,6 +161,31 @@ class ApplicationService {
     const previous = row.previousResumeKey;
     if (previous && previous !== key) await resumes.remove(previous);
     return { ok: true, application: toApplication(row) };
+  }
+
+  /**
+   * Reviewer: applications without the applicant's identity, keyed by id. Ones the caller
+   * neither holds nor has reviewed are left out.
+   */
+  async getForReview(
+    userId: string,
+    ids: string[]
+  ): Promise<Map<string, ReviewableApplication>> {
+    if (ids.length === 0) return new Map();
+    const rows = await new ApplicationsRepository(userId).findForReview(ids);
+    return new Map(rows.map((row) => [row.id, toReviewable(row)]));
+  }
+
+  /** Reviewer: a short-lived link to the resume, or `null` if there isn't one to open. */
+  async getReviewResumeUrl(userId: string, id: string): Promise<string | null> {
+    const [row] = await new ApplicationsRepository(userId).findForReview([id]);
+    if (!row?.resumeKey) return null;
+    return new ResumeService(row.userId).getReadUrl(row.resumeKey);
+  }
+
+  /** Organizer: who sent an application, or `null` if it doesn't exist. */
+  async getApplicantName(userId: string, id: string): Promise<ApplicantNameRecord | null> {
+    return new ApplicationsRepository(userId).findApplicantName(id);
   }
 
   private async write<S extends ApplicationStep>(

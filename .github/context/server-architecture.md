@@ -455,6 +455,28 @@ export class ResumeService extends StorageService {
   with its own policy (`types: [JPEG, PNG, WEBP]`). The base needs no changes. Credentials
   are the shared `AWS_*` env vars; bucket names are not configuration.
 
+### 4.3 Application review
+
+Staff score applications in `server/review/`. The rubric (criteria, weights, reviews per
+application, hold length, flags) is `config/review-rubric.ts`; take the numbers from there.
+
+- **Who reviews:** `REVIEWER_MIN_ROLE` in `lib/auth/roles.ts` and its SQL twin
+  `app_can_review()`. Change both together.
+- **Reviewing is blind.** `ReviewService` hands reviewers a `ReviewView`, whose fields are
+  picked one by one in `review.rules.ts`. Never add a name, email, university, or storage
+  key to it. The resume and links stay `null` until the written answers are scored.
+- **Applications come from `ApplicationService`** (`getForReview`, `getReviewResumeUrl`,
+  `getApplicantName`), never from the applications repository.
+- **Writes go through the `review_*` SQL functions.** `app_public` can't write `review`,
+  `review_assignment`, `review_edit`, or `review_recusal`. `review_queue()` holds the
+  counting rule (how many reviews an application has and needs); reuse it.
+- **Claiming is a POST, never a page render.** `/admin/review` only shows the application the
+  reviewer already holds.
+- **Concerns:** an application is blocked while a Concern is newer than its
+  `concern_resolution`, or once it is disqualified. Only organizers settle them.
+
+---
+
 ## 5. Self-check before you finish
 
 1. New tables: RLS is enabled, a policy exists for each operation used, and the
