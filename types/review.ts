@@ -124,7 +124,7 @@ export interface MyReview extends ReviewFlags {
   submittedAt: string;
 }
 
-export interface ConcernReview extends ReviewFlags {
+export interface ReviewWithReviewer extends ReviewFlags {
   id: string;
   reviewerName: string;
   scores: Partial<CriterionScores>;
@@ -136,7 +136,7 @@ export interface ConcernCase {
   open: boolean;
   latestConcernAt: string;
   answers: QuestionsStep;
-  reviews: ConcernReview[];
+  reviews: ReviewWithReviewer[];
   resolution: {
     outcome: ConcernOutcome;
     note: string;

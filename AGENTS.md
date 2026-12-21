@@ -110,6 +110,9 @@ It walks through adding a domain end to end. The `users` domain (`server/users/`
 14. **Application review:** `ReviewService` (`server/review/`) returns only the blinded `ReviewView`;
     never add identifying fields to it. The rubric lives in `config/review-rubric.ts`, and review
     writes go through the `review_*` SQL functions (guide §4.3).
+15. **Admissions:** offer rounds live in `server/admissions/`. Superadmins edit drafts, organizers
+    only read, and `decision_round_list()` in SQL is the only place that decides who is in a
+    round (guide §4.4).
 
 Run the self-check at the end of the server guide (§5) before finishing any server task.
 

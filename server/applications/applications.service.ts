@@ -8,6 +8,7 @@ import {
   REQUIRED_AGREEMENTS,
   type Application,
   type ApplicationStep,
+  type QuestionsStep,
 } from "@/types/application";
 import type { ReviewableApplication } from "@/types/review";
 
@@ -15,7 +16,7 @@ import { toApplication, toReviewable } from "./applications.mapper";
 import { ApplicationsRepository } from "./applications.repository";
 import type {
   Applicant,
-  ApplicantNameRecord,
+  ApplicantName,
   ApplicationRecord,
   AttachResumeResult,
   CreateResumeUploadResult,
@@ -183,9 +184,21 @@ class ApplicationService {
     return new ResumeService(row.userId).getReadUrl(row.resumeKey);
   }
 
-  /** Organizer: who sent an application, or `null` if it doesn't exist. */
-  async getApplicantName(userId: string, id: string): Promise<ApplicantNameRecord | null> {
-    return new ApplicationsRepository(userId).findApplicantName(id);
+  /** Organizer: who sent each application, keyed by application id. */
+  async getApplicantNames(userId: string, ids: string[]): Promise<Map<string, ApplicantName>> {
+    if (ids.length === 0) return new Map();
+    const rows = await new ApplicationsRepository(userId).findApplicantNames(ids);
+    return new Map(
+      rows.map(({ id, firstName, lastName, ...row }) => [
+        id,
+        { ...row, name: [firstName, lastName].filter(Boolean).join(" ") },
+      ])
+    );
+  }
+
+  /** Organizer: a submitted application's written answers, whoever reviewed it. */
+  async getAnswers(userId: string, id: string): Promise<QuestionsStep | null> {
+    return new ApplicationsRepository(userId).findAnswers(id);
   }
 
   private async write<S extends ApplicationStep>(

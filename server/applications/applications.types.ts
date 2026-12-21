@@ -80,8 +80,13 @@ export type ReviewableRecord = QuestionsStep & {
 };
 
 export type ApplicantNameRecord = Pick<ProfileStep, "firstName" | "lastName"> & {
+  id: string;
   userId: string;
   university: string | null;
+};
+
+export type ApplicantName = Pick<ApplicantNameRecord, "userId" | "university"> & {
+  name: string;
 };
 
 export type Applicant = { userId: string; role: Role };

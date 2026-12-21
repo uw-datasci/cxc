@@ -466,7 +466,7 @@ application, hold length, flags) is `config/review-rubric.ts`; take the numbers 
   picked one by one in `review.rules.ts`. Never add a name, email, university, or storage
   key to it. The resume and links stay `null` until the written answers are scored.
 - **Applications come from `ApplicationService`** (`getForReview`, `getReviewResumeUrl`,
-  `getApplicantName`), never from the applications repository.
+  `getApplicantNames`), never from the applications repository.
 - **Writes go through the `review_*` SQL functions.** `app_public` can't write `review`,
   `review_assignment`, `review_edit`, or `review_recusal`. `review_queue()` holds the
   counting rule (how many reviews an application has and needs); reuse it.
@@ -480,6 +480,22 @@ application, hold length, flags) is `config/review-rubric.ts`; take the numbers 
   reads it instead of averaging reviews itself.
 - **`ReviewStatsService`** feeds the stats page with grouped rows, never whole reviews. Its
   highlight limits are `monitoring` in the rubric.
+
+### 4.4 Admissions
+
+`server/admissions/` turns scores into offer rounds (`/admin/admissions`). A round is a draft:
+nothing decides or sends anything yet.
+
+- **Organizers read, superadmins write.** RLS on `decision_round` and
+  `decision_round_override` enforces it, and only drafts can change. There is one draft per
+  kind at a time.
+- **`application_ranking()` ranks; `decision_round_list()` picks.** Who is in a round is
+  decided only there. Never work it out again in TypeScript, and freeze its rows when sending.
+- **`app_public` can't change a round's `status`.** Sending needs its own `SECURITY DEFINER`
+  function.
+- **Names show here, unlike in review.** `getApplication()` returns nothing until an
+  application is fully reviewed, so nobody reads other scores before giving their own.
+- **Organizers set the number of offers.** Never suggest or calculate it.
 
 ---
 

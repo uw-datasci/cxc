@@ -20,6 +20,7 @@ import {
   type ReviewRubric,
   type ReviewSession,
   type ReviewView,
+  type ReviewWithReviewer,
   type SaveDraftResult,
   type SubmitReviewResult,
 } from "@/types/review";
@@ -218,13 +219,7 @@ export class ReviewService {
             answers: application.answers,
             reviews: reviews
               .filter(({ applicationId }) => applicationId === concern.applicationId)
-              .map((row) => ({
-                id: row.id,
-                reviewerName: nameOf(row.reviewerId),
-                scores: readScores(row.scores),
-                weighted: Number(row.weighted),
-                ...toFlags(row),
-              })),
+              .map((row) => toReviewWithReviewer(row, nameOf(row.reviewerId))),
             resolution,
           },
         ];
@@ -261,14 +256,28 @@ export class ReviewService {
     const concerns = await this.repository.findConcerns();
     if (!concerns.some((concern) => concern.applicationId === applicationId)) return null;
 
-    const applicant = await applicationService.getApplicantName(this.userId, applicationId);
+    const applicant = (
+      await applicationService.getApplicantNames(this.userId, [applicationId])
+    ).get(applicationId);
     if (!applicant) return null;
     const names = await peopleService.namesFor(this.userId, [applicant.userId]);
     return {
-      name: [applicant.firstName, applicant.lastName].filter(Boolean).join(" "),
+      name: applicant.name,
       email: names.get(applicant.userId)?.email ?? null,
       university: applicant.university,
     };
+  }
+
+  /** Organizer: every review of one application, oldest first. */
+  async listReviews(applicationId: string): Promise<ReviewWithReviewer[]> {
+    const reviews = await this.repository.findForApplications([applicationId]);
+    const names = await peopleService.namesFor(
+      this.userId,
+      reviews.map(({ reviewerId }) => reviewerId)
+    );
+    return reviews.map((row) =>
+      toReviewWithReviewer(row, names.get(row.reviewerId)?.name ?? DELETED_ACCOUNT)
+    );
   }
 
   private async findApplication(id: string) {
@@ -284,6 +293,16 @@ function toFlags(row: ReviewRow): ReviewFlags {
       row.concernKind && row.concernNote
         ? { kind: row.concernKind as ConcernKind, note: row.concernNote }
         : null,
+  };
+}
+
+function toReviewWithReviewer(row: ReviewRow, reviewerName: string): ReviewWithReviewer {
+  return {
+    id: row.id,
+    reviewerName,
+    scores: readScores(row.scores),
+    weighted: Number(row.weighted),
+    ...toFlags(row),
   };
 }
 
