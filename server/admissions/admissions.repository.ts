@@ -3,6 +3,7 @@ import "server-only";
 import { TIME_ZONE } from "@/lib/utils/date";
 import { BaseRepository, type Txn } from "@/server/shared/base.repository";
 import type {
+  DraftRoundPlace,
   OverrideAction,
   OverrideInput,
   RankedApplicant,
@@ -97,6 +98,44 @@ export class AdmissionsRepository extends BaseRepository {
     return {
       rows: rows as unknown as RankedRow[],
       counts: counts![0] as unknown as RankingCounts,
+    };
+  }
+
+  /** The whole ranking, for the CSV. */
+  async findAllRanked(scoreMode: ScoreMode): Promise<RankedRow[]> {
+    const { target, gap, minReviews } = this.rules;
+    return this.query(
+      (txn) => txn`
+        select ${RANKED_COLUMNS(txn)}
+        from application_ranking(${scoreMode}, ${target}, ${gap}, ${minReviews})
+        order by rank`
+    );
+  }
+
+  /** The draft offer round's number and who it touches. `null` when there's no draft. */
+  async findDraftPlaces(): Promise<{
+    number: number;
+    places: Map<string, DraftRoundPlace>;
+  } | null> {
+    const { target, gap, minReviews } = this.rules;
+    const [rounds, rows] = await this.transaction((txn) => [
+      txn`
+        select number
+        from decision_round
+        where kind = 'offer' and status = 'draft'`,
+      txn`
+        select l.application_id as "applicationId", l.override, l.picked
+        from decision_round r
+        cross join lateral decision_round_list(r.id, ${target}, ${gap}, ${minReviews}) l
+        where r.kind = 'offer' and r.status = 'draft'`,
+    ]);
+
+    const round = rounds![0] as { number: number } | undefined;
+    if (!round) return null;
+    const places = rows as unknown as (DraftRoundPlace & { applicationId: string })[];
+    return {
+      number: round.number,
+      places: new Map(places.map(({ applicationId, ...place }) => [applicationId, place])),
     };
   }
 

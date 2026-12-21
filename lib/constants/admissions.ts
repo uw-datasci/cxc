@@ -25,6 +25,30 @@ export const OVERRIDE_STATUS_LABELS: Record<Exclude<OverrideStatus, "applied">, 
   not_in_queue: "Not in the round: this person is now on the team",
 };
 
+export const rankingCsvPath = (scoreMode: ScoreMode) =>
+  `/api/admin/admissions/ranking?score=${scoreMode}` as const;
+
+export const RANKING_CSV_HEADERS = [
+  "Rank",
+  "Name",
+  "Email",
+  "University",
+  "Adjusted score",
+  "Raw score",
+  "Reviews",
+  "Champions",
+  "Open Concern",
+] as const;
+
+export const draftRoundHeader = (number: number) => `Draft round ${number}`;
+
+export const DRAFT_ROUND_LABELS = {
+  picked: "In round",
+  pickedIncluded: "In round (included)",
+  includedNotPicked: "Included, not in round",
+  excluded: "Excluded",
+} as const;
+
 export const ADMISSIONS_COPY = {
   draftExists: "There's already a draft round. Edit that one, or delete it first.",
   roundNotFound: "This round was deleted. Go back to Admissions.",

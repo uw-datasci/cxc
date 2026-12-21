@@ -1,8 +1,17 @@
-import { MAX_OVERRIDE_REASON, MAX_ROUND_SIZE } from "@/lib/constants/admissions";
+import {
+  DRAFT_ROUND_LABELS,
+  draftRoundHeader,
+  MAX_OVERRIDE_REASON,
+  MAX_ROUND_SIZE,
+  RANKING_CSV_HEADERS,
+} from "@/lib/constants/admissions";
+import type { CsvCell } from "@/lib/utils/csv";
 import { toDateInput } from "@/lib/utils/date";
 import {
   OVERRIDE_ACTIONS,
   SCORE_MODES,
+  type DraftRoundPlace,
+  type ExportedApplicant,
   type OverrideAction,
   type OverrideInput,
   type OverrideStatus,
@@ -72,6 +81,50 @@ export function overrideStatus(facts: OverrideFacts): OverrideStatus {
   if (facts.concernOpen) return "concern_open";
   if (facts.reviewCount < facts.reviewsNeeded) return "needs_review";
   return "round_full";
+}
+
+/** Where someone stands in the draft round, or `null` when it doesn't touch them. */
+export function draftRoundLabel({ override, picked }: DraftRoundPlace): string | null {
+  if (picked && override === "include") return DRAFT_ROUND_LABELS.pickedIncluded;
+  if (picked) return DRAFT_ROUND_LABELS.picked;
+  if (override === "include") return DRAFT_ROUND_LABELS.includedNotPicked;
+  if (override === "exclude") return DRAFT_ROUND_LABELS.excluded;
+  return null;
+}
+
+/**
+ * The ranking as spreadsheet rows, header first. The draft round column is there only when
+ * a draft exists. Never add answers or resume links.
+ */
+export function rankingCsvRows(
+  applicants: ExportedApplicant[],
+  draftRoundNumber: number | null
+): CsvCell[][] {
+  const hasDraft = draftRoundNumber !== null;
+  const header = [
+    ...RANKING_CSV_HEADERS,
+    ...(hasDraft ? [draftRoundHeader(draftRoundNumber)] : []),
+  ];
+  return [
+    header,
+    ...applicants.map((applicant) => [
+      applicant.rank,
+      applicant.name,
+      applicant.email,
+      applicant.university,
+      roundScore(applicant.adjusted),
+      roundScore(applicant.raw),
+      applicant.reviewCount,
+      applicant.champions,
+      applicant.concernOpen ? "Yes" : null,
+      ...(hasDraft ? [applicant.draftRound && draftRoundLabel(applicant.draftRound)] : []),
+    ]),
+  ];
+}
+
+// Numbers, not text, so spreadsheets sort them; 2 decimals like the page.
+function roundScore(value: number): number {
+  return Math.round(value * 100) / 100;
 }
 
 function isCalendarDate(value: unknown): value is string {
