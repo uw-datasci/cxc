@@ -31,10 +31,10 @@ yourself. `APP_NAME` is the Infisical folder to read from (`cxc`).
 `pnpm install` sets up [husky](https://typicode.github.io/husky/) hooks that mirror the CI
 Quality Gate, so problems surface before a PR does:
 
-| Hook       | Runs                                                                                                                                           | Time          |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| pre-commit | `lint-staged` (prettier `--write` on staged files, plus `eslint --fix` on staged `.ts`/`.tsx`, re-staged automatically), then `pnpm typecheck` | a few seconds |
-| pre-push   | `pnpm check`: prettier `--check`, lint, typecheck, then `pnpm build:local` (with secrets injected from Infisical)                              | ~15–30s       |
+| Hook       | Runs                                                                                                                                                           | Time          |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| pre-commit | `lint-staged` (prettier `--write` on staged files, plus `eslint --fix` on staged `.ts`/`.tsx`, re-staged automatically), then `pnpm typecheck` and `pnpm test` | a few seconds |
+| pre-push   | `pnpm check`: prettier `--check`, lint, typecheck, tests, then `pnpm build:local` (with secrets injected from Infisical)                                       | ~15–30s       |
 
 Run `pnpm check` yourself at any time, and `pnpm format` to format the whole repo. Skip a hook
 once with `git commit --no-verify` or `git push --no-verify` (CI still runs the same checks).

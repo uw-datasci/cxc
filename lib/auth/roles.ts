@@ -69,6 +69,11 @@ export function canChangeRole(caller: Role, current: Role, next: Role): boolean 
   return ROLE_RANK[current] < ROLE_RANK[caller] && ROLE_RANK[next] < ROLE_RANK[caller];
 }
 
+/**
+ * Lowest role that can review applications. SQL twin: `app_can_review()`; change both together.
+ */
+export const REVIEWER_MIN_ROLE: Role = "organizer";
+
 /** Volunteers and up run CxC, so they can't apply to it. Mirrors the `application` RLS policies. */
 export function canApply(role: Role): boolean {
   return !roleAtLeast(role, "volunteer");
