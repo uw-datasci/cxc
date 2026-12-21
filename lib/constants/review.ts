@@ -1,4 +1,4 @@
-import type { ConcernKind, ConcernOutcome } from "@/types/review";
+import type { ConcernKind, ConcernOutcome, ReviewerHighlight } from "@/types/review";
 
 export const REVIEW_ROUTES = {
   home: "/admin/applications",
@@ -6,6 +6,8 @@ export const REVIEW_ROUTES = {
   mine: "/admin/review/mine",
   concerns: "/admin/review/concerns",
 } as const;
+
+export const DELETED_ACCOUNT = "Deleted account";
 
 export const MAX_CHAMPION_NOTE = 200;
 export const MAX_CONCERN_NOTE = 1000;
@@ -21,6 +23,15 @@ export const CONCERN_KIND_LABELS: Record<ConcernKind, string> = {
 export const CONCERN_OUTCOME_LABELS: Record<ConcernOutcome, string> = {
   cleared: "Cleared",
   disqualified: "Disqualified",
+};
+
+export const REVIEWER_HIGHLIGHT_LABELS: Record<ReviewerHighlight, string> = {
+  scores_low: "Scores low",
+  scores_high: "Scores high",
+  same_scores: "Gives everyone similar scores",
+  disagrees: "Often disagrees",
+  fast: "Very fast",
+  many_champions: "Champions a lot",
 };
 
 export const REVIEW_COPY = {

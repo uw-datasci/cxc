@@ -474,6 +474,12 @@ application, hold length, flags) is `config/review-rubric.ts`; take the numbers 
   reviewer already holds.
 - **Concerns:** an application is blocked while a Concern is newer than its
   `concern_resolution`, or once it is disqualified. Only organizers settle them.
+  `concern_is_open()` is that rule; don't write it again in TypeScript.
+- **Scores come from `application_scores()`**, organizers only: raw, adjusted for each
+  reviewer's harshness, and what still blocks a decision. Anything that ranks applications
+  reads it instead of averaging reviews itself.
+- **`ReviewStatsService`** feeds the stats page with grouped rows, never whole reviews. Its
+  highlight limits are `monitoring` in the rubric.
 
 ---
 

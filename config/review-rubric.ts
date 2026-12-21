@@ -5,6 +5,8 @@ import type { CriterionScores, ReviewRubric } from "@/types/review";
  * criteria, weights or level descriptions change: every review stores the version it used.
  *
  * Weights and level descriptions are placeholders until the CxC team settles them.
+ *
+ * `monitoring` sets when the stats page highlights a reviewer, once they have `minReviews`.
  */
 export const reviewRubric = {
   version: "2027.1",
@@ -58,6 +60,14 @@ export const reviewRubric = {
   thirdReviewGap: 1,
   leaseMinutes: 20,
   minReviewsForAdjustment: 20,
+  monitoring: {
+    minReviews: 20,
+    maxAverageDifference: 0.5,
+    minSpread: 0.4,
+    maxPeerGap: 1,
+    minMedianSeconds: 45,
+    maxChampionShare: 0.1,
+  },
   flags: { champion: true, concern: true, recuse: true },
   editsAllowed: true,
 } as const satisfies ReviewRubric;

@@ -4,6 +4,7 @@ import type {
   CriterionScores,
   ResumeEvidence,
   ReviewFlags,
+  ReviewStats,
 } from "@/types/review";
 
 import { readApiError } from "./errors";
@@ -78,4 +79,8 @@ export async function resolveConcern(
 
 export function fetchApplicant(applicationId: string): Promise<ApplicantIdentity> {
   return request(`concerns/${applicationId}/applicant`, "GET");
+}
+
+export function fetchReviewStats(): Promise<ReviewStats> {
+  return request("stats", "GET");
 }
