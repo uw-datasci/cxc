@@ -32,6 +32,7 @@ export interface ReviewRow {
 interface ConcernRow {
   applicationId: string;
   latestConcernAt: Date;
+  open: boolean;
   outcome: string | null;
   note: string | null;
   resolvedBy: string | null;
@@ -188,6 +189,7 @@ export class ReviewRepository extends BaseRepository {
         select
           r.application_id         as "applicationId",
           max(r.concern_raised_at) as "latestConcernAt",
+          concern_is_open(max(r.concern_raised_at), c.outcome, c.resolved_at) as "open",
           c.outcome,
           c.note,
           c.resolved_by            as "resolvedBy",

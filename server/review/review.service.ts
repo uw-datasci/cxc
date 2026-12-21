@@ -1,7 +1,7 @@
 import "server-only";
 
 import { reviewRubric, weightedScore } from "@/config/review-rubric";
-import { MAX_CONCERN_NOTE } from "@/lib/constants/review";
+import { DELETED_ACCOUNT, MAX_CONCERN_NOTE } from "@/lib/constants/review";
 import { isUuid } from "@/lib/utils/validation";
 import { applicationService } from "@/server/applications/applications.service";
 import { peopleService } from "@/server/people/people.service";
@@ -38,7 +38,6 @@ import {
 
 const rubric: ReviewRubric = reviewRubric;
 const RULES = { target: rubric.targetReviews, gap: rubric.thirdReviewGap };
-const DELETED_ACCOUNT = "Deleted account";
 
 /**
  * Reviewing applications. Reviewers only ever get a {@link ReviewView}, which has no
@@ -214,10 +213,7 @@ export class ReviewService {
         return [
           {
             applicationId: concern.applicationId,
-            // Disqualified is final until changed; a cleared one reopens on a newer Concern.
-            open:
-              !resolution ||
-              (resolution.outcome === "cleared" && latestConcernAt > resolvedAt!),
+            open: concern.open,
             latestConcernAt: latestConcernAt.toISOString(),
             answers: application.answers,
             reviews: reviews

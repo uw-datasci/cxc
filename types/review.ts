@@ -33,6 +33,15 @@ export interface RubricCriterion {
   levels: Record<1 | 3 | 5, string>;
 }
 
+export interface MonitoringThresholds {
+  minReviews: number;
+  maxAverageDifference: number;
+  minSpread: number;
+  maxPeerGap: number;
+  minMedianSeconds: number;
+  maxChampionShare: number;
+}
+
 export interface ReviewRubric {
   version: string;
   criteria: readonly RubricCriterion[];
@@ -40,6 +49,7 @@ export interface ReviewRubric {
   thirdReviewGap: number;
   leaseMinutes: number;
   minReviewsForAdjustment: number;
+  monitoring: MonitoringThresholds;
   flags: { champion: boolean; concern: boolean; recuse: boolean };
   editsAllowed: boolean;
 }
@@ -139,6 +149,49 @@ export interface ApplicantIdentity {
   name: string;
   email: string | null;
   university: string | null;
+}
+
+export type ReviewerHighlight =
+  "scores_low" | "scores_high" | "same_scores" | "disagrees" | "fast" | "many_champions";
+
+export interface ReviewerMetrics {
+  reviews: number;
+  average: number;
+  criterionAverages: Partial<Record<CriterionId, number>>;
+  spread: number;
+  peerGap: number | null;
+  thirdReviewShare: number;
+  medianSeconds: number;
+  champions: number;
+  concerns: number;
+  recusals: number;
+}
+
+export interface ReviewerStats extends ReviewerMetrics {
+  reviewerId: string;
+  name: string;
+  highlights: ReviewerHighlight[];
+}
+
+export interface ReviewProgress {
+  byReviewCount: { reviews: number; applications: number }[];
+  applications: number;
+  reviewsLeft: number;
+  lastHour: number;
+  estimatedFinish: string | null;
+}
+
+export interface ReviewStats {
+  generatedAt: string;
+  progress: ReviewProgress;
+  team: {
+    reviews: number;
+    average: number | null;
+    criterionAverages: Partial<Record<CriterionId, number>>;
+  };
+  reviewers: ReviewerStats[];
+  distribution: Record<CriterionId, Record<Score, number>>;
+  olderRubricReviews: number;
 }
 
 export type SaveDraftResult =
