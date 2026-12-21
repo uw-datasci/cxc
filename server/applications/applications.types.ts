@@ -66,4 +66,22 @@ export type AttachResumeResult =
 
 export type ResumeUpdateRecord = ApplicationRecord & { previousResumeKey: string | null };
 
+export type ReviewableRecord = QuestionsStep & {
+  id: string;
+  userId: string;
+  program: string | null;
+  yearOfStudy: string | null;
+  skills: string[];
+  hackathonExperience: string[];
+  hackathonsAttended: string | null;
+  github: string | null;
+  linkedin: string | null;
+  resumeKey: string | null;
+};
+
+export type ApplicantNameRecord = Pick<ProfileStep, "firstName" | "lastName"> & {
+  userId: string;
+  university: string | null;
+};
+
 export type Applicant = { userId: string; role: Role };

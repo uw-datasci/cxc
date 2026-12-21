@@ -1,4 +1,9 @@
-import type { PersonalStep, QuestionsStep } from "@/types/application";
+import type {
+  HackathonExperience,
+  PersonalStep,
+  QuestionsStep,
+  Skill,
+} from "@/types/application";
 
 export const CRITERION_IDS = ["technical", "non_technical", "resume", "fit"] as const;
 export type CriterionId = (typeof CRITERION_IDS)[number];
@@ -38,3 +43,123 @@ export interface ReviewRubric {
   flags: { champion: boolean; concern: boolean; recuse: boolean };
   editsAllowed: boolean;
 }
+
+export const CONCERN_KINDS = [
+  "plagiarism",
+  "ai_written",
+  "offensive",
+  "duplicate",
+  "eligibility",
+] as const;
+export type ConcernKind = (typeof CONCERN_KINDS)[number];
+
+export const CONCERN_OUTCOMES = ["cleared", "disqualified"] as const;
+export type ConcernOutcome = (typeof CONCERN_OUTCOMES)[number];
+
+export interface ReviewFlags {
+  championNote: string | null;
+  concern: { kind: ConcernKind; note: string } | null;
+}
+
+export interface ReviewableApplication {
+  id: string;
+  program: string | null;
+  yearOfStudy: string | null;
+  skills: Skill[];
+  hackathonExperience: HackathonExperience[];
+  hackathonsAttended: string | null;
+  github: string | null;
+  linkedin: string | null;
+  hasResume: boolean;
+  answers: QuestionsStep;
+}
+
+export interface ResumeEvidence {
+  hasResume: boolean;
+  github: string | null;
+  linkedin: string | null;
+  hackathonsAttended: string | null;
+}
+
+export interface ReviewView {
+  applicationId: string;
+  program: string | null;
+  yearOfStudy: string | null;
+  skills: Skill[];
+  hackathonExperience: HackathonExperience[];
+  answers: QuestionsStep;
+  automaticScores: Partial<CriterionScores>;
+  resume: ResumeEvidence | null;
+}
+
+export interface ReviewSession {
+  view: ReviewView;
+  expiresAt: string;
+  draftScores: Partial<CriterionScores>;
+}
+
+export interface QueueStatus {
+  submitted: number;
+  complete: number;
+  needsThird: number;
+  available: number;
+  mine: number;
+}
+
+export interface MyReview extends ReviewFlags {
+  id: string;
+  applicationId: string;
+  scores: Partial<CriterionScores>;
+  weighted: number;
+  submittedAt: string;
+}
+
+export interface ConcernReview extends ReviewFlags {
+  id: string;
+  reviewerName: string;
+  scores: Partial<CriterionScores>;
+  weighted: number;
+}
+
+export interface ConcernCase {
+  applicationId: string;
+  open: boolean;
+  latestConcernAt: string;
+  answers: QuestionsStep;
+  reviews: ConcernReview[];
+  resolution: {
+    outcome: ConcernOutcome;
+    note: string;
+    resolvedByName: string;
+    resolvedAt: string;
+  } | null;
+}
+
+export interface ApplicantIdentity {
+  name: string;
+  email: string | null;
+  university: string | null;
+}
+
+export type SaveDraftResult =
+  | { ok: true; resume: ResumeEvidence | null }
+  | { ok: false; reason: "invalid_input"; message: string }
+  | { ok: false; reason: "lease_lost" };
+
+export type SubmitReviewResult =
+  | { ok: true }
+  | { ok: false; reason: "invalid_input"; message: string }
+  | { ok: false; reason: "already_reviewed" | "lease_lost" };
+
+export type EditReviewResult =
+  | { ok: true }
+  | { ok: false; reason: "invalid_input"; message: string }
+  | { ok: false; reason: "not_found" | "edits_closed" };
+
+export type ResumeLinkResult =
+  { ok: true; url: string } | { ok: false; reason: "locked" | "not_found" };
+
+export type ResolveConcernResult =
+  | { ok: true }
+  | { ok: false; reason: "invalid_input"; message: string }
+  | { ok: false; reason: "out_of_date" };

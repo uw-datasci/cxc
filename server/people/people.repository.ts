@@ -2,7 +2,7 @@ import "server-only";
 
 import { BaseRepository } from "@/server/shared/base.repository";
 
-import type { Person, RoleInvite, TeamLogEntry } from "@/types/people";
+import type { Person, PersonName, RoleInvite, TeamLogEntry } from "@/types/people";
 
 /**
  * Data access for the staff directory. Internal to this folder. Each call goes through a
@@ -27,6 +27,13 @@ export class PeopleRepository extends BaseRepository {
       (txn) => txn`
         select user_id as "userId", name, email, role, joined_at as "joinedAt"
         from staff_get_user(${targetId}::uuid)`
+    );
+  }
+
+  async findNames(userIds: string[]): Promise<PersonName[]> {
+    return this.query<PersonName>(
+      (txn) => txn`
+        select user_id as "userId", name, email from staff_names(${userIds}::uuid[])`
     );
   }
 

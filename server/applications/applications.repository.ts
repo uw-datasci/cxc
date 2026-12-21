@@ -4,9 +4,11 @@ import { BaseRepository, type Txn } from "@/server/shared/base.repository";
 import type { ApplicationAgreements, ProfileStep, QuestionsStep } from "@/types/application";
 
 import type {
+  ApplicantNameRecord,
   ApplicationRecord,
   PersonalStepInput,
   ResumeUpdateRecord,
+  ReviewableRecord,
 } from "./applications.types";
 
 /** Every `application` column, aliased to `ApplicationRecord`'s keys. Qualified for joins. */
@@ -174,6 +176,43 @@ export class ApplicationsRepository extends BaseRepository {
           updated_at          = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
         returning ${COLUMNS(txn)}`
+    );
+  }
+
+  /** Reviewer: the unblinded columns of applications the bound user may review. */
+  async findForReview(ids: string[]): Promise<ReviewableRecord[]> {
+    return this.query<ReviewableRecord>(
+      (txn) => txn`
+        select
+          id,
+          user_id                 as "userId",
+          program,
+          year_of_study           as "yearOfStudy",
+          skills,
+          hackathon_experience    as "hackathonExperience",
+          hackathons_attended     as "hackathonsAttended",
+          github,
+          linkedin,
+          resume_key              as "resumeKey",
+          answer_project          as "project",
+          answer_ai_hallucination as "aiHallucination",
+          answer_prompt           as "prompt",
+          answer_cxc_name         as "cxcName"
+        from review_applications(${ids}::uuid[])`
+    );
+  }
+
+  /** Organizer: who sent an application. RLS hides it from everyone else but its owner. */
+  async findApplicantName(id: string): Promise<ApplicantNameRecord | null> {
+    return this.queryOne<ApplicantNameRecord>(
+      (txn) => txn`
+        select
+          user_id    as "userId",
+          first_name as "firstName",
+          last_name  as "lastName",
+          university
+        from application
+        where id = ${id}::uuid`
     );
   }
 }

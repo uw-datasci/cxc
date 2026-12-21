@@ -6,6 +6,7 @@ import type { UploadTicket } from "@/types/storage";
 
 const RESUME_BUCKET = "resumes";
 const UPLOAD_TTL_SECONDS = 5 * 60;
+const READ_TTL_SECONDS = 60;
 
 const RESUME_POLICY: FilePolicy = {
   label: "resume",
@@ -49,6 +50,12 @@ export class ResumeService extends StorageService {
   /** Why the uploaded file is unusable, or `null`. */
   async verify(key: string): Promise<string | null> {
     return this.checkStoredFile(key);
+  }
+
+  /** A link that opens the resume for a minute, or `null` if the file isn't there. */
+  async getReadUrl(key: string): Promise<string | null> {
+    if (!this.isOwnKey(key) || !(await this.head(key))) return null;
+    return this.getDownloadUrl(key, READ_TTL_SECONDS);
   }
 
   /** Best-effort delete; ignores keys that aren't this user's. */

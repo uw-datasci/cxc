@@ -7,6 +7,7 @@ const DATE_TIME = new Intl.DateTimeFormat("en-CA", {
   timeStyle: "short",
   timeZone: TIME_ZONE,
 });
+const TIME = new Intl.DateTimeFormat("en-CA", { timeStyle: "short", timeZone: TIME_ZONE });
 
 export function formatDate(value: Date | string): string {
   return DATE.format(new Date(value));
@@ -14,6 +15,10 @@ export function formatDate(value: Date | string): string {
 
 export function formatDateTime(value: Date | string): string {
   return DATE_TIME.format(new Date(value));
+}
+
+export function formatTime(value: Date | string): string {
+  return TIME.format(new Date(value));
 }
 
 /**

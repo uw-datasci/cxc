@@ -57,3 +57,6 @@ Also see `server/README.md` (folder spec, RLS rationale) and
     check it with `isPast()` (`lib/utils/date.ts`) per request. `ApplicationService` refuses writes before
     then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and
     sign-in are always open (guide §4.1).
+14. **Application review:** `ReviewService` (`server/review/`) returns only the blinded `ReviewView`;
+    never add identifying fields to it. The rubric lives in `config/review-rubric.ts`, and review
+    writes go through the `review_*` SQL functions (guide §4.3).
