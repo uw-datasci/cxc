@@ -35,6 +35,12 @@ export const STAFF_NAV = [
   },
   { href: "/admin/review/concerns", label: "Concerns", minRole: "organizer", group: "review" },
   { href: "/admin/review/stats", label: "Stats", minRole: "organizer", group: "review" },
+  {
+    href: "/admin/admissions",
+    label: "Admissions",
+    minRole: "organizer",
+    group: "review",
+  },
   { href: "/admin", label: "Overview", minRole: "organizer", group: "manage" },
   { href: "/admin/people", label: "People", minRole: "organizer", group: "manage" },
   { href: "/admin/events", label: "Events", minRole: "organizer", group: "manage" },

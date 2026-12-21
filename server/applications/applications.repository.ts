@@ -202,17 +202,32 @@ export class ApplicationsRepository extends BaseRepository {
     );
   }
 
-  /** Organizer: who sent an application. RLS hides it from everyone else but its owner. */
-  async findApplicantName(id: string): Promise<ApplicantNameRecord | null> {
-    return this.queryOne<ApplicantNameRecord>(
+  /** Organizer: who sent each application. RLS hides them from everyone but their owner. */
+  async findApplicantNames(ids: string[]): Promise<ApplicantNameRecord[]> {
+    return this.query<ApplicantNameRecord>(
       (txn) => txn`
         select
+          id,
           user_id    as "userId",
           first_name as "firstName",
           last_name  as "lastName",
           university
         from application
-        where id = ${id}::uuid`
+        where id = any (${ids}::uuid[])`
+    );
+  }
+
+  /** Organizer: a submitted application's written answers. RLS hides other people's rows. */
+  async findAnswers(id: string): Promise<QuestionsStep | null> {
+    return this.queryOne<QuestionsStep>(
+      (txn) => txn`
+        select
+          answer_project          as "project",
+          answer_ai_hallucination as "aiHallucination",
+          answer_prompt           as "prompt",
+          answer_cxc_name         as "cxcName"
+        from application
+        where id = ${id}::uuid and status = 'submitted'`
     );
   }
 }

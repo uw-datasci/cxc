@@ -86,6 +86,7 @@ This repository uses Next.js 16 with the App Router, shadcn/ui, Tailwind CSS v4,
 12. **Privileged writes** use a `SECURITY DEFINER` function (model: `grant_user_role()`), never `adminSql`.
 13. **Application launch:** applications open at `clientConfig.launchAt` (`config/client.ts`); check it with `isPast()` (`lib/utils/date.ts`) per request. `ApplicationService` refuses writes before then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and sign-in are always open (guide §4.1).
 14. **Application review:** `ReviewService` (`server/review/`) returns only the blinded `ReviewView`; never add identifying fields to it. The rubric lives in `config/review-rubric.ts`, and review writes go through the `review_*` SQL functions (guide §4.3).
+15. **Admissions:** offer rounds live in `server/admissions/`. Superadmins edit drafts, organizers only read, and `decision_round_list()` in SQL is the only place that decides who is in a round (guide §4.4).
 
 ## File Organization
 

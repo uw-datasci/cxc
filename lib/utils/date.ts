@@ -1,7 +1,13 @@
 // Every time on the site is shown in Toronto time.
-const TIME_ZONE = "America/Toronto";
+export const TIME_ZONE = "America/Toronto";
 
 const DATE = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: TIME_ZONE });
+const ISO_DATE = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: TIME_ZONE,
+});
 const DATE_TIME = new Intl.DateTimeFormat("en-CA", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -11,6 +17,11 @@ const TIME = new Intl.DateTimeFormat("en-CA", { timeStyle: "short", timeZone: TI
 
 export function formatDate(value: Date | string): string {
   return DATE.format(new Date(value));
+}
+
+/** The Toronto date as `YYYY-MM-DD`, for date inputs. */
+export function toDateInput(value: Date | string): string {
+  return ISO_DATE.format(new Date(value));
 }
 
 export function formatDateTime(value: Date | string): string {
