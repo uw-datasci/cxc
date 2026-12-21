@@ -17,12 +17,23 @@ type ApplicationEvidenceProps = {
   criterion: RubricCriterion;
   view: ReviewView;
   resume: ResumeEvidence | null;
+  resumeText?: string | null;
 };
 
-/** What one criterion reads, in the order of its `reads`. */
-export function ApplicationEvidence({ criterion, view, resume }: ApplicationEvidenceProps) {
+/**
+ * What one criterion reads, in the order of its `reads`. Practice applications have no resume
+ * file, so they pass `resumeText`.
+ */
+export function ApplicationEvidence({
+  criterion,
+  view,
+  resume,
+  resumeText,
+}: ApplicationEvidenceProps) {
   if (criterion.reads.includes("resumeKey")) {
-    return <ResumePanel applicationId={view.applicationId} resume={resume} />;
+    return (
+      <ResumePanel applicationId={view.applicationId} resume={resume} resumeText={resumeText} />
+    );
   }
 
   return (
@@ -79,18 +90,20 @@ function Fact({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-sm font-bold">{label}</h3>
-      <p className="font-mono text-sm leading-relaxed break-words">{value || "Not given"}</p>
+      <p className="font-mono text-sm leading-relaxed break-words whitespace-pre-wrap">
+        {value || "Not given"}
+      </p>
     </div>
   );
 }
 
-function ResumePanel({
-  applicationId,
-  resume,
-}: {
+type ResumePanelProps = {
   applicationId: string;
   resume: ResumeEvidence | null;
-}) {
+  resumeText?: string | null;
+};
+
+function ResumePanel({ applicationId, resume, resumeText }: ResumePanelProps) {
   const [error, setError] = useState<string | null>(null);
 
   if (!resume) {
@@ -121,7 +134,9 @@ function ResumePanel({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-2">
-        {resume.hasResume ? (
+        {resumeText ? (
+          <Fact label="Resume" value={resumeText} />
+        ) : resume.hasResume ? (
           <Button variant="outline" onClick={handleOpen}>
             Open resume
             <ArrowSquareOutIcon aria-hidden />

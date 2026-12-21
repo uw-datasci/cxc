@@ -1,5 +1,6 @@
 import "server-only";
 
+import { practiceApplications } from "@/config/practice-applications";
 import { reviewRubric, weightedScore } from "@/config/review-rubric";
 import { DELETED_ACCOUNT, MAX_CONCERN_NOTE } from "@/lib/constants/review";
 import { isUuid } from "@/lib/utils/validation";
@@ -8,6 +9,7 @@ import { peopleService } from "@/server/people/people.service";
 import {
   CONCERN_OUTCOMES,
   type ApplicantIdentity,
+  type ClaimResult,
   type ConcernCase,
   type ConcernKind,
   type ConcernOutcome,
@@ -51,9 +53,19 @@ export class ReviewService {
     this.repository = new ReviewRepository(userId);
   }
 
-  /** Holds the next application for the caller. `null` when nothing is left for them. */
-  async next(): Promise<string | null> {
-    return this.repository.claimNext(RULES, rubric.leaseMinutes);
+  /**
+   * Holds the next application for the caller; `applicationId` is `null` when nothing is left
+   * for them. Refused until they've finished the practice round, while it is required.
+   */
+  async next(): Promise<ClaimResult> {
+    const { required, round } = rubric.practice;
+    const { applicationId, practiceNeeded } = await this.repository.claimNext(
+      RULES,
+      rubric.leaseMinutes,
+      { round, ids: required ? practiceApplications.map(({ id }) => id) : [] }
+    );
+    if (practiceNeeded) return { ok: false, reason: "practice_needed" };
+    return { ok: true, applicationId };
   }
 
   async queueStatus(): Promise<QueueStatus> {

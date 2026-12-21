@@ -3,6 +3,7 @@ import { WarningIcon } from "@phosphor-icons/react";
 import { reviewRubric } from "@/config/review-rubric";
 import { REVIEWER_HIGHLIGHT_LABELS } from "@/lib/constants/review";
 import { cn } from "@/lib/utils";
+import { formatDifference, formatScore } from "@/lib/utils/score";
 import type { ReviewerHighlight, ReviewerStats, ReviewStats } from "@/types/review";
 
 const CELL = "px-2 py-3 text-right";
@@ -139,17 +140,6 @@ function Metric({
       {children}
     </td>
   );
-}
-
-function formatScore(value: number | null | undefined): string {
-  return value == null ? "–" : value.toFixed(2);
-}
-
-/** Signed difference from the team, e.g. "+0.42". */
-function formatDifference(value: number): string {
-  const rounded = Math.abs(value).toFixed(2);
-  if (rounded === "0.00") return "±0.00";
-  return `${value < 0 ? "−" : "+"}${rounded}`;
 }
 
 function formatDuration(seconds: number): string {

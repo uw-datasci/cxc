@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 
 import { ReviewForm } from "@/components/review/ReviewForm";
-import { StartReviewButton } from "@/components/review/StartReviewButton";
+import { ReviewStart } from "@/components/review/ReviewStart";
 import { StaffPageHeader } from "@/components/staff/StaffPageHeader";
 import { applicationReference } from "@/lib/constants/review";
 import { requireStaffPage } from "@/lib/staff/guard";
 import { formatTime } from "@/lib/utils/date";
+import { PracticeService } from "@/server/review/practice.service";
 import { ReviewService } from "@/server/review/review.service";
 
 export const metadata: Metadata = { title: "Review" };
@@ -16,6 +17,7 @@ export default async function ReviewPage() {
   const session = await new ReviewService(auth.userId).current();
 
   if (!session) {
+    const practice = await new PracticeService(auth.userId).progress();
     return (
       <div className="flex max-w-6xl flex-col gap-10">
         <StaffPageHeader
@@ -23,7 +25,7 @@ export default async function ReviewPage() {
           role={auth.role}
           description="You're not holding an application right now."
         />
-        <StartReviewButton />
+        <ReviewStart practice={practice} />
       </div>
     );
   }

@@ -31,7 +31,10 @@ async function request<T>(path: string, method: string, body?: unknown): Promise
   throw new ReviewApiError(message, response.status);
 }
 
-/** Holds the next application for the caller. `null` when nothing is left for them. */
+/**
+ * Holds the next application for the caller. `null` when nothing is left for them; a 409
+ * means they still have practice to finish.
+ */
 export async function claimNextApplication(): Promise<string | null> {
   const { applicationId } = await request<{ applicationId: string | null }>("next", "POST");
   return applicationId;
@@ -56,6 +59,13 @@ export async function fetchResumeUrl(applicationId: string): Promise<string> {
 }
 
 type ReviewInput = { scores: Partial<CriterionScores>; flags: ReviewFlags };
+
+export async function submitPractice(
+  practiceId: string,
+  scores: Partial<CriterionScores>
+): Promise<void> {
+  await request(`practice/${practiceId}`, "POST", { scores });
+}
 
 export async function submitReview(applicationId: string, input: ReviewInput): Promise<void> {
   await request(`${applicationId}/submit`, "POST", input);

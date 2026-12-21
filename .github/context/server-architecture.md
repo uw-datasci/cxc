@@ -480,6 +480,10 @@ application, hold length, flags) is `config/review-rubric.ts`; take the numbers 
   reads it instead of averaging reviews itself.
 - **`ReviewStatsService`** feeds the stats page with grouped rows, never whole reviews. Its
   highlight limits are `monitoring` in the rubric.
+- **Practice comes first.** Reviewers score the made-up applications in
+  `config/practice-applications.ts` before `review_claim_next()` hands them a real one.
+  `practice` in the rubric turns that off or starts everyone over. `PracticeService` keeps
+  the scores in `practice_review`; never read that table for anything about real applications.
 
 ### 4.4 Admissions
 

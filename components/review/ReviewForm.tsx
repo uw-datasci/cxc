@@ -32,8 +32,7 @@ import type {
   Score,
 } from "@/types/review";
 
-import { ApplicationEvidence } from "./ApplicationEvidence";
-import { CriterionScore } from "./CriterionScore";
+import { CriterionSections } from "./CriterionSections";
 import { ReviewFlagFields } from "./ReviewFlagFields";
 import { StartReviewButton } from "./StartReviewButton";
 
@@ -90,7 +89,11 @@ export function ReviewForm({
   }
 
   async function openNext() {
-    const nextId = await claimNextApplication();
+    const nextId = await claimNextApplication().catch((failure) => {
+      // Practice started over while they were reviewing. The review home explains it.
+      if (failure instanceof ReviewApiError && failure.status === 409) return null;
+      throw failure;
+    });
     if (!nextId) return router.push(REVIEW_ROUTES.home);
     window.scrollTo({ top: 0 });
     router.refresh();
@@ -133,34 +136,7 @@ export function ReviewForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-8">
-      {reviewRubric.criteria.map((criterion) => (
-        <section
-          key={criterion.id}
-          aria-labelledby={`criterion-${criterion.id}`}
-          className="border border-border bg-card"
-        >
-          <h2
-            id={`criterion-${criterion.id}`}
-            className="border-b border-border px-5 py-3 text-header-small font-bold uppercase"
-          >
-            {criterion.label}
-          </h2>
-          <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="p-5">
-              <ApplicationEvidence criterion={criterion} view={view} resume={resume} />
-            </div>
-            <div className="border-t border-border p-5 lg:border-t-0 lg:border-l">
-              <CriterionScore
-                criterion={criterion}
-                value={scores[criterion.id]}
-                automatic={automaticScores[criterion.id] !== undefined}
-                disabled={!resume && criterion.id === "resume"}
-                onChange={(score) => handleScore(criterion.id, score)}
-              />
-            </div>
-          </div>
-        </section>
-      ))}
+      <CriterionSections view={view} resume={resume} scores={scores} onScore={handleScore} />
 
       <ReviewFlagFields flags={flags} onChange={setFlags} />
 

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
-import { StartReviewButton } from "@/components/review/StartReviewButton";
+import { ReviewStart } from "@/components/review/ReviewStart";
 import { StaffPageHeader } from "@/components/staff/StaffPageHeader";
 import { requireStaffPage } from "@/lib/staff/guard";
+import { PracticeService } from "@/server/review/practice.service";
 import { ReviewService } from "@/server/review/review.service";
 
 export const metadata: Metadata = { title: "Applications" };
@@ -10,7 +11,11 @@ export const metadata: Metadata = { title: "Applications" };
 export default async function ApplicationsAdminPage() {
   const auth = await requireStaffPage("/admin/applications");
   const reviews = new ReviewService(auth.userId);
-  const [status, current] = await Promise.all([reviews.queueStatus(), reviews.current()]);
+  const [status, current, practice] = await Promise.all([
+    reviews.queueStatus(),
+    reviews.current(),
+    new PracticeService(auth.userId).progress(),
+  ]);
 
   const stats = [
     { label: "Submitted", value: status.submitted },
@@ -38,7 +43,7 @@ export default async function ApplicationsAdminPage() {
           </div>
         ))}
       </dl>
-      <StartReviewButton label={current ? "Continue reviewing" : "Start reviewing"} />
+      <ReviewStart holding={current !== null} practice={practice} />
     </div>
   );
 }

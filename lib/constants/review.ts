@@ -4,6 +4,7 @@ export const REVIEW_ROUTES = {
   home: "/admin/applications",
   review: "/admin/review",
   mine: "/admin/review/mine",
+  practice: "/admin/review/practice",
   concerns: "/admin/review/concerns",
 } as const;
 
@@ -43,6 +44,8 @@ export const REVIEW_COPY = {
   editsClosed: "Reviews can't be changed any more.",
   concernOutOfDate:
     "This changed while you had it open. Reload the page to see the latest concern.",
+  practiceNeeded: "Finish the practice applications first, then you can review real ones.",
+  practiceScored: "You've already scored this one. Reload the page to get the next.",
   queueEmpty: "Nothing left for you to review right now. Check back later.",
 } as const;
 
