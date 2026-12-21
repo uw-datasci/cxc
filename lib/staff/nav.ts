@@ -26,6 +26,12 @@ export const STAFF_NAV = [
     minRole: REVIEWER_MIN_ROLE,
     group: "review",
   },
+  {
+    href: "/admin/review/practice",
+    label: "Practice",
+    minRole: REVIEWER_MIN_ROLE,
+    group: "review",
+  },
   { href: "/admin/review", label: "Review", minRole: REVIEWER_MIN_ROLE, group: "review" },
   {
     href: "/admin/review/mine",

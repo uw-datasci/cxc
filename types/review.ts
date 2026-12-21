@@ -50,6 +50,7 @@ export interface ReviewRubric {
   leaseMinutes: number;
   minReviewsForAdjustment: number;
   monitoring: MonitoringThresholds;
+  practice: { required: boolean; round: number };
   flags: { champion: boolean; concern: boolean; recuse: boolean };
   editsAllowed: boolean;
 }
@@ -82,6 +83,11 @@ export interface ReviewableApplication {
   linkedin: string | null;
   hasResume: boolean;
   answers: QuestionsStep;
+}
+
+export interface PracticeApplication extends Omit<ReviewableApplication, "hasResume"> {
+  label: string;
+  resume: string | null;
 }
 
 export interface ResumeEvidence {
@@ -193,6 +199,61 @@ export interface ReviewStats {
   distribution: Record<CriterionId, Record<Score, number>>;
   olderRubricReviews: number;
 }
+
+export interface PracticeProgress {
+  done: number;
+  total: number;
+  blocksReviewing: boolean;
+}
+
+export interface PracticeSession {
+  view: ReviewView & { resume: ResumeEvidence };
+  resumeText: string | null;
+  writtenCriteria: readonly CriterionId[];
+  position: number;
+}
+
+export interface PracticeComparison {
+  practiceId: string;
+  label: string;
+  mine: number;
+  othersAverage: number | null;
+  difference: number | null;
+  farApart: boolean;
+}
+
+export interface PracticeReviewer {
+  reviewerId: string;
+  name: string;
+  done: number;
+  average: number | null;
+  difference: number | null;
+  gap: number | null;
+}
+
+export interface PracticeApplicationResult {
+  practiceId: string;
+  label: string;
+  reviews: number;
+  average: number | null;
+  lowest: number | null;
+  highest: number | null;
+  mostDisputed: CriterionId | null;
+}
+
+export interface PracticeResults {
+  total: number;
+  reviewers: PracticeReviewer[];
+  applications: PracticeApplicationResult[];
+}
+
+export type ClaimResult =
+  { ok: true; applicationId: string | null } | { ok: false; reason: "practice_needed" };
+
+export type SubmitPracticeResult =
+  | { ok: true }
+  | { ok: false; reason: "invalid_input"; message: string }
+  | { ok: false; reason: "not_found" | "already_scored" };
 
 export type SaveDraftResult =
   | { ok: true; resume: ResumeEvidence | null }

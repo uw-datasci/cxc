@@ -7,6 +7,9 @@ import type { CriterionScores, ReviewRubric } from "@/types/review";
  * Weights and level descriptions are placeholders until the CxC team settles them.
  *
  * `monitoring` sets when the stats page highlights a reviewer, once they have `minReviews`.
+ *
+ * `practice.required` keeps people from claiming real applications until they've scored the
+ * ones in config/practice-applications.ts. Raising `practice.round` starts everyone over.
  */
 export const reviewRubric = {
   version: "2027.1",
@@ -68,6 +71,7 @@ export const reviewRubric = {
     minMedianSeconds: 45,
     maxChampionShare: 0.1,
   },
+  practice: { required: true, round: 1 },
   flags: { champion: true, concern: true, recuse: true },
   editsAllowed: true,
 } as const satisfies ReviewRubric;

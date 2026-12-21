@@ -9,6 +9,11 @@ interface LeaseRow {
   draftScores: unknown;
 }
 
+interface ClaimRow {
+  applicationId: string | null;
+  practiceNeeded: boolean;
+}
+
 interface QueueStatusRow {
   submitted: number;
   complete: number;
@@ -61,11 +66,20 @@ export class ReviewRepository extends BaseRepository {
     super(userId);
   }
 
-  async claimNext({ target, gap }: ReviewRules, leaseMinutes: number): Promise<string | null> {
-    const row = await this.queryOne<{ id: string | null }>(
-      (txn) => txn`select review_claim_next(${target}, ${gap}, ${leaseMinutes}) as id`
+  /** Practice in `practice.ids` must be finished first; an empty list skips the check. */
+  async claimNext(
+    { target, gap }: ReviewRules,
+    leaseMinutes: number,
+    practice: { round: number; ids: string[] }
+  ): Promise<ClaimRow> {
+    const row = await this.queryOne<ClaimRow>(
+      (txn) => txn`
+        select application_id as "applicationId", practice_needed as "practiceNeeded"
+        from review_claim_next(
+          ${target}, ${gap}, ${leaseMinutes}, ${practice.round}, ${practice.ids}::text[]
+        )`
     );
-    return row?.id ?? null;
+    return row ?? { applicationId: null, practiceNeeded: false };
   }
 
   async queueStatus({ target, gap }: ReviewRules): Promise<QueueStatusRow | null> {
