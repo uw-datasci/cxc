@@ -2,6 +2,8 @@ import "server-only";
 
 import { reviewRubric } from "@/config/review-rubric";
 import { DELETED_ACCOUNT } from "@/lib/constants/review";
+import { toCsv } from "@/lib/utils/csv";
+import { toDateInput } from "@/lib/utils/date";
 import { isUuid } from "@/lib/utils/validation";
 import { applicationService } from "@/server/applications/applications.service";
 import { peopleService } from "@/server/people/people.service";
@@ -13,13 +15,19 @@ import type {
   OfferRoundDetail,
   OfferRoundSummary,
   Ranking,
+  RankingExport,
   ScoreMode,
   SetOverrideResult,
   UpdateRoundResult,
 } from "@/types/admissions";
 
 import { AdmissionsRepository, type RoundRow } from "./admissions.repository";
-import { overrideStatus, parseOverride, parseRoundSettings } from "./admissions.rules";
+import {
+  overrideStatus,
+  parseOverride,
+  parseRoundSettings,
+  rankingCsvRows,
+} from "./admissions.rules";
 
 const PAGE_SIZE = 100;
 
@@ -50,6 +58,40 @@ export class AdmissionsService {
       ...counts,
       page,
       pages: Math.max(1, Math.ceil(counts.total / PAGE_SIZE)),
+    };
+  }
+
+  /**
+   * The whole ranking as a CSV, with emails and the draft round. Superadmins only, which the
+   * route enforces: organizers can read the same rows on the page, but not take them away.
+   */
+  async exportRanking(scoreMode: ScoreMode): Promise<RankingExport> {
+    const [rows, draft] = await Promise.all([
+      this.repository.findAllRanked(scoreMode),
+      this.repository.findDraftPlaces(),
+    ]);
+    const applicants = await applicationService.getApplicantNames(
+      this.userId,
+      rows.map(({ applicationId }) => applicationId)
+    );
+    const people = await peopleService.namesFor(
+      this.userId,
+      [...applicants.values()].map(({ userId }) => userId)
+    );
+
+    const exported = rows.map((row) => {
+      const applicant = applicants.get(row.applicationId);
+      return {
+        ...row,
+        name: applicant?.name || null,
+        email: (applicant && people.get(applicant.userId)?.email) ?? null,
+        university: applicant?.university ?? null,
+        draftRound: draft?.places.get(row.applicationId) ?? null,
+      };
+    });
+    return {
+      filename: `cxc-ranking-${scoreMode}-${toDateInput(new Date())}.csv`,
+      csv: toCsv(rankingCsvRows(exported, draft?.number ?? null)),
     };
   }
 

@@ -90,6 +90,22 @@ export type UpdateRoundResult =
   | { ok: false; reason: "invalid_input"; message: string }
   | { ok: false; reason: "not_found" };
 
+export interface DraftRoundPlace {
+  override: OverrideAction | null;
+  picked: boolean;
+}
+
+export interface ExportedApplicant extends Omit<RankedApplicant, "name"> {
+  name: string | null;
+  email: string | null;
+  draftRound: DraftRoundPlace | null;
+}
+
+export interface RankingExport {
+  filename: string;
+  csv: string;
+}
+
 export type SetOverrideResult =
   | { ok: true }
   | { ok: false; reason: "invalid_input"; message: string }

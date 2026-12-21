@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { ApplicantTable } from "@/components/admissions/ApplicantTable";
 import { RoundSettingsForm } from "@/components/admissions/RoundSettingsForm";
 import { StaffPageHeader } from "@/components/staff/StaffPageHeader";
 import { Button } from "@/components/ui/button";
 import { roleAtLeast } from "@/lib/auth/roles";
-import { ADMISSIONS_HOME, roundPath, SCORE_MODE_LABELS } from "@/lib/constants/admissions";
+import {
+  ADMISSIONS_HOME,
+  rankingCsvPath,
+  roundPath,
+  SCORE_MODE_LABELS,
+} from "@/lib/constants/admissions";
 import { requireStaffPage } from "@/lib/staff/guard";
 import { formatDate } from "@/lib/utils/date";
 import { textParam } from "@/lib/utils/search-params";
@@ -27,6 +33,7 @@ export default async function AdmissionsPage({ searchParams }: PageProps<"/admin
   const scoreMode: ScoreMode = textParam(params.score) === "raw" ? "raw" : "adjusted";
   const page = Math.min(Math.max(1, Math.trunc(Number(textParam(params.page))) || 1), 10_000);
 
+  const isSuperadmin = roleAtLeast(auth.role, "superadmin");
   const admissions = new AdmissionsService(auth.userId);
   const [rounds, ranking] = await Promise.all([
     admissions.listRounds(),
@@ -41,8 +48,8 @@ export default async function AdmissionsPage({ searchParams }: PageProps<"/admin
         role={auth.role}
         description="Every fully reviewed application, best first, and the round of offers you're putting together. Unlike in review, names show here."
       />
-      <OfferRounds rounds={rounds} canEdit={roleAtLeast(auth.role, "superadmin")} />
-      <RankingSection ranking={ranking} />
+      <OfferRounds rounds={rounds} canEdit={isSuperadmin} />
+      <RankingSection ranking={ranking} canExport={isSuperadmin} />
     </div>
   );
 }
@@ -86,7 +93,7 @@ function OfferRounds({ rounds, canEdit }: { rounds: OfferRoundSummary[]; canEdit
   );
 }
 
-function RankingSection({ ranking }: { ranking: Ranking }) {
+function RankingSection({ ranking, canExport }: { ranking: Ranking; canExport: boolean }) {
   const { applicants, scoreMode, total, stillInReview, page, pages } = ranking;
 
   return (
@@ -95,24 +102,41 @@ function RankingSection({ ranking }: { ranking: Ranking }) {
         <h2 id="ranking" className="text-header-small font-bold uppercase">
           Ranking ({total})
         </h2>
-        <nav aria-label="Rank by" className="flex gap-2">
-          {SCORE_MODES.map((mode) => (
-            <Button
-              key={mode}
-              asChild
-              size="sm"
-              variant={mode === scoreMode ? "default" : "outline"}
-            >
-              <Link
-                href={rankingHref(mode)}
-                aria-current={mode === scoreMode ? "true" : undefined}
+        <div className="flex flex-wrap gap-2">
+          <nav aria-label="Rank by" className="flex gap-2">
+            {SCORE_MODES.map((mode) => (
+              <Button
+                key={mode}
+                asChild
+                size="sm"
+                variant={mode === scoreMode ? "default" : "outline"}
               >
-                {SCORE_MODE_LABELS[mode]}
-              </Link>
+                <Link
+                  href={rankingHref(mode)}
+                  aria-current={mode === scoreMode ? "true" : undefined}
+                >
+                  {SCORE_MODE_LABELS[mode]}
+                </Link>
+              </Button>
+            ))}
+          </nav>
+          {canExport && total > 0 ? (
+            <Button asChild size="sm" variant="outline">
+              <a href={rankingCsvPath(scoreMode)} download>
+                <DownloadSimpleIcon aria-hidden />
+                Download CSV
+              </a>
             </Button>
-          ))}
-        </nav>
+          ) : null}
+        </div>
       </div>
+      {canExport && total > 0 ? (
+        <p className="max-w-prose font-mono text-sm leading-relaxed">
+          The CSV has all {total} fully reviewed applications, ranked by{" "}
+          {SCORE_MODE_LABELS[scoreMode].toLowerCase()}. It includes emails, so keep it within
+          the team.
+        </p>
+      ) : null}
       {stillInReview > 0 ? (
         <p className="font-mono text-sm">
           {stillInReview} {stillInReview === 1 ? "application is" : "applications are"} still

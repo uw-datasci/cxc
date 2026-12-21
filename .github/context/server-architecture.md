@@ -500,6 +500,8 @@ nothing decides or sends anything yet.
 - **Names show here, unlike in review.** `getApplication()` returns nothing until an
   application is fully reviewed, so nobody reads other scores before giving their own.
 - **Organizers set the number of offers.** Never suggest or calculate it.
+- **Only superadmins download the ranking CSV** (`exportRanking()`, guarded by the route). It has
+  names, emails and the draft round, but never answers, resume links or reviewer names.
 
 ---
 

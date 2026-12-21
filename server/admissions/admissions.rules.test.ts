@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { MAX_OVERRIDE_REASON, MAX_ROUND_SIZE } from "@/lib/constants/admissions";
+import {
+  DRAFT_ROUND_LABELS,
+  MAX_OVERRIDE_REASON,
+  MAX_ROUND_SIZE,
+  RANKING_CSV_HEADERS,
+} from "@/lib/constants/admissions";
+import type { ExportedApplicant } from "@/types/admissions";
 
-import { overrideStatus, parseOverride, parseRoundSettings } from "./admissions.rules";
+import {
+  draftRoundLabel,
+  overrideStatus,
+  parseOverride,
+  parseRoundSettings,
+  rankingCsvRows,
+} from "./admissions.rules";
 
 const NOW = new Date("2027-01-10T17:00:00Z");
 const settings = { size: 200, rsvpDate: "2027-01-20", scoreMode: "adjusted" };
@@ -80,5 +92,59 @@ describe("overrideStatus", () => {
     expect(overrideStatus({ ...include, action: "exclude", concernOpen: true })).toBe(
       "applied"
     );
+  });
+});
+
+describe("draftRoundLabel", () => {
+  it("names every place in the draft round", () => {
+    expect(draftRoundLabel({ override: null, picked: true })).toBe(DRAFT_ROUND_LABELS.picked);
+    expect(draftRoundLabel({ override: "include", picked: true })).toBe(
+      DRAFT_ROUND_LABELS.pickedIncluded
+    );
+    expect(draftRoundLabel({ override: "include", picked: false })).toBe(
+      DRAFT_ROUND_LABELS.includedNotPicked
+    );
+    expect(draftRoundLabel({ override: "exclude", picked: false })).toBe(
+      DRAFT_ROUND_LABELS.excluded
+    );
+    expect(draftRoundLabel({ override: null, picked: false })).toBeNull();
+  });
+});
+
+describe("rankingCsvRows", () => {
+  const applicant: ExportedApplicant = {
+    applicationId: "00000000-0000-4000-8000-000000000001",
+    rank: 1,
+    name: "Ada Lovelace",
+    email: "ada@example.com",
+    university: null,
+    adjusted: 4.256,
+    raw: 3.999,
+    reviewCount: 2,
+    champions: 1,
+    concernOpen: true,
+    draftRound: { override: "include", picked: true },
+  };
+
+  it("leaves the draft column out when there's no draft", () => {
+    expect(rankingCsvRows([applicant], null)).toEqual([
+      [...RANKING_CSV_HEADERS],
+      [1, "Ada Lovelace", "ada@example.com", null, 4.26, 4, 2, 1, "Yes"],
+    ]);
+  });
+
+  it("adds the draft column, blank for people it doesn't touch", () => {
+    const untouched = { ...applicant, rank: 2, concernOpen: false, draftRound: null };
+    const rows = rankingCsvRows([applicant, untouched], 3);
+    expect(rows[0]!.at(-1)).toBe("Draft round 3");
+    expect(rows[1]!.at(-1)).toBe(DRAFT_ROUND_LABELS.pickedIncluded);
+    expect(rows[2]!.slice(-2)).toEqual([null, null]);
+  });
+
+  it("never has more columns than headers", () => {
+    for (const draft of [null, 1]) {
+      const [header, ...rows] = rankingCsvRows([applicant], draft);
+      for (const row of rows) expect(row).toHaveLength(header!.length);
+    }
   });
 });
