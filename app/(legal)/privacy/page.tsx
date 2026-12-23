@@ -39,9 +39,10 @@ export default function PrivacyPage() {
             your Google or GitHub sign-in.
           </li>
           <li>
-            <strong>Application:</strong> university, program, level of study, age, dietary
-            restrictions, T-shirt size, hackathon experience, skills, Discord and GitHub
-            usernames, your resume, and your answers to the application questions.
+            <strong>Application:</strong> phone number, country of residence, university,
+            program, level of study, age, dietary restrictions, T-shirt size, hackathon
+            experience, skills, Discord and GitHub usernames, your resume, and your answers to
+            the application questions.
           </li>
           <li>
             <strong>Optional details:</strong> preferred name, ethnicity, gender, LinkedIn, and
@@ -65,7 +66,10 @@ export default function PrivacyPage() {
             To run the event: check-in, food planning, T-shirts, team formation, judging, and
             prizes.
           </li>
-          <li>To email you about your application and the event.</li>
+          <li>
+            To email you about your application and the event, and to call or text you during
+            the event if we need to reach you urgently.
+          </li>
           <li>
             To understand who CxC reaches, using demographic answers in aggregate only, never to
             decide on an individual application.

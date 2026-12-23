@@ -1,3 +1,4 @@
+import { COUNTRIES } from "@/lib/constants/countries";
 import {
   AGE_MAX,
   AGE_MIN,
@@ -7,6 +8,8 @@ import {
   SKILLS,
   countCharacters,
   isValidAge,
+  isValidPhone,
+  PHONE_CHARACTERS,
   type Application,
   type ApplicationAgreements,
   type ApplicationStep,
@@ -45,6 +48,8 @@ const PARSERS: { [S in ApplicationStep]: (input: Input) => StepValues[S] } = {
     }
 
     return {
+      phone: optionalPhone(input, "phone"),
+      country: optionalChoice(input, "country", COUNTRIES),
       university: optionalText(input, "university"),
       program: optionalText(input, "program"),
       yearOfStudy: optionalText(input, "yearOfStudy"),
@@ -120,6 +125,9 @@ export function missingRequiredFields(app: Application): string[] {
     "profile.firstName": profile.firstName,
     "profile.lastName": profile.lastName,
     // "Other" without saying what it is (see joinChoices) is not an answer yet.
+    // A partial number saved as a draft is not an answer yet.
+    "personal.phone": personal.phone && isValidPhone(personal.phone) ? personal.phone : null,
+    "personal.country": personal.country,
     "personal.university": hasUnfinishedOther(personal.university) ? null : personal.university,
     "personal.program": personal.program,
     "personal.yearOfStudy": personal.yearOfStudy,
@@ -163,6 +171,22 @@ function optionalBoolean(input: Input, key: string): boolean {
   const value = input[key];
   if (value === undefined || value === null) return false;
   if (typeof value !== "boolean") throw new FieldError(`${key} must be true or false.`);
+  return value;
+}
+
+/** A phone number typed with {@link PHONE_CHARACTERS} only; may be partial in a draft. */
+function optionalPhone(input: Input, key: string): string | null {
+  const phone = optionalText(input, key);
+  if (phone && !PHONE_CHARACTERS.test(phone)) {
+    throw new FieldError(`${key} may only contain digits, spaces, and + ( ) . -`);
+  }
+  return phone;
+}
+
+/** One of `options`, or `null` when absent or blank. */
+function optionalChoice(input: Input, key: string, options: readonly string[]): string | null {
+  const value = optionalText(input, key);
+  if (value && !options.includes(value)) throw new FieldError(`${key} is not a listed option.`);
   return value;
 }
 

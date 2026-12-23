@@ -29,15 +29,19 @@ import {
   TSHIRT_SIZE_OPTIONS,
   YEAR_OPTIONS,
 } from "@/lib/constants/application-form";
+import { COUNTRIES, HOST_COUNTRY } from "@/lib/constants/countries";
 import { useStepDraft, type DraftSaveStatus } from "@/lib/hooks/useStepDraft";
 import { cn } from "@/lib/utils";
 import {
   AGE_MAX,
   AGE_MIN,
   isValidAge,
+  isValidPhone,
   joinChoices,
   maxOtherDetailLength,
   OTHER_OPTION,
+  PHONE_MAX_DIGITS,
+  PHONE_MIN_DIGITS,
   splitChoices,
   type PersonalStep,
   type ProfileStep,
@@ -45,6 +49,11 @@ import {
 } from "@/types/application";
 
 const FORM_ID = "personal-details-form";
+/** Every country, with the host country first (shown before the applicant types). */
+const COUNTRY_OPTIONS = [
+  HOST_COUNTRY,
+  ...COUNTRIES.filter((country) => country !== HOST_COUNTRY),
+];
 /** Focus target for the resume field, whose input id is generated inside ResumeUpload. */
 const RESUME_ANCHOR_ID = "resume";
 
@@ -88,6 +97,8 @@ const NAME_FIELDS: {
 
 /** Required fields in on-screen order, with the message shown when one is blank. */
 const REQUIRED: [Exclude<keyof PersonalValues, "resumeSponsorConsent">, string][] = [
+  ["phone", "Enter your phone number."],
+  ["country", "Choose your country of residence."],
   ["university", "Enter your university."],
   ["program", "Enter your program."],
   ["yearOfStudy", "Choose your level of study."],
@@ -111,6 +122,8 @@ function toNames(profile: ProfileStep | null): NameValues {
 
 function toValues(personal: PersonalStep | null): PersonalValues {
   return {
+    phone: personal?.phone ?? "",
+    country: personal?.country ?? "",
     // The dropdown choice only; an "Other" detail lives in its own state (see the form).
     university: splitChoices(personal?.university ?? null).choices[0] ?? "",
     program: personal?.program ?? "",
@@ -146,6 +159,9 @@ function validate(
     const value = values[field];
     const blank = typeof value === "string" ? value.trim() === "" : value.length === 0;
     if (blank) errors[field] = message;
+    if (field === "phone" && !blank && !isValidPhone(values.phone)) {
+      errors.phone = `Enter a phone number with ${PHONE_MIN_DIGITS} to ${PHONE_MAX_DIGITS} digits, including the country code.`;
+    }
     if (field === "age" && !blank && !isValidAge(Number(values.age))) {
       errors.age = `Enter an age from ${AGE_MIN} to ${AGE_MAX}.`;
     }
@@ -345,6 +361,26 @@ export function PersonalDetailsForm({
                 onChange={(event) => updateName(field, event.target.value)}
               />
             ))}
+            <PortalTextField
+              {...text("phone")}
+              label="Phone number"
+              required
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              // Only characters a phone number is written with; digits are counted on Continue.
+              onChange={(event) =>
+                update("phone", event.target.value.replace(/[^\d\s()+.-]/g, ""))
+              }
+            />
+            <PortalComboboxField
+              {...select("country")}
+              label="Country of residence"
+              required
+              options={COUNTRIES}
+              featured={COUNTRY_OPTIONS}
+              startIcon={<MagnifyingGlassIcon />}
+            />
           </div>
         </FieldGroup>
 

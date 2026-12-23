@@ -160,6 +160,8 @@ export const APPLICATION_QUESTIONS: readonly {
 export const REQUIRED_FIELD_LABELS: Record<string, string> = {
   "profile.firstName": "First name",
   "profile.lastName": "Last name",
+  "personal.phone": "Phone number",
+  "personal.country": "Country of residence",
   "personal.university": "University",
   "personal.program": "Program",
   "personal.yearOfStudy": "Level of study",

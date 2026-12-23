@@ -19,6 +19,8 @@ export function toApplication(row: ApplicationRow): Application {
       preferredName: row.preferred_name,
     },
     personal: {
+      phone: row.phone,
+      country: row.country,
       university: row.university,
       program: row.program,
       yearOfStudy: row.year_of_study,

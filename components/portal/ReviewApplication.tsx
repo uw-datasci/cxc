@@ -208,6 +208,12 @@ export function ReviewApplication({
     { label: "Last name", value: profile.lastName, requiredKey: "profile.lastName" },
     { label: "Preferred name", value: profile.preferredName },
     { label: "Email", value: email },
+    { label: "Phone number", value: personal.phone, requiredKey: "personal.phone" },
+    {
+      label: "Country of residence",
+      value: personal.country,
+      requiredKey: "personal.country",
+    },
     { label: "University", value: personal.university, requiredKey: "personal.university" },
     { label: "Program", value: personal.program, requiredKey: "personal.program" },
     {

@@ -54,6 +54,8 @@ export class ApplicationsRepository extends BaseRepository {
     return this.queryOne<ApplicationRow>(
       (txn) => txn`
         update application set
+          phone                  = ${step.phone},
+          country                = ${step.country},
           university             = ${step.university},
           program                = ${step.program},
           year_of_study          = ${step.yearOfStudy},

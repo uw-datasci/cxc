@@ -91,6 +91,23 @@ export function isValidAge(age: number): boolean {
   return Number.isInteger(age) && age >= AGE_MIN && age <= AGE_MAX;
 }
 
+/** Characters a phone number may be typed with: digits, spaces, and + ( ) . - */
+export const PHONE_CHARACTERS = /^[\d\s()+.-]*$/;
+export const PHONE_MIN_DIGITS = 7;
+export const PHONE_MAX_DIGITS = 15;
+
+/**
+ * Whether `phone` looks like a full phone number: only {@link PHONE_CHARACTERS}, with
+ * {@link PHONE_MIN_DIGITS}–{@link PHONE_MAX_DIGITS} digits (E.164 allows at most 15).
+ * Drafts may hold a partial number; this is checked on Continue and at submit.
+ */
+export function isValidPhone(phone: string): boolean {
+  const digits = phone.replace(/\D/g, "").length;
+  return (
+    PHONE_CHARACTERS.test(phone) && digits >= PHONE_MIN_DIGITS && digits <= PHONE_MAX_DIGITS
+  );
+}
+
 export type ApplicationStatus = "draft" | "submitted";
 
 export interface ProfileStep {
@@ -100,6 +117,8 @@ export interface ProfileStep {
 }
 
 export interface PersonalStep {
+  phone: string | null;
+  country: string | null;
   university: string | null;
   program: string | null;
   yearOfStudy: string | null;

@@ -14,6 +14,8 @@ export interface ApplicationRow {
   first_name: string | null;
   last_name: string | null;
   preferred_name: string | null;
+  phone: string | null;
+  country: string | null;
   university: string | null;
   program: string | null;
   year_of_study: string | null;
