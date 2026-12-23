@@ -32,32 +32,54 @@ export function countCharacters(text: string): number {
   return [...text.trim()].length;
 }
 
-/** The dietary option that needs a free-text detail. */
-export const DIETARY_OTHER = "Other";
-const DIETARY_OTHER_PREFIX = `${DIETARY_OTHER}: `;
+/** The option that asks the applicant to say what they mean (dietary restrictions, university). */
+export const OTHER_OPTION = "Other";
+const OTHER_PREFIX = `${OTHER_OPTION}: `;
+const CHOICE_SEPARATOR = "; ";
 
 /**
- * Dietary restrictions are stored in one column: a listed option ("Vegan"), or
- * "Other: <detail>" when the applicant picked Other and said what it is. A bare "Other"
- * is an unfinished draft. Used by the form (both directions) and the submit check.
+ * Stores one or more choices in a single text column: listed options joined by "; ", with
+ * "Other: <detail>" last when Other is picked and explained. A bare "Other" is an unfinished
+ * draft (see {@link hasUnfinishedOther}). Used by the form (both directions) and the submit check.
  */
-export function joinDietary(choice: string, detail: string): string {
-  if (choice !== DIETARY_OTHER) return choice;
-  const trimmed = detail.trim();
-  return trimmed ? `${DIETARY_OTHER_PREFIX}${trimmed}` : DIETARY_OTHER;
-}
-
-/** Inverse of {@link joinDietary}: the dropdown choice and the "Other" detail. */
-export function splitDietary(stored: string | null): { choice: string; detail: string } {
-  if (stored?.startsWith(DIETARY_OTHER_PREFIX)) {
-    return { choice: DIETARY_OTHER, detail: stored.slice(DIETARY_OTHER_PREFIX.length) };
+export function joinChoices(choices: readonly string[], detail: string): string {
+  const listed = choices.filter((choice) => choice !== OTHER_OPTION);
+  if (choices.includes(OTHER_OPTION)) {
+    const trimmed = detail.trim();
+    listed.push(trimmed ? `${OTHER_PREFIX}${trimmed}` : OTHER_OPTION);
   }
-  return { choice: stored ?? "", detail: "" };
+  return listed.join(CHOICE_SEPARATOR);
 }
 
-/** Longest "Other" detail that still fits the column's short-text cap once prefixed. */
-export function maxDietaryDetailLength(maxStoredLength: number): number {
-  return maxStoredLength - DIETARY_OTHER_PREFIX.length;
+/** Inverse of {@link joinChoices}: the picked options and the "Other" detail. */
+export function splitChoices(stored: string | null): { choices: string[]; detail: string } {
+  if (!stored) return { choices: [], detail: "" };
+  const at = stored.indexOf(OTHER_PREFIX);
+  const startsEntry = at === 0 || (at > 0 && stored.slice(at - 2, at) === CHOICE_SEPARATOR);
+  if (!startsEntry) return { choices: stored.split(CHOICE_SEPARATOR), detail: "" };
+  const head = at === 0 ? "" : stored.slice(0, at - CHOICE_SEPARATOR.length);
+  return {
+    choices: [...(head ? head.split(CHOICE_SEPARATOR) : []), OTHER_OPTION],
+    detail: stored.slice(at + OTHER_PREFIX.length),
+  };
+}
+
+/** Whether Other was picked without saying what it is. */
+export function hasUnfinishedOther(stored: string | null): boolean {
+  const { choices, detail } = splitChoices(stored);
+  return choices.includes(OTHER_OPTION) && !detail.trim();
+}
+
+/** Longest "Other" detail that still fits the column's short-text cap next to `choices`. */
+export function maxOtherDetailLength(
+  maxStoredLength: number,
+  choices: readonly string[]
+): number {
+  const listed = choices.filter((choice) => choice !== OTHER_OPTION);
+  const used = listed.length
+    ? listed.join(CHOICE_SEPARATOR).length + CHOICE_SEPARATOR.length
+    : 0;
+  return maxStoredLength - used - OTHER_PREFIX.length;
 }
 
 /** Accepted ages: a sanity range, not an eligibility rule. Keep in sync with the DB CHECK. */

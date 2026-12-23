@@ -32,8 +32,8 @@ export const MAX_SHORT_LENGTH = 200;
 /** Server-side cap on an answer's characters (`MAX_ANSWER_CHARS` in applications.validation). */
 export const MAX_ANSWER_CHARS = 4000;
 
-/** Suggestions for the University field; any other school can still be typed in. */
-export const UNIVERSITY_SUGGESTIONS = [
+/** Schools shown first, before the applicant types; the full MLH list is `schools.json`. */
+export const FEATURED_UNIVERSITIES = [
   "University of Waterloo",
   "Wilfrid Laurier University",
   "University of Toronto",

@@ -5,6 +5,7 @@ import { Popover as PopoverPrimitive } from "radix-ui";
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
@@ -20,20 +21,27 @@ type PortalComboboxFieldProps = Omit<
 > & {
   value: string;
   onValueChange: (value: string) => void;
-  suggestions: readonly string[];
+  options: readonly string[];
+  featured?: readonly string[];
+  pinnedOption?: string;
 };
 
+const MAX_MATCHES = 50;
+
 /**
- * Free-text field with a suggestion list (e.g. "University"): the input is a
- * {@link PortalTextField}, and the list is styled like {@link PortalSelectField}'s menu so
- * both dropdowns look the same. Typing filters the suggestions, and any other value can still
- * be typed in. Follows the ARIA combobox pattern: arrows move the highlight, Enter picks it,
- * Escape closes the list.
+ * Searchable pick-from-list field (e.g. "University"): the input is a {@link PortalTextField},
+ * and the list is styled like {@link PortalSelectField}'s menu so both dropdowns look the
+ * same. Typing filters `options` (at most {@link MAX_MATCHES} shown); with nothing typed the
+ * `featured` options show instead. `pinnedOption` (e.g. "Other") is always the last entry.
+ * The value only changes when an entry is picked, and leaving the field restores it. Follows
+ * the ARIA combobox pattern: arrows move the highlight, Enter picks it, Escape closes the list.
  */
 export function PortalComboboxField({
   value,
   onValueChange,
-  suggestions,
+  options,
+  featured = [],
+  pinnedOption,
   disabled,
   ...props
 }: PortalComboboxFieldProps) {
@@ -41,14 +49,19 @@ export function PortalComboboxField({
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
+  const [query, setQuery] = useState<string | null>(null);
 
-  const query = value.trim().toLowerCase();
-  // Once a suggestion is picked, show the whole list again so it's easy to switch.
-  const picked = suggestions.some((suggestion) => suggestion.toLowerCase() === query);
-  const matches =
-    query && !picked
-      ? suggestions.filter((suggestion) => suggestion.toLowerCase().includes(query))
-      : suggestions;
+  const needle = query?.trim().toLowerCase() ?? "";
+  const found = useMemo(() => {
+    if (!needle) return featured;
+    const hits: string[] = [];
+    for (const option of options) {
+      if (option.toLowerCase().includes(needle)) hits.push(option);
+      if (hits.length === MAX_MATCHES) break;
+    }
+    return hits;
+  }, [needle, options, featured]);
+  const matches = pinnedOption ? [...found, pinnedOption] : found;
   const expanded = open && !disabled && matches.length > 0;
   const optionId = (index: number) => `${listId}-${index}`;
 
@@ -67,6 +80,7 @@ export function PortalComboboxField({
 
   function choose(suggestion: string) {
     onValueChange(suggestion);
+    setQuery(null);
     setOpen(false);
     setHighlighted(-1);
   }
@@ -104,7 +118,7 @@ export function PortalComboboxField({
       <PortalTextField
         {...props}
         ref={inputRef}
-        value={value}
+        value={query ?? value}
         disabled={disabled}
         role="combobox"
         aria-autocomplete="list"
@@ -113,12 +127,15 @@ export function PortalComboboxField({
         aria-activedescendant={expanded && highlighted >= 0 ? optionId(highlighted) : undefined}
         autoComplete="off"
         onChange={(event) => {
-          onValueChange(event.target.value);
+          setQuery(event.target.value);
           show();
         }}
         onFocus={show}
         onClick={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onBlur={() => {
+          setOpen(false);
+          setQuery(null);
+        }}
         onKeyDown={onKeyDown}
       />
       <PopoverPrimitive.Portal>

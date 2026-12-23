@@ -2,12 +2,13 @@
 
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 
 import { ApplicationStep } from "@/components/portal/ApplicationStep";
 import { DraftStatus } from "@/components/portal/DraftStatus";
 import { PortalCheckboxGroup } from "@/components/portal/PortalCheckboxGroup";
 import { PortalComboboxField } from "@/components/portal/PortalComboboxField";
+import { PortalMultiSelectField } from "@/components/portal/PortalMultiSelectField";
 import { PortalSelectField } from "@/components/portal/PortalSelectField";
 import { PortalTextField } from "@/components/portal/PortalTextField";
 import { ResumeUpload } from "@/components/portal/ResumeUpload";
@@ -17,6 +18,7 @@ import { authClient } from "@/lib/auth/client";
 import {
   APPLICATION_ROUTES,
   DIETARY_OPTIONS,
+  FEATURED_UNIVERSITIES,
   ETHNICITY_OPTIONS,
   GENDER_OPTIONS,
   HACKATHON_EXPERIENCE_LABELS,
@@ -24,7 +26,6 @@ import {
   MAX_SHORT_LENGTH,
   SKILL_LABELS,
   TSHIRT_SIZE_OPTIONS,
-  UNIVERSITY_SUGGESTIONS,
   YEAR_OPTIONS,
 } from "@/lib/constants/application-form";
 import { useStepDraft, type DraftSaveStatus } from "@/lib/hooks/useStepDraft";
@@ -32,12 +33,11 @@ import { cn } from "@/lib/utils";
 import {
   AGE_MAX,
   AGE_MIN,
-  DIETARY_OTHER,
   isValidAge,
-  joinDietary,
-  maxDietaryDetailLength,
-  splitDietary,
-  type HackathonExperience,
+  joinChoices,
+  maxOtherDetailLength,
+  OTHER_OPTION,
+  splitChoices,
   type PersonalStep,
   type ProfileStep,
   type Skill,
@@ -52,16 +52,20 @@ const RESUME_ANCHOR_ID = "resume";
  * Age is edited as text too and sent as a number (see `draft` in the form).
  */
 type PersonalValues = {
-  [K in keyof Omit<PersonalStep, "resumeKey">]: PersonalStep[K] extends string | number | null
+  [K in keyof Omit<PersonalStep, "resumeKey" | "dietaryRestrictions">]: PersonalStep[K] extends
+    string | number | null
     ? string
     : PersonalStep[K];
-};
+} & { dietaryRestrictions: string[] };
 type TextField = {
   [K in keyof PersonalValues]: PersonalValues[K] extends string ? K : never;
 }[keyof PersonalValues];
 type NameValues = { [K in keyof ProfileStep]: string };
 type FieldErrors = Partial<
-  Record<keyof PersonalValues | keyof NameValues | "dietaryOther" | "resume", string>
+  Record<
+    keyof PersonalValues | keyof NameValues | "universityOther" | "dietaryOther" | "resume",
+    string
+  >
 >;
 
 /** The names fields, as in the old sign-up form. */
@@ -106,13 +110,13 @@ function toNames(profile: ProfileStep | null): NameValues {
 
 function toValues(personal: PersonalStep | null): PersonalValues {
   return {
-    university: personal?.university ?? "",
+    // The dropdown choice only; an "Other" detail lives in its own state (see the form).
+    university: splitChoices(personal?.university ?? null).choices[0] ?? "",
     program: personal?.program ?? "",
     yearOfStudy: personal?.yearOfStudy ?? "",
     age: personal?.age == null ? "" : String(personal.age),
     ethnicity: personal?.ethnicity ?? "",
-    // The dropdown choice only; an "Other" detail lives in its own state (see the form).
-    dietaryRestrictions: splitDietary(personal?.dietaryRestrictions ?? null).choice,
+    dietaryRestrictions: splitChoices(personal?.dietaryRestrictions ?? null).choices,
     gender: personal?.gender ?? "",
     tshirtSize: personal?.tshirtSize ?? "",
     hackathonExperience: personal?.hackathonExperience ?? [],
@@ -128,6 +132,7 @@ function toValues(personal: PersonalStep | null): PersonalValues {
 function validate(
   names: NameValues,
   values: PersonalValues,
+  universityOther: string,
   dietaryOther: string,
   resumeKey: string | null
 ): FieldErrors {
@@ -143,8 +148,15 @@ function validate(
       errors.age = `Enter an age from ${AGE_MIN} to ${AGE_MAX}.`;
     }
     if (
+      field === "university" &&
+      values.university === OTHER_OPTION &&
+      !universityOther.trim()
+    ) {
+      errors.universityOther = "Tell us your university.";
+    }
+    if (
       field === "dietaryRestrictions" &&
-      values.dietaryRestrictions === DIETARY_OTHER &&
+      values.dietaryRestrictions.includes(OTHER_OPTION) &&
       !dietaryOther.trim()
     ) {
       errors.dietaryOther = "Tell us your dietary restriction.";
@@ -154,13 +166,10 @@ function validate(
   return errors;
 }
 
-/** "None" can't be combined with a role (the server rejects it), so each clears the other. */
-function nextExperience(
-  previous: HackathonExperience[],
-  next: HackathonExperience[]
-): HackathonExperience[] {
-  if (next.includes("none") && !previous.includes("none")) return ["none"];
-  return next.length > 1 ? next.filter((option) => option !== "none") : next;
+/** "None" can't be combined with another option, so picking either clears the other. */
+function withoutConflictingNone<T extends string>(previous: T[], next: T[], none: T): T[] {
+  if (next.includes(none) && !previous.includes(none)) return [none];
+  return next.length > 1 ? next.filter((option) => option !== none) : next;
 }
 
 /** One line for two autosaving drafts: busy or failing if either is, else saved if either is. */
@@ -194,16 +203,25 @@ export function PersonalDetailsForm({
   const [names, setNames] = useState(() => toNames(initialProfile));
   const [values, setValues] = useState(() => toValues(initial));
   // Kept apart from `values` so typing isn't trimmed mid-word; joined into the saved value.
-  const [dietaryOther, setDietaryOther] = useState(
-    () => splitDietary(initial?.dietaryRestrictions ?? null).detail
+  const [universityOther, setUniversityOther] = useState(
+    () => splitChoices(initial?.university ?? null).detail
   );
+  const [dietaryOther, setDietaryOther] = useState(
+    () => splitChoices(initial?.dietaryRestrictions ?? null).detail
+  );
+  const [schools, setSchools] = useState<readonly string[]>([]);
+  // The MLH list is large, so it loads after the form appears instead of with the page.
+  useEffect(() => {
+    void import("@/lib/constants/schools.json").then((module) => setSchools(module.default));
+  }, []);
   const draft = useMemo(
     () => ({
       ...values,
       age: values.age === "" ? null : Number(values.age),
-      dietaryRestrictions: joinDietary(values.dietaryRestrictions, dietaryOther),
+      university: joinChoices(values.university ? [values.university] : [], universityOther),
+      dietaryRestrictions: joinChoices(values.dietaryRestrictions, dietaryOther),
     }),
-    [values, dietaryOther]
+    [values, universityOther, dietaryOther]
   );
   // The server refuses an age out of range, so one isn't autosaved; Continue flags it.
   const ageSavable = draft.age === null || isValidAge(draft.age);
@@ -261,7 +279,7 @@ export function PersonalDetailsForm({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const invalid = validate(names, values, dietaryOther, resumeKey);
+    const invalid = validate(names, values, universityOther, dietaryOther, resumeKey);
     setErrors(invalid);
     const firstInvalid = Object.keys(invalid)[0];
     if (firstInvalid) {
@@ -334,10 +352,27 @@ export function PersonalDetailsForm({
               {...select("university")}
               label="University"
               required
-              maxLength={MAX_SHORT_LENGTH}
-              suggestions={UNIVERSITY_SUGGESTIONS}
+              options={schools}
+              featured={FEATURED_UNIVERSITIES}
+              pinnedOption={OTHER_OPTION}
               startIcon={<MagnifyingGlassIcon />}
             />
+            {values.university === OTHER_OPTION && (
+              <PortalTextField
+                id="universityOther"
+                label="Please specify your university"
+                value={universityOther}
+                maxLength={maxOtherDetailLength(MAX_SHORT_LENGTH, [])}
+                required
+                error={errors.universityOther}
+                disabled={pending}
+                onChange={(event) => {
+                  setUniversityOther(event.target.value);
+                  clearError("universityOther");
+                }}
+                className="sm:col-span-2"
+              />
+            )}
             <PortalTextField {...text("program")} label="Program" required />
             <PortalSelectField
               {...select("yearOfStudy")}
@@ -365,18 +400,27 @@ export function PersonalDetailsForm({
               label="Ethnicity"
               options={ETHNICITY_OPTIONS}
             />
-            <PortalSelectField
-              {...select("dietaryRestrictions")}
+            <PortalMultiSelectField
+              id="dietaryRestrictions"
               label="Dietary restrictions"
               options={DIETARY_OPTIONS}
+              value={values.dietaryRestrictions}
+              onValueChange={(next) =>
+                update(
+                  "dietaryRestrictions",
+                  withoutConflictingNone(values.dietaryRestrictions, next, "None")
+                )
+              }
               required
+              disabled={pending}
+              error={errors.dietaryRestrictions}
             />
-            {values.dietaryRestrictions === DIETARY_OTHER && (
+            {values.dietaryRestrictions.includes(OTHER_OPTION) && (
               <PortalTextField
                 id="dietaryOther"
                 label="Please specify your dietary restriction"
                 value={dietaryOther}
-                maxLength={maxDietaryDetailLength(MAX_SHORT_LENGTH)}
+                maxLength={maxOtherDetailLength(MAX_SHORT_LENGTH, values.dietaryRestrictions)}
                 required
                 error={errors.dietaryOther}
                 disabled={pending}
@@ -405,7 +449,10 @@ export function PersonalDetailsForm({
               options={HACKATHON_EXPERIENCE_LABELS}
               value={values.hackathonExperience}
               onValueChange={(next) =>
-                update("hackathonExperience", nextExperience(values.hackathonExperience, next))
+                update(
+                  "hackathonExperience",
+                  withoutConflictingNone(values.hackathonExperience, next, "none")
+                )
               }
               required
               disabled={pending}

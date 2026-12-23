@@ -3,7 +3,7 @@ import {
   AGE_MIN,
   ANSWER_CHARACTER_LIMITS,
   HACKATHON_EXPERIENCE,
-  DIETARY_OTHER,
+  hasUnfinishedOther,
   SKILLS,
   countCharacters,
   isValidAge,
@@ -94,13 +94,14 @@ export function missingRequiredFields(app: Application): string[] {
   const required: Record<string, unknown> = {
     "profile.firstName": profile.firstName,
     "profile.lastName": profile.lastName,
-    "personal.university": personal.university,
+    // "Other" without saying what it is (see joinChoices) is not an answer yet.
+    "personal.university": hasUnfinishedOther(personal.university) ? null : personal.university,
     "personal.program": personal.program,
     "personal.yearOfStudy": personal.yearOfStudy,
     "personal.age": personal.age,
-    // "Other" without saying what it is (see joinDietary) is not an answer yet.
-    "personal.dietaryRestrictions":
-      personal.dietaryRestrictions === DIETARY_OTHER ? null : personal.dietaryRestrictions,
+    "personal.dietaryRestrictions": hasUnfinishedOther(personal.dietaryRestrictions)
+      ? null
+      : personal.dietaryRestrictions,
     "personal.tshirtSize": personal.tshirtSize,
     "personal.hackathonExperience": personal.hackathonExperience.length || null,
     "personal.hackathonsAttended": personal.hackathonsAttended,
