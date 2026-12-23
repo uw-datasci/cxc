@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 
 import { ApplicationStep } from "@/components/portal/ApplicationStep";
 import { DraftStatus } from "@/components/portal/DraftStatus";
+import { PortalCheckbox } from "@/components/portal/PortalCheckbox";
 import { PortalCheckboxGroup } from "@/components/portal/PortalCheckboxGroup";
 import { PortalComboboxField } from "@/components/portal/PortalComboboxField";
 import { PortalMultiSelectField } from "@/components/portal/PortalMultiSelectField";
@@ -86,7 +87,7 @@ const NAME_FIELDS: {
 ];
 
 /** Required fields in on-screen order, with the message shown when one is blank. */
-const REQUIRED: [keyof PersonalValues, string][] = [
+const REQUIRED: [Exclude<keyof PersonalValues, "resumeSponsorConsent">, string][] = [
   ["university", "Enter your university."],
   ["program", "Enter your program."],
   ["yearOfStudy", "Choose your level of study."],
@@ -126,6 +127,7 @@ function toValues(personal: PersonalStep | null): PersonalValues {
     github: personal?.github ?? "",
     linkedin: personal?.linkedin ?? "",
     xHandle: personal?.xHandle ?? "",
+    resumeSponsorConsent: personal?.resumeSponsorConsent ?? false,
   };
 }
 
@@ -497,6 +499,15 @@ export function PersonalDetailsForm({
               }}
             />
           </div>
+          <PortalCheckbox
+            id="resumeSponsorConsent"
+            checked={values.resumeSponsorConsent}
+            disabled={pending}
+            onCheckedChange={(checked) => update("resumeSponsorConsent", checked)}
+          >
+            I consent to CxC sharing my resume with event sponsors for recruiting and hiring
+            opportunities.
+          </PortalCheckbox>
         </FieldGroup>
 
         <div className="flex flex-col gap-3">

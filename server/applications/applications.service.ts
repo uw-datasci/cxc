@@ -3,7 +3,11 @@ import "server-only";
 import { clientConfig } from "@/config/client";
 import { isPast } from "@/lib/utils/date";
 import { ResumeService } from "@/server/resumes/resumes.service";
-import type { Application, ApplicationStep } from "@/types/application";
+import {
+  REQUIRED_AGREEMENTS,
+  type Application,
+  type ApplicationStep,
+} from "@/types/application";
 
 import { toApplication } from "./applications.mapper";
 import { ApplicationsRepository } from "./applications.repository";
@@ -15,7 +19,7 @@ import type {
   StepValues,
   SubmitResult,
 } from "./applications.types";
-import { missingRequiredFields, parseStep } from "./applications.validation";
+import { missingRequiredFields, parseAgreements, parseStep } from "./applications.validation";
 
 /** How each step's parsed payload is written; keeps `saveStep` free of per-step branches. */
 const WRITERS: {
@@ -68,9 +72,20 @@ class ApplicationService {
     return this.write(repository, step, input, !existing);
   }
 
-  /** Submits the user's draft once every required field is filled in. */
-  async submit(userId: string): Promise<SubmitResult> {
+  /**
+   * Submits the user's draft once every required field is filled in and the required
+   * agreements (`input`, see REQUIRED_AGREEMENTS) are given; the agreements are saved with it.
+   */
+  async submit(userId: string, input: unknown): Promise<SubmitResult> {
     if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
+    const agreements = parseAgreements(input);
+    if (!agreements.ok) {
+      return { ok: false, reason: "invalid_input", message: agreements.message };
+    }
+    if (REQUIRED_AGREEMENTS.some((key) => !agreements.value[key])) {
+      return { ok: false, reason: "agreements_required" };
+    }
+
     const repository = new ApplicationsRepository(userId);
 
     const existing = await repository.findMine();
@@ -80,7 +95,7 @@ class ApplicationService {
     const missing = missingRequiredFields(toApplication(existing));
     if (missing.length > 0) return { ok: false, reason: "incomplete", missing };
 
-    const row = await repository.markSubmitted();
+    const row = await repository.markSubmitted(agreements.value);
     if (!row) return { ok: false, reason: "already_submitted" };
     return { ok: true, application: toApplication(row) };
   }

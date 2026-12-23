@@ -1,6 +1,7 @@
 import {
   RESUME_CONTENT_TYPE,
   type Application,
+  type ApplicationAgreements,
   type ApplicationStep,
   type ResumeUploadTicket,
 } from "@/types/application";
@@ -57,9 +58,20 @@ export async function saveApplicationStep(
   );
 }
 
-/** Submits the draft. Throws `ApplicationApiError` with `missing` when it is incomplete. */
-export async function submitApplication(): Promise<Application> {
-  return parse(await fetch("/api/applications/submit", { method: "POST" }));
+/**
+ * Submits the draft with the review step's agreements. Throws `ApplicationApiError` with
+ * `missing` when it is incomplete.
+ */
+export async function submitApplication(
+  agreements: ApplicationAgreements
+): Promise<Application> {
+  return parse(
+    await fetch("/api/applications/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(agreements),
+    })
+  );
 }
 
 /**

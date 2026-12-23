@@ -39,6 +39,7 @@ export function toApplication(row: ApplicationRow): Application {
       github: row.github,
       linkedin: row.linkedin,
       xHandle: row.x_handle,
+      resumeSponsorConsent: row.resume_sponsor_consent,
       resumeKey: row.resume_key,
     },
     questions: {
@@ -46,6 +47,12 @@ export function toApplication(row: ApplicationRow): Application {
       aiHallucination: row.answer_ai_hallucination,
       prompt: row.answer_prompt,
       cxcName: row.answer_cxc_name,
+    },
+    agreements: {
+      mlhCodeOfConduct: row.mlh_code_of_conduct,
+      mlhDataSharing: row.mlh_data_sharing,
+      mlhEmails: row.mlh_emails,
+      cxcTerms: row.cxc_terms,
     },
     submittedAt: row.submitted_at ? new Date(row.submitted_at).toISOString() : null,
     updatedAt: new Date(row.updated_at).toISOString(),

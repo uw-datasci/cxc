@@ -1,7 +1,6 @@
 "use client";
 
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { PortalCheckbox } from "@/components/portal/PortalCheckbox";
 import { cn } from "@/lib/utils";
 
 type PortalCheckboxGroupProps<T extends string> = {
@@ -60,30 +59,18 @@ export function PortalCheckboxGroup<T extends string>({
         )}
       </legend>
 
-      {(Object.entries(options) as [T, string][]).map(([option, label]) => {
-        const optionId = `${id}-${option}`;
-        const checked = value.includes(option);
-        return (
-          <div key={option} className="flex items-center gap-3.75">
-            <Checkbox
-              id={optionId}
-              checked={checked}
-              disabled={disabled}
-              onCheckedChange={(state) => toggle(option, state === true)}
-              className="size-7 rounded-none border-[2.5px] border-primary bg-card shadow-none [&_svg]:size-5!"
-            />
-            <Label
-              htmlFor={optionId}
-              className={cn(
-                "text-lg font-normal",
-                checked ? "text-foreground" : "text-muted-foreground"
-              )}
-            >
-              {label}
-            </Label>
-          </div>
-        );
-      })}
+      {(Object.entries(options) as [T, string][]).map(([option, label]) => (
+        <PortalCheckbox
+          key={option}
+          id={`${id}-${option}`}
+          checked={value.includes(option)}
+          disabled={disabled}
+          dimUnchecked
+          onCheckedChange={(checked) => toggle(option, checked)}
+        >
+          {label}
+        </PortalCheckbox>
+      ))}
 
       {error && (
         <p id={errorId} className="text-sm text-destructive">

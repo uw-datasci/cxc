@@ -30,6 +30,11 @@ export interface ApplicationRow {
   linkedin: string | null;
   x_handle: string | null;
   resume_key: string | null;
+  resume_sponsor_consent: boolean;
+  mlh_code_of_conduct: boolean;
+  mlh_data_sharing: boolean;
+  mlh_emails: boolean;
+  cxc_terms: boolean;
   answer_project: string | null;
   answer_ai_hallucination: string | null;
   answer_prompt: string | null;
@@ -48,6 +53,8 @@ export type SaveStepResult =
 export type SubmitResult =
   | { ok: true; application: Application }
   | { ok: false; reason: "not_started" | "already_submitted" | "not_open" }
+  | { ok: false; reason: "invalid_input"; message: string }
+  | { ok: false; reason: "agreements_required" }
   | { ok: false; reason: "incomplete"; missing: string[] };
 
 export type { Parsed } from "@/server/shared/storage";

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { ApplicationStep } from "@/components/portal/ApplicationStep";
+import { PortalCheckbox } from "@/components/portal/PortalCheckbox";
 import { StepNav } from "@/components/portal/StepNav";
 import { Button } from "@/components/ui/button";
 import { ApplicationApiError, submitApplication } from "@/lib/api/applications";
@@ -19,11 +20,87 @@ import {
   SKILL_LABELS,
 } from "@/lib/constants/application-form";
 import { APPLICATION_STEPS_INFO } from "@/lib/constants/application-steps";
+import { LEGAL_ROUTES, MLH_POLICY_LINKS } from "@/lib/constants/legal";
 import { cn } from "@/lib/utils";
-import type { Application, ApplicationStep as StepKey } from "@/types/application";
+import {
+  REQUIRED_AGREEMENTS,
+  type Application,
+  type ApplicationAgreements,
+  type ApplicationStep as StepKey,
+} from "@/types/application";
 
 const FORM_ID = "review-application-form";
 const MISSING_ALERT_ID = "review-missing";
+const AGREEMENT_REQUIRED_MESSAGE = "You must agree to submit.";
+const NO_AGREEMENTS: ApplicationAgreements = {
+  mlhCodeOfConduct: false,
+  mlhDataSharing: false,
+  mlhEmails: false,
+  cxcTerms: false,
+};
+
+/** External policy link: opens in a new tab so the application stays open. */
+function PolicyLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
+/**
+ * The review step's agreements, in display order. The three MLH ones are MLH's required
+ * wording for member events (guide.mlh.com, "Registrations"); keep it verbatim.
+ */
+const AGREEMENTS: { key: keyof ApplicationAgreements; label: ReactNode }[] = [
+  {
+    key: "mlhCodeOfConduct",
+    label: (
+      <>
+        I have read and agree to the{" "}
+        <PolicyLink href={MLH_POLICY_LINKS.codeOfConduct}>MLH Code of Conduct</PolicyLink>.
+      </>
+    ),
+  },
+  {
+    key: "mlhDataSharing",
+    label: (
+      <>
+        I authorize you to share my application/registration information with Major League
+        Hacking for event administration, ranking, and administration (including the creation of
+        linked accounts on MLH and DEV (
+        <PolicyLink href={MLH_POLICY_LINKS.dev}>dev.to</PolicyLink>
+        )) in line with the{" "}
+        <PolicyLink href={MLH_POLICY_LINKS.privacyPolicy}>MLH Privacy Policy</PolicyLink>. I
+        further agree to the terms of both the{" "}
+        <PolicyLink href={MLH_POLICY_LINKS.contestTerms}>
+          MLH Contest Terms and Conditions
+        </PolicyLink>{" "}
+        and the{" "}
+        <PolicyLink href={MLH_POLICY_LINKS.privacyPolicy}>MLH Privacy Policy</PolicyLink>.
+      </>
+    ),
+  },
+  {
+    key: "mlhEmails",
+    label:
+      "I authorize MLH + DEV to send me occasional emails about relevant events, career opportunities, and community announcements.",
+  },
+  {
+    key: "cxcTerms",
+    label: (
+      <>
+        I have read and agree to the CxC{" "}
+        <PolicyLink href={LEGAL_ROUTES.terms}>Terms</PolicyLink> and{" "}
+        <PolicyLink href={LEGAL_ROUTES.privacy}>Privacy Policy</PolicyLink>.
+      </>
+    ),
+  },
+];
+
+function isRequiredAgreement(key: keyof ApplicationAgreements): boolean {
+  return (REQUIRED_AGREEMENTS as readonly string[]).includes(key);
+}
 /** BLUE outline button, as StepNav's "Go back". */
 const OUTLINE_PRIMARY =
   "border-primary bg-card text-primary shadow-none hover:border-dark-blue hover:bg-card hover:text-dark-blue";
@@ -47,8 +124,9 @@ type Field = {
  * Step 3 of the application: "Review application" (Figma "Step 10" desktop / "Step 7"
  * mobile). Steps 1 and 2 are collapsible rows listing their answers, each linking back to
  * its page (which returns here). Step 1's row also shows the account email, read-only.
- * "Submit" submits through `POST /api/applications/submit`, then shows the confirmation
- * screen.
+ * Below them are the agreements: MLH's three member-event checkboxes and the CxC Terms and
+ * Privacy Policy. "Submit" needs the required ones ticked, sends all four with
+ * `POST /api/applications/submit`, then shows the confirmation screen.
  */
 export function ReviewApplication({
   application,
@@ -64,7 +142,21 @@ export function ReviewApplication({
   const [missing, setMissing] = useState(initialMissing);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [agreements, setAgreements] = useState(NO_AGREEMENTS);
+  const [agreementErrors, setAgreementErrors] = useState<
+    Partial<Record<keyof ApplicationAgreements, string>>
+  >({});
   const missingRef = useRef<HTMLDivElement>(null);
+
+  function setAgreement(key: keyof ApplicationAgreements, checked: boolean) {
+    setAgreements((current) => ({ ...current, [key]: checked }));
+    setAgreementErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
 
   const { profile, personal, questions } = application;
   const missingIn = (...steps: StepKey[]) =>
@@ -72,15 +164,24 @@ export function ReviewApplication({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const unagreed = REQUIRED_AGREEMENTS.filter((key) => !agreements[key]);
+    setAgreementErrors(
+      Object.fromEntries(unagreed.map((key) => [key, AGREEMENT_REQUIRED_MESSAGE]))
+    );
+    // Missing fields come first on screen, so they take focus first.
     if (missing.length > 0) {
       missingRef.current?.focus();
+      return;
+    }
+    if (unagreed.length > 0) {
+      document.getElementById(agreementId(unagreed[0]))?.focus();
       return;
     }
 
     setPending(true);
     setError(null);
     try {
-      await submitApplication();
+      await submitApplication(agreements);
       router.push(APPLICATION_ROUTES.submitted);
     } catch (caught) {
       setPending(false);
@@ -155,6 +256,10 @@ export function ReviewApplication({
       value: personal.resumeKey ? "Uploaded" : null,
       requiredKey: "personal.resumeKey",
     },
+    {
+      label: "Share resume with sponsors",
+      value: personal.resumeSponsorConsent ? "Yes" : "No",
+    },
   ];
 
   const questionFields: Field[] = APPLICATION_QUESTIONS.map(({ key, prompt }, index) => ({
@@ -222,6 +327,23 @@ export function ReviewApplication({
           <FieldGrid fields={questionFields} missing={missing} />
           <EditLink href={EDIT_HREF.questions} />
         </ReviewSection>
+
+        <fieldset className="mt-5 flex min-w-0 flex-col gap-4">
+          <legend className="mb-4 text-header-small text-dark-grey">Agreements</legend>
+          {AGREEMENTS.map(({ key, label }) => (
+            <PortalCheckbox
+              key={key}
+              id={agreementId(key)}
+              checked={agreements[key]}
+              required={isRequiredAgreement(key)}
+              disabled={pending}
+              error={agreementErrors[key]}
+              onCheckedChange={(checked) => setAgreement(key, checked)}
+            >
+              {label}
+            </PortalCheckbox>
+          ))}
+        </fieldset>
       </form>
     </ApplicationStep>
   );
@@ -313,6 +435,10 @@ function EditLink({ href }: { href: string }) {
       </Link>
     </Button>
   );
+}
+
+function agreementId(key: keyof ApplicationAgreements): string {
+  return `agreement-${key}`;
 }
 
 /** A comma-separated list, or `null` when empty. */

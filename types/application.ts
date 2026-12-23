@@ -115,6 +115,7 @@ export interface PersonalStep {
   github: string | null;
   linkedin: string | null;
   xHandle: string | null;
+  resumeSponsorConsent: boolean;
   /**
    * Storage key of the uploaded resume PDF. Read-only here: it is set by the resume upload
    * (`PUT /api/applications/resume`), never by saving this step.
@@ -146,12 +147,27 @@ export interface QuestionsStep {
 export const APPLICATION_STEPS = ["profile", "personal", "questions"] as const;
 export type ApplicationStep = (typeof APPLICATION_STEPS)[number];
 
+export interface ApplicationAgreements {
+  mlhCodeOfConduct: boolean;
+  mlhDataSharing: boolean;
+  mlhEmails: boolean;
+  cxcTerms: boolean;
+}
+
+/** Agreements that must be given to submit. Keep in sync with the DB submit rule. */
+export const REQUIRED_AGREEMENTS = [
+  "mlhCodeOfConduct",
+  "mlhDataSharing",
+  "cxcTerms",
+] as const satisfies readonly (keyof ApplicationAgreements)[];
+
 export interface Application {
   id: string;
   status: ApplicationStatus;
   profile: ProfileStep;
   personal: PersonalStep;
   questions: QuestionsStep;
+  agreements: ApplicationAgreements;
   submittedAt: string | null;
   updatedAt: string;
 }

@@ -8,6 +8,7 @@ import {
   countCharacters,
   isValidAge,
   type Application,
+  type ApplicationAgreements,
   type ApplicationStep,
   type HackathonExperience,
   type QuestionsStep,
@@ -59,6 +60,7 @@ const PARSERS: { [S in ApplicationStep]: (input: Input) => StepValues[S] } = {
       github: optionalText(input, "github"),
       linkedin: optionalText(input, "linkedin"),
       xHandle: optionalText(input, "xHandle"),
+      resumeSponsorConsent: optionalBoolean(input, "resumeSponsorConsent"),
     };
   },
 
@@ -82,6 +84,29 @@ export function parseStep<S extends ApplicationStep>(
 
   try {
     return { ok: true, value: PARSERS[step](input) };
+  } catch (error) {
+    if (error instanceof FieldError) return { ok: false, message: error.message };
+    throw error;
+  }
+}
+
+/**
+ * Validates the agreements sent with a submit. Absent means not agreed; whether the required
+ * ones were given is the service's call (see REQUIRED_AGREEMENTS).
+ */
+export function parseAgreements(input: unknown): Parsed<ApplicationAgreements> {
+  if (!isRecord(input)) return { ok: false, message: "Body must be a JSON object." };
+
+  try {
+    return {
+      ok: true,
+      value: {
+        mlhCodeOfConduct: optionalBoolean(input, "mlhCodeOfConduct"),
+        mlhDataSharing: optionalBoolean(input, "mlhDataSharing"),
+        mlhEmails: optionalBoolean(input, "mlhEmails"),
+        cxcTerms: optionalBoolean(input, "cxcTerms"),
+      },
+    };
   } catch (error) {
     if (error instanceof FieldError) return { ok: false, message: error.message };
     throw error;
@@ -131,6 +156,14 @@ function optionalText(input: Input, key: string, maxLength = MAX_SHORT_LENGTH): 
     throw new FieldError(`${key} must be at most ${maxLength} characters.`);
   }
   return trimmed.length > 0 ? trimmed : null;
+}
+
+/** A boolean; absent means `false`. */
+function optionalBoolean(input: Input, key: string): boolean {
+  const value = input[key];
+  if (value === undefined || value === null) return false;
+  if (typeof value !== "boolean") throw new FieldError(`${key} must be true or false.`);
+  return value;
 }
 
 /** A whole number of years in AGE_MIN–AGE_MAX, or `null` when absent. */

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { BaseRepository } from "@/server/shared/base.repository";
-import type { ProfileStep, QuestionsStep } from "@/types/application";
+import type { ApplicationAgreements, ProfileStep, QuestionsStep } from "@/types/application";
 
 import type { ApplicationRow, PersonalStepInput, ResumeUpdateRow } from "./applications.types";
 
@@ -54,22 +54,23 @@ export class ApplicationsRepository extends BaseRepository {
     return this.queryOne<ApplicationRow>(
       (txn) => txn`
         update application set
-          university           = ${step.university},
-          program              = ${step.program},
-          year_of_study        = ${step.yearOfStudy},
-          age                  = ${step.age},
-          ethnicity            = ${step.ethnicity},
-          dietary_restrictions = ${step.dietaryRestrictions},
-          gender               = ${step.gender},
-          tshirt_size          = ${step.tshirtSize},
-          hackathon_experience = ${step.hackathonExperience}::text[],
-          hackathons_attended  = ${step.hackathonsAttended},
-          skills               = ${step.skills}::text[],
-          discord              = ${step.discord},
-          github               = ${step.github},
-          linkedin             = ${step.linkedin},
-          x_handle             = ${step.xHandle},
-          updated_at           = now()
+          university             = ${step.university},
+          program                = ${step.program},
+          year_of_study          = ${step.yearOfStudy},
+          age                    = ${step.age},
+          ethnicity              = ${step.ethnicity},
+          dietary_restrictions   = ${step.dietaryRestrictions},
+          gender                 = ${step.gender},
+          tshirt_size            = ${step.tshirtSize},
+          hackathon_experience   = ${step.hackathonExperience}::text[],
+          hackathons_attended    = ${step.hackathonsAttended},
+          skills                 = ${step.skills}::text[],
+          discord                = ${step.discord},
+          github                 = ${step.github},
+          linkedin               = ${step.linkedin},
+          x_handle               = ${step.xHandle},
+          resume_sponsor_consent = ${step.resumeSponsorConsent},
+          updated_at             = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
         returning *`
     );
@@ -115,13 +116,17 @@ export class ApplicationsRepository extends BaseRepository {
   }
 
   /** Marks the draft submitted. Returns `null` when no draft row matched. */
-  async markSubmitted(): Promise<ApplicationRow | null> {
+  async markSubmitted(agreements: ApplicationAgreements): Promise<ApplicationRow | null> {
     return this.queryOne<ApplicationRow>(
       (txn) => txn`
         update application set
-          status       = 'submitted',
-          submitted_at = now(),
-          updated_at   = now()
+          status              = 'submitted',
+          mlh_code_of_conduct = ${agreements.mlhCodeOfConduct},
+          mlh_data_sharing    = ${agreements.mlhDataSharing},
+          mlh_emails          = ${agreements.mlhEmails},
+          cxc_terms           = ${agreements.cxcTerms},
+          submitted_at        = now(),
+          updated_at          = now()
         where user_id = ${this.userId}::uuid and status = 'draft'
         returning *`
     );
