@@ -54,6 +54,16 @@ function PolicyLink({ href, children }: { href: string; children: ReactNode }) {
  */
 const AGREEMENTS: { key: keyof ApplicationAgreements; label: ReactNode }[] = [
   {
+    key: "cxcTerms",
+    label: (
+      <>
+        I have read and agree to the CxC{" "}
+        <PolicyLink href={LEGAL_ROUTES.terms}>Terms</PolicyLink> and{" "}
+        <PolicyLink href={LEGAL_ROUTES.privacy}>Privacy Policy</PolicyLink>.
+      </>
+    ),
+  },
+  {
     key: "mlhCodeOfConduct",
     label: (
       <>
@@ -85,16 +95,6 @@ const AGREEMENTS: { key: keyof ApplicationAgreements; label: ReactNode }[] = [
     key: "mlhEmails",
     label:
       "I authorize MLH + DEV to send me occasional emails about relevant events, career opportunities, and community announcements.",
-  },
-  {
-    key: "cxcTerms",
-    label: (
-      <>
-        I have read and agree to the CxC{" "}
-        <PolicyLink href={LEGAL_ROUTES.terms}>Terms</PolicyLink> and{" "}
-        <PolicyLink href={LEGAL_ROUTES.privacy}>Privacy Policy</PolicyLink>.
-      </>
-    ),
   },
 ];
 
