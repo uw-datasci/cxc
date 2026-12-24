@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { ArrowsOutSimpleIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 
 import { ScrambleText } from "@/components/home/ScrambleText";
 import { Button } from "@/components/ui/button";
@@ -443,12 +443,12 @@ export function ProjectsCarousel({ className }: { className?: string }) {
                 opacity: INITIAL_LOOKS[index].opacity,
                 zIndex: INITIAL_LOOKS[index].z,
               }}
-              className="absolute top-1/2 left-1/2 w-[min(60cqw,calc(96cqh*640/390))] origin-center border border-border bg-card will-change-transform sm:w-[min(42cqw,calc(96cqh*640/390))]"
+              className="absolute top-1/2 left-1/2 w-[min(60cqw,calc(96cqh*640/390))] origin-center border border-border bg-card transition-colors will-change-transform hover:border-primary has-focus-visible:border-primary motion-reduce:transition-none sm:w-[min(42cqw,calc(96cqh*640/390))]"
             >
               <button
                 type="button"
                 onClick={() => onCardClick(index)}
-                className="block w-full cursor-pointer text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="group block w-full cursor-pointer text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <span className="sr-only">{`Read about ${project.title}`}</span>
                 <div data-card-image className="relative aspect-640/390 w-full bg-card">
@@ -460,6 +460,13 @@ export function ProjectsCarousel({ className }: { className?: string }) {
                     draggable={false}
                     className="object-cover select-none"
                   />
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 left-0 flex origin-bottom-left animate-pop-in items-center gap-1.5 bg-primary px-2 py-1 font-mono text-xs tracking-widest text-primary-foreground uppercase transition-colors group-hover:bg-dark-blue motion-reduce:animate-none motion-reduce:transition-none sm:px-3 sm:py-1.5"
+                  >
+                    <ArrowsOutSimpleIcon weight="bold" className="size-3.5" />
+                    Details
+                  </span>
                 </div>
               </button>
             </article>
