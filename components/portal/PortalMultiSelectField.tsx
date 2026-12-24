@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDownIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 
 import {
   DropdownMenu,
@@ -86,18 +86,35 @@ export function PortalMultiSelectField({
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="motion-reduce:animate-none">
-          {options.map((option) => (
-            <DropdownMenuCheckboxItem
-              key={option}
-              checked={value.includes(option)}
-              onCheckedChange={(checked) => toggle(option, checked === true)}
-              // Stay open so several options can be picked in one go.
-              onSelect={(event) => event.preventDefault()}
-              className="text-base"
-            >
-              {option}
-            </DropdownMenuCheckboxItem>
-          ))}
+          {options.map((option) => {
+            const checked = value.includes(option);
+            return (
+              <DropdownMenuCheckboxItem
+                key={option}
+                checked={checked}
+                onCheckedChange={(next) => toggle(option, next === true)}
+                // Stay open so several options can be picked in one go.
+                onSelect={(event) => event.preventDefault()}
+                // A leading box replaces the default trailing tick.
+                className="gap-3 pr-2 text-base [&>[data-slot=dropdown-menu-checkbox-item-indicator]]:hidden"
+              >
+                {/* Drawn only: the item itself is the menuitemcheckbox and carries aria-checked. */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-5 shrink-0 items-center justify-center border-2 border-primary",
+                    checked ? "bg-primary" : "bg-card"
+                  )}
+                >
+                  {checked && (
+                    // The item recolours every descendant on focus; the tick stays SMOKE on BLUE.
+                    <CheckIcon weight="bold" className="size-3.5 text-primary-foreground!" />
+                  )}
+                </span>
+                {option}
+              </DropdownMenuCheckboxItem>
+            );
+          })}
         </DropdownMenuContent>
       </DropdownMenu>
 
