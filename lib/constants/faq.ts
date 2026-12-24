@@ -1,3 +1,5 @@
+import { MLH_POLICY_LINKS } from "@/lib/constants/legal";
+
 /** A piece of an answer: plain text, or a link. */
 export type FaqAnswerPart = string | { text: string; href: string };
 
@@ -63,7 +65,7 @@ export const FAQ_ITEMS: FaqItem[] = [
       "CxC follows the Major League Hacking (MLH) Code of Conduct. All participants are expected to treat others with respect and create a welcoming, inclusive environment. Harassment or discrimination of any kind will not be tolerated. You can read the full ",
       {
         text: "Code of Conduct",
-        href: "https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md",
+        href: MLH_POLICY_LINKS.codeOfConduct,
       },
       ".",
     ],

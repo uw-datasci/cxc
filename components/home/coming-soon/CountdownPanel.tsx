@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { CaretDownIcon } from "@phosphor-icons/react";
 
-import { siteConfig } from "@/config/site";
+import { clientConfig } from "@/config/client";
 import { useCountdown } from "@/lib/hooks/useCountdown";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +24,7 @@ interface CountdownPanelProps {
 }
 
 export function CountdownPanel({
-  target = siteConfig.launchAt,
+  target = clientConfig.launchAt,
   className,
 }: Readonly<CountdownPanelProps>) {
   const router = useRouter();

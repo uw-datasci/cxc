@@ -5,14 +5,11 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { RaftResponse, withRaft } from "@uw-datasci/raft";
 
-import { siteConfig } from "@/config/site";
 import { UserService } from "@/server/users/users.service";
 import type { AuthContext } from "@/types/auth";
 import type { Role } from "./roles";
+import { AUTH_ROUTES } from "./routes";
 import { auth } from "./server";
-
-const SIGN_IN_PATH = "/sign-in";
-const VERIFY_EMAIL_PATH = "/verify-email";
 
 /**
  * Resolves the current caller: identity from Neon Auth, role from `user_role`.
@@ -58,11 +55,21 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
  * on, in a loop.
  */
 export async function requireUser(): Promise<AuthContext> {
-  if (siteConfig.comingSoon) notFound();
   const ctx = await getAuthContext();
-  if (!ctx) redirect(SIGN_IN_PATH);
-  if (!ctx.emailVerified) redirect(VERIFY_EMAIL_PATH);
+  if (!ctx) redirect(AUTH_ROUTES.signIn);
+  if (!ctx.emailVerified) redirect(AUTH_ROUTES.verifyEmail);
   return ctx;
+}
+
+/**
+ * For pages only a signed-out visitor needs (sign-in, sign-up, the portal welcome): sends
+ * a signed-in caller on to `destination`, or to `/verify-email` if they have not verified
+ * yet. Does nothing for a signed-out caller.
+ */
+export async function redirectIfSignedIn(destination: string): Promise<void> {
+  const ctx = await getAuthContext();
+  if (!ctx) return;
+  redirect(ctx.emailVerified ? destination : AUTH_ROUTES.verifyEmail);
 }
 
 /**
@@ -126,8 +133,6 @@ export function withAuth<TParams extends RouteParams = Record<string, string>>(
   options?: { roles?: readonly Role[]; allowUnverified?: boolean }
 ) {
   return withRaft<RouteContext<TParams>>(async (request, context) => {
-    if (siteConfig.comingSoon) return RaftResponse.notFound();
-
     const ctx = await getAuthContext();
 
     if (!ctx) return RaftResponse.unauthorized();

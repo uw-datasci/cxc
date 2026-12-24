@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { PortalTextField } from "@/components/portal/PortalTextField";
+import { OtpInput } from "./OtpInput";
 
 /** Seconds to wait between resends, so a stuck user cannot hammer the mailer. */
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -90,7 +92,7 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
     // The password change landed even if signing in did not (a banned account,
     // say), so don't show an error implying the reset failed.
     if (!data) {
-      router.push("/sign-in");
+      router.push(AUTH_ROUTES.signIn);
       router.refresh();
       return;
     }
@@ -103,12 +105,12 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
     // bounce them to /verify-email anyway. Same branch as SignInForm.
     if (!data.user.emailVerified) {
       await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
-      router.push("/verify-email");
+      router.push(AUTH_ROUTES.verifyEmail);
       router.refresh();
       return;
     }
 
-    router.push("/");
+    router.push(APPLICATION_ROUTES.continue);
     router.refresh();
   }
 
@@ -131,43 +133,27 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="otp">Reset code</Label>
-          <Input
-            id="otp"
-            name="otp"
-            /* one-time-code lets iOS and Android offer the emailed code inline. */
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength={6}
-            required
-            autoFocus
-            disabled={pending}
-            placeholder="123456"
-            className="text-center text-lg tracking-[0.4em]"
-          />
+      <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
+          <p id="otp-label" className="text-header-small text-dark-grey">
+            Reset code
+          </p>
+          <OtpInput name="otp" labelledBy="otp-label" disabled={pending} autoFocus />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="password">New password</Label>
-          <Input
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <PortalTextField
             id="password"
-            name="password"
+            label="New password"
             type="password"
             autoComplete="new-password"
             required
             minLength={MIN_PASSWORD_LENGTH}
             disabled={pending}
           />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="confirmPassword">Confirm new password</Label>
-          <Input
+          <PortalTextField
             id="confirmPassword"
-            name="confirmPassword"
+            label="Confirm new password"
             type="password"
             autoComplete="new-password"
             required
@@ -188,17 +174,18 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
           </p>
         ) : null}
 
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="h-14 w-full text-base sm:w-76.5">
           {pending ? "Resetting…" : "Reset password"}
         </Button>
       </form>
 
-      <div className="flex flex-col gap-2 text-center text-sm">
+      <div className="flex flex-col items-start gap-2 text-sm">
         <Button
           type="button"
           variant="ghost"
           onClick={onResend}
           disabled={resending || cooldown > 0 || pending}
+          className="px-0 text-primary hover:bg-transparent hover:text-dark-blue"
         >
           {cooldown > 0
             ? `Resend code in ${cooldown}s`
@@ -208,7 +195,7 @@ export function ResetPasswordForm({ email }: Readonly<{ email: string }>) {
         </Button>
 
         <Link
-          href="/forgot-password"
+          href={AUTH_ROUTES.forgotPassword}
           className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
         >
           Use a different email

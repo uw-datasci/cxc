@@ -5,28 +5,77 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AUTH_ROUTES } from "@/lib/auth/routes";
+import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
+import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
+import { StepNav } from "@/components/portal/StepNav";
+import { AccountFields, type AccountField, type AccountFieldErrors } from "./AccountFields";
+import { AuthDivider } from "./AuthDivider";
 import { SocialButtons } from "./SocialButtons";
 
-export function SignUpForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string }>) {
+const FORM_ID = "sign-up-form";
+
+/** Matches the minimum enforced on reset (see ResetPasswordForm). */
+const MIN_PASSWORD_LENGTH = 8;
+
+/** A light shape check; the auth server is the real judge of an address. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type SignUpValues = Record<AccountField, string>;
+
+function readValues(form: HTMLFormElement): SignUpValues {
+  const data = new FormData(form);
+  const text = (name: AccountField) => String(data.get(name) ?? "");
+  return {
+    email: text("email").trim(),
+    // Not trimmed: spaces are legitimate password characters.
+    password: text("password"),
+    confirmPassword: text("confirmPassword"),
+  };
+}
+
+function validate(values: SignUpValues): AccountFieldErrors {
+  const errors: AccountFieldErrors = {};
+  if (!values.email) errors.email = "Enter your email address.";
+  else if (!EMAIL_PATTERN.test(values.email)) errors.email = "Enter a valid email address.";
+  if (values.password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+  } else if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = "Passwords don't match.";
+  }
+  return errors;
+}
+
+/**
+ * Step 0, account creation: "Let's get started" (Figma "Step 1.1"). Renders the whole step,
+ * not just the form, because "Continue" in the pinned {@link StepNav} submits it. Names are
+ * not asked for here; Step 1 collects them from every applicant, social sign-ups included.
+ */
+export function SignUpForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<AccountFieldErrors>({});
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    const values = readValues(event.currentTarget);
+    const invalid = validate(values);
+    setFieldErrors(invalid);
+    const firstInvalid = Object.keys(invalid)[0];
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
+
     setPending(true);
     setError(null);
 
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get("email"));
-    const { error: signUpError } = await authClient.signUp.email({
-      name: String(form.get("name")),
-      email,
-      password: String(form.get("password")),
-    });
+    const { email, password } = values;
+    // The account name stays blank until Step 1 asks for it (the navbar shows the email
+    // meanwhile); PersonalDetailsForm copies the applicant's name onto the account.
+    const { error: signUpError } = await authClient.signUp.email({ name: "", email, password });
 
     if (signUpError) {
       setError(signUpError.message ?? "Could not create that account.");
@@ -49,68 +98,64 @@ export function SignUpForm({ redirectTo = "/" }: Readonly<{ redirectTo?: string 
 
     // No role provisioning needed: a user with no `user_role` row resolves to
     // the base `user` role in getAuthContext().
-    router.push("/verify-email");
+    router.push(AUTH_ROUTES.verifyEmail);
     router.refresh();
   }
 
+  /** Clears a field's error as soon as the user edits it. */
+  function onInput(event: React.FormEvent<HTMLFormElement>) {
+    const name = (event.target as HTMLInputElement).name as AccountField;
+    if (!fieldErrors[name]) return;
+    setFieldErrors((current) => {
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  }
+
   return (
-    <div className="flex flex-col gap-6">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="name">Name</Label>
-          <Input id="name" name="name" autoComplete="name" required disabled={pending} />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            disabled={pending}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            disabled={pending}
-          />
-        </div>
+    <ApplicationStepContent
+      step={0}
+      nav={
+        <StepNav
+          backHref={APPLICATION_ROUTES.welcome}
+          formId={FORM_ID}
+          pending={pending}
+          pendingLabel="Creating account"
+        />
+      }
+    >
+      {/* noValidate: validate() gives per-field messages instead of browser bubbles. */}
+      <form method="post" id={FORM_ID} onSubmit={onSubmit} onInput={onInput} noValidate>
+        <AccountFields errors={fieldErrors} disabled={pending} />
 
         {error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="mt-6 text-sm text-destructive">
             {error}
           </p>
         ) : null}
-
-        <Button type="submit" disabled={pending}>
-          {pending ? "Creating account…" : "Create account"}
-        </Button>
       </form>
 
-      <div className="flex items-center gap-3">
-        <span className="h-px flex-1 bg-border" />
-        <span className="text-xs text-muted-foreground uppercase">or</span>
-        <span className="h-px flex-1 bg-border" />
+      {/* Google / GitHub skip the form above; /apply/continue then picks the step. */}
+      <div className="mt-8 flex flex-col gap-8">
+        <AuthDivider label="or" />
+        <SocialButtons
+          callbackURL={APPLICATION_ROUTES.continue}
+          disabled={pending}
+          className="grid gap-4 sm:grid-cols-2"
+          buttonClassName="h-14 text-base"
+        />
       </div>
 
-      <SocialButtons callbackURL={redirectTo} disabled={pending} />
-
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="mt-8 text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/sign-in" className="text-foreground underline underline-offset-4">
+        <Link
+          href={AUTH_ROUTES.signIn}
+          className="font-bold text-primary underline underline-offset-2 hover:text-dark-blue"
+        >
           Sign in
         </Link>
       </p>
-    </div>
+    </ApplicationStepContent>
   );
 }

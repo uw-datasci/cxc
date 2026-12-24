@@ -32,8 +32,8 @@ A light, technical, editorial look — think engineering drawing meets Swiss pos
   for section titles and big numbers.
 - Dark, monochrome 3D imagery sits on top of the light canvas. The UI itself stays light.
 
-There is **one theme: light**. `components/theme-provider.tsx` forces it; there is no dark
-mode to support.
+There is **one theme: light**. The tokens live on `:root` in `app/globals.css`, and there is
+no theme provider or dark mode to support.
 
 ---
 
@@ -155,7 +155,8 @@ Avoid arbitrary `text-[17px]` values.
 - **Radius is 0.** `--radius: 0` makes every `rounded-*` utility — and every radius inside
   the shadcn components — resolve to square. Don't add arbitrary radii
   (`rounded-[8px]`) or `rounded-full`. The only exception is genuinely circular things:
-  avatars and radial/circle decorations.
+  radial/circle decorations. Avatars are square too: `@/components/ui/avatar` defaults to
+  `rounded-none`.
 - **Borders, not shadows.** Separate surfaces with `border border-border` and a fill
   change (`bg-card` on `bg-background`). `shadow-xs` is the ceiling.
 - **Spacing:** Tailwind's default spacing scale. Layouts are airy, with generous section

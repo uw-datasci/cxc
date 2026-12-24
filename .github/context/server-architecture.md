@@ -387,26 +387,60 @@ export async function fetchMyApplication(): Promise<Application | null> {
 - **Organizer reads across users** belong in RLS (`OR (SELECT app_current_role()) =
   'organizer'`), not in the app layer.
 
-### 4.1 Pre-launch lockdown
+### 4.1 Application launch
 
-`siteConfig.comingSoon` in `config/site.ts` is a plain constant, not an env var. While it
-is `true`, only the coming-soon page (`/`) is reachable:
+`clientConfig.launchAt` in `config/client.ts` is a plain constant, not an env var: when
+applications open. Check it with `isPast(clientConfig.launchAt)` from `lib/utils/date.ts`, per request (never at module scope, or
+a static render freezes the build-time answer). The rest of the site, sign-up and sign-in
+included, is open the whole time.
 
-| Layer | Behaviour while locked |
+| Layer | Before `launchAt` |
 | --- | --- |
-| `proxy.ts` (primary) | Pages redirect to `/`; anything under `/api` returns 404 |
-| `withAuth` | Every guarded route returns 404 before resolving the caller |
-| `requireUser()` / `requireRole()` | `notFound()` — covers Server Components and Server Actions |
-| `app/(auth)/layout.tsx` | `notFound()` for every auth page |
-| `app/api/auth/[...path]` | The Neon Auth handler returns 404 |
+| `ApplicationService` (primary) | Every write (`saveStep`, `submit`, resume upload and attach) returns `not_open`; the routes answer 403 |
+| `app/(portal)/apply/*` step pages | Render `NotOpenScreen` after `requireUser()` |
+| `app/page.tsx` | Shows the countdown instead of the hero |
 
-New public pages or `withRaft` routes are not covered by the guard helpers, so check
-`siteConfig.comingSoon` in them too if they must stay dark. The proxy matcher excludes
+The proxy matcher excludes
 `_next/`, `favicon.ico`, and `home/` (static landing-page assets); don't widen it to "any
 path with an extension", or a dynamic route like `/api/auth/[...path]` becomes reachable as
 `/api/auth/x.json`.
 
 ---
+
+### 4.2 File storage
+
+Files live in Neon Object Storage (S3-compatible), not Postgres, so file features don't use
+`BaseRepository`. `server/shared/storage.ts` exports `StorageService`, an abstract base
+bound to **one bucket** and **one `FilePolicy`** (label, max size, accepted `FileType`s with
+their byte signatures). Its methods are all `protected`: presigned uploads and downloads,
+server-side `put`, `head`, `list`, batch `delete` / best-effort `discard`, and the policy
+checks (`parseDeclaredFile`, `checkStoredFile`, `objectKey`, `isKeyUnder`).
+
+A file feature is a domain service that extends it, takes `userId` in its constructor,
+hardcodes its bucket, and exposes only its use cases. `server/resumes/resumes.service.ts` is
+the reference:
+
+```ts
+export class ResumeService extends StorageService {
+  constructor(private readonly userId: string) {
+    super("resumes", { label: "resume", maxBytes: RESUME_MAX_BYTES, types: [PDF] });
+  }
+  // createUpload(input), parseKey(input), isOwnKey(key), verify(key), remove(key)
+}
+```
+
+- **Keys belong to the service.** Mint them with `objectKey(ownerId, type)` and accept a key
+  back from a client only if `isKeyUnder(ownerId, key)`, so nobody can name another
+  user's object.
+- **Verify what was stored, not what was declared.** A browser upload goes straight to the
+  bucket, so call `checkStoredFile` before the database references it, and `discard` it if
+  it fails.
+- **Which file a row points at is the owning domain's rule.** `ApplicationService` decides
+  when a resume may change and calls `ResumeService` for the file work. Routes don't call
+  `ResumeService` directly.
+- **Adding a feature** (e.g. photos): create the bucket on each Neon branch, then a subclass
+  with its own policy (`types: [JPEG, PNG, WEBP]`). The base needs no changes. Credentials
+  are the shared `AWS_*` env vars; bucket names are not configuration.
 
 ## 5. Self-check before you finish
 

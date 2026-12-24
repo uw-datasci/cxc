@@ -44,7 +44,7 @@ It is the canonical guide to the CxC design system. The values live in `app/glob
 10. **Header scale:** `text-header-main` 36 / `text-header-sub` 20 / `text-header-small` 18 /
     `text-header-tiny` 16. `h1`–`h4` apply these by default, so use semantic heading tags.
 11. **Square corners** (`--radius: 0`). No `rounded-full` or arbitrary radii except true
-    circles.
+    circles. Avatars are square.
 12. **Borders, not shadows.** `shadow-xs` at most. **Motion** uses the `animate-*` tokens in
     `globals.css` and always pairs with `motion-reduce:` (guide §4.1).
 13. **Reuse `@/components/ui`** (Button, Card, Input, Label) before writing markup. Add
@@ -76,6 +76,8 @@ It walks through adding a domain end to end. The `users` domain (`server/users/`
    - take `userId` in the constructor and construct a `private` repository
    - own validation, business rules, and fallbacks
    - reach other domains only through their services
+   - file storage services extend `StorageService` (`server/shared/storage.ts`) with their
+     bucket and `FilePolicy` instead of holding a repository (e.g. `ResumeService`)
 5. **Repositories** (`{Domain}Repository`, e.g. `UsersRepository`):
    - extend `BaseRepository` and use `this.query`, `this.queryOne`, and `this.transaction`
      with tagged templates only
@@ -98,10 +100,10 @@ It walks through adding a domain end to end. The `users` domain (`server/users/`
     (`pnpm migrate:create <name>`). New tables default to full DML for `app_public`.
 12. **Privileged writes** use a `SECURITY DEFINER` function (model: `grant_user_role()`),
     never `adminSql`.
-13. **Pre-launch lockdown:** while `siteConfig.comingSoon` (`config/site.ts`) is `true`, only
-    `/` is served. `proxy.ts`, `withAuth`, `requireUser`, the `(auth)` layout, and the auth
-    handler all enforce it; new public pages and `withRaft` routes must check it too
-    (guide §4.1).
+13. **Application launch:** applications open at `clientConfig.launchAt` (`config/client.ts`);
+    check it with `isPast()` (`lib/utils/date.ts`) per request. `ApplicationService` refuses writes before
+    then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and
+    sign-in are always open (guide §4.1).
 
 Run the self-check at the end of the server guide (§5) before finishing any server task.
 

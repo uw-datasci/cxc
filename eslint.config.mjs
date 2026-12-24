@@ -16,6 +16,11 @@ const eslintConfig = defineConfig([
     "components/ui/**",
   ]),
   {
+    rules: {
+      curly: ["error", "multi-line"],
+    },
+  },
+  {
     files: [
       "app/**/*.{ts,tsx}",
       "components/**/*.{ts,tsx}",
