@@ -17,6 +17,5 @@ function requireEnv(name: string): string {
 
 export const clientConfig = {
   // appUrl: requireEnv("NEXT_PUBLIC_APP_URL"),
-  // launchAt: "2026-12-28T20:00:00-05:00",
-  launchAt: "2026-12-20T20:00:00-05:00",
+  launchAt: "2026-12-28T20:00:00-05:00",
 } as const;
