@@ -1,0 +1,92 @@
+export interface Sponsor {
+  name: string;
+  href: string;
+  /** Path under `public/`. Logos are full-colour marks shown on the light `bg-card` tile. */
+  logo: string;
+}
+
+export interface SponsorTier {
+  id: string;
+  label: string;
+  sponsors: readonly Sponsor[];
+  row: string;
+  tile: string;
+  aspect: string;
+  gradient: string;
+}
+
+export const SPONSOR_TIERS: readonly SponsorTier[] = [
+  {
+    id: "platinum",
+    label: "Platinum sponsors",
+    sponsors: [
+      // Équité's primary logo (EN, with tagline), cut from their supplied EPS. Their brand
+      // guide puts the full-colour version on light backgrounds.
+      {
+        name: "Équité Association",
+        href: "https://www.equiteassociation.com",
+        logo: "/sponsors/equite.svg",
+      },
+      { name: "EnStream", href: "https://www.enstream.com", logo: "/sponsors/enstream.svg" },
+    ],
+    row: "w-full sm:w-[89%]",
+    tile: "w-full",
+    aspect: "aspect-5/2 sm:aspect-6/1",
+    gradient: "linear-gradient(90deg, #bbbbbb 0%, #888888 100%)",
+  },
+  {
+    id: "gold",
+    label: "Gold sponsors",
+    sponsors: [
+      { name: "Huawei", href: "https://www.huawei.com", logo: "/sponsors/huawei.svg" },
+      { name: "Pax AI", href: "https://www.paxai.com", logo: "/sponsors/pax.svg" },
+      // Crest only, from their site header; swap for a full lockup if they send one.
+      {
+        name: "Sovereign PSG Corp",
+        href: "https://sovereigncorp.ca",
+        logo: "/sponsors/sovereign.webp",
+      },
+    ],
+    row: "w-full sm:w-[77.2%]",
+    tile: "w-full sm:w-[48%]",
+    aspect: "aspect-8/3",
+    gradient: "linear-gradient(90deg, #ddcda1 0%, #b6963e 100%)",
+  },
+  {
+    id: "silver",
+    label: "Silver sponsors",
+    // In-kind sponsors, shown in the silver tier.
+    sponsors: [
+      { name: "Backboard.io", href: "https://backboard.io", logo: "/sponsors/backboard.svg" },
+      { name: "Billennium", href: "https://billennium.com", logo: "/sponsors/billennium.svg" },
+      { name: "DEG Services", href: "https://www.degservices.ca", logo: "/sponsors/deg.svg" },
+      {
+        name: "Mathematics Endowment Fund",
+        href: "https://uwaterloo.ca/math-endowment-fund",
+        logo: "/sponsors/mef.webp",
+      },
+    ],
+    row: "w-full sm:w-[77.8%]",
+    tile: "w-full sm:w-[42.9%]",
+    aspect: "aspect-8/3",
+    gradient: "linear-gradient(90deg, #999790 0%, #696761 100%)",
+  },
+  {
+    id: "bronze",
+    label: "Bronze sponsors",
+    sponsors: [
+      { name: "Accenture", href: "https://www.accenture.com", logo: "/sponsors/accenture.svg" },
+      // CEIMIA's site logo has a white wordmark for dark headers; recoloured to BLACK here.
+      { name: "CEIMIA", href: "https://ceimia.org/en", logo: "/sponsors/ceimia.svg" },
+      {
+        name: "Environics Analytics",
+        href: "https://environicsanalytics.com",
+        logo: "/sponsors/environics-analytics.svg",
+      },
+    ],
+    row: "w-full",
+    tile: "w-[47%] sm:w-[29.7%]",
+    aspect: "aspect-8/3",
+    gradient: "linear-gradient(90deg, #ddc1a1 0%, #b6763e 100%)",
+  },
+];
