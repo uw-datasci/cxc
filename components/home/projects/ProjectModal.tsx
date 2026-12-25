@@ -11,7 +11,6 @@ import { Dialog, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 export interface Project {
   title: string;
   blurb: string;
-  team: string[];
   /** The project's Devpost page. */
   url: string;
   /** Screenshot from that page's gallery. */
@@ -31,9 +30,6 @@ const OPEN_MS = 500;
 const CLOSE_MS = 400;
 const FADE_MS = 150;
 const EASE = "cubic-bezier(0.2, 0, 0, 1)";
-
-export const teamLine = (project: Project) =>
-  project.team.map((member) => `[${member}]`).join(", ");
 
 type Rect = Pick<DOMRect, "left" | "top" | "right" | "bottom" | "width">;
 
@@ -293,15 +289,6 @@ export function ProjectModal({ project, getOrigin, onClosed }: Readonly<ProjectM
             </div>
 
             <div data-modal-fade className="flex flex-col gap-4 p-6">
-              <div>
-                <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
-                  Team
-                </p>
-                <p className="mt-1 font-mono text-xs tracking-widest uppercase">
-                  {teamLine(project)}
-                </p>
-              </div>
-
               <DialogPrimitive.Description className="text-header-small font-bold text-primary">
                 {project.blurb}
               </DialogPrimitive.Description>

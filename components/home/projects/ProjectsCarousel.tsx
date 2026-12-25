@@ -23,7 +23,6 @@ const PROJECTS: Project[] = [
   {
     title: "CORTEX",
     blurb: "A 3D memory layer, so an AI chat never starts from scratch.",
-    team: ["Vibhor Sharma", "Divyam Banga", "Tanay Jagadeesh"],
     url: "https://devpost.com/software/cortex-wtmu3s",
     image: "/home/projects/cortex.jpg",
     summary:
@@ -35,7 +34,6 @@ const PROJECTS: Project[] = [
   {
     title: "Prec0gnition",
     blurb: "Weight prediction-market traders by how often they were right.",
-    team: ["Matthew Li", "Thomson Lam", "Henrique Leite", "Luke Blommesteyn"],
     url: "https://devpost.com/software/precognition",
     image: "/home/projects/precognition.jpg",
     summary:
@@ -47,7 +45,6 @@ const PROJECTS: Project[] = [
   {
     title: "Darwin",
     blurb: "Websites used to be static. Now they undergo natural selection.",
-    team: ["Jaden Noronha", "Bosco Zhang", "Lawrence Zou"],
     url: "https://devpost.com/software/darwin-anoy9k",
     image: "/home/projects/darwin.jpg",
     summary:
@@ -59,7 +56,6 @@ const PROJECTS: Project[] = [
   {
     title: "Cough2Care",
     blurb: "From sound to solution.",
-    team: ["Nicholas Jiang", "Noah Bradwin", "Shreeya C", "Prisha Patel"],
     url: "https://devpost.com/software/cough2care",
     image: "/home/projects/cough2care.jpg",
     summary:
@@ -71,7 +67,6 @@ const PROJECTS: Project[] = [
   {
     title: "TruthTone++",
     blurb: "Uncover the invisible.",
-    team: ["S T", "Aryan V", "Jerry Wu"],
     url: "https://devpost.com/software/truth-tone-js46ea",
     image: "/home/projects/truthtone.jpg",
     summary:
