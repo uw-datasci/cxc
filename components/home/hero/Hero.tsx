@@ -23,7 +23,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="@container relative isolate flex flex-col gap-6 overflow-hidden bg-background pt-6 pb-8 lg:block lg:aspect-1452/870 lg:p-0"
+      className="@container relative isolate flex flex-col gap-6 overflow-hidden bg-background pt-6 pb-8 lg:mx-auto lg:block lg:aspect-1452/870 lg:max-w-[calc((100svh-6rem)*1452/870)] lg:p-0"
     >
       {/* Background grid */}
       <HeroGrid
