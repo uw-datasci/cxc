@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 export type Rect = { x: number; y: number; h: number; w?: number };
 export type Frame = { x: number; y: number; w: number; h: number };
 
-export const STAGE: Frame = { x: 0, y: 0, w: 1452, h: 870 };
+export const STAGE: Frame = { x: 0, y: 0, w: 1452, h: 791 };
 export const MOBILE_FRAME: Frame = { x: 335, y: 20, w: 1117, h: 800 };
 
 export const TERRAIN_RECT = { x: 589, y: 0, h: 775 };
@@ -24,6 +24,12 @@ export const CORNER_RETICLE = reticleRect(1310, 575, 138);
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 
 const cqw = (n: number, frameW: number) => `calc(100cqw * ${(n / frameW).toFixed(5)})`;
+
+/** Desktop stage size: full width, or narrower when the screen left under the nav is too short. */
+export const STAGE_VARS = {
+  "--stage-h": `min(max(100svh - var(--nav-h), 28rem), 100vw * ${(STAGE.h / STAGE.w).toFixed(5)})`,
+  "--stage-w": `calc(var(--stage-h) * ${(STAGE.w / STAGE.h).toFixed(5)})`,
+} as CSSProperties;
 
 /** Positions a rect against the stage (`--l/--t/--w/--h`) and mobile frame (`--ml/--mt/--mw/--mh`). */
 export function vars(r: Required<Rect>): CSSProperties {
