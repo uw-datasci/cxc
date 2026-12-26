@@ -1,7 +1,6 @@
 export interface Sponsor {
   name: string;
   href: string;
-  /** Path under `public/`. Logos are full-colour marks shown on the light `bg-card` tile. */
   logo: string;
 }
 
@@ -29,9 +28,9 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
       },
       { name: "EnStream", href: "https://www.enstream.com", logo: "/sponsors/enstream.svg" },
     ],
-    row: "w-full sm:w-[89%]",
-    tile: "w-full",
-    aspect: "aspect-5/2 sm:aspect-6/1",
+    row: "w-full sm:w-[89%] md:w-full",
+    tile: "w-full md:w-[47%]",
+    aspect: "aspect-5/2 sm:aspect-6/1 md:aspect-7/2",
     gradient: "linear-gradient(90deg, #bbbbbb 0%, #888888 100%)",
   },
   {
@@ -47,8 +46,8 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
         logo: "/sponsors/sovereign.webp",
       },
     ],
-    row: "w-full sm:w-[77.2%]",
-    tile: "w-full sm:w-[48%]",
+    row: "w-full sm:w-[77.2%] md:w-full",
+    tile: "w-full sm:w-[48%] md:w-[30%]",
     aspect: "aspect-8/3",
     gradient: "linear-gradient(90deg, #ddcda1 0%, #b6963e 100%)",
   },
@@ -66,8 +65,8 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
         logo: "/sponsors/mef.webp",
       },
     ],
-    row: "w-full sm:w-[77.8%]",
-    tile: "w-full sm:w-[42.9%]",
+    row: "w-full sm:w-[77.8%] md:w-full",
+    tile: "w-full sm:w-[42.9%] md:w-[23.5%]",
     aspect: "aspect-8/3",
     gradient: "linear-gradient(90deg, #999790 0%, #696761 100%)",
   },
@@ -85,7 +84,7 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
       },
     ],
     row: "w-full",
-    tile: "w-[47%] sm:w-[29.7%]",
+    tile: "w-[47%] sm:w-[29.7%] md:w-[20%]",
     aspect: "aspect-8/3",
     gradient: "linear-gradient(90deg, #ddc1a1 0%, #b6763e 100%)",
   },

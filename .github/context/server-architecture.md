@@ -7,7 +7,8 @@ Related, more detailed references:
 
 - `server/README.md` — the server folder spec, including the RLS rationale
 - `.github/context/raft-reference.md` — the Raft SDK (`withRaft`, `RaftResponse`)
-- `lib/auth/guard.ts` — `withAuth`, `requireUser`, `requireRole`, `getAuthContext`
+- `lib/auth/guard.ts` — `withAuth`, `requireUser`, `requireRole`, `requireMinRole`, `getAuthContext`
+- `lib/staff/` — staff portal nav registry (`STAFF_NAV`) and `requireStaffPage`
 - The `users` domain (`server/users/`) and `app/api/me/route.ts` — the working reference
   implementation
 
@@ -103,7 +104,7 @@ CREATE POLICY application_read ON application
   FOR SELECT TO app_public
   USING (
     user_id = (SELECT app_current_user_id())
-    OR (SELECT app_current_role()) = 'organizer'
+    OR (SELECT app_role_at_least('organizer'))
   );
 
 CREATE POLICY application_insert ON application
@@ -116,8 +117,10 @@ CREATE POLICY application_insert ON application
 > new tables. A table without RLS is readable and writable by *every* signed-in user.
 > Grant only the operations the feature needs: no policy means that operation is denied.
 
-Wrap `app_current_user_id()` and `app_current_role()` in `(SELECT …)` as shown, so Postgres
-evaluates them once per statement. Mirror
+Wrap `app_current_user_id()`, `app_current_role()`, and `app_role_at_least()` in `(SELECT …)`
+as shown, so Postgres evaluates them once per statement. Gate staff access with
+`app_role_at_least('organizer')`, not `app_current_role() = 'organizer'`, so `superadmin`
+(ranked above organizer) passes too. Mirror
 `migrations/sqls/20260812031828-rls-policies-up.sql`. Write the matching `-down.sql`.
 
 ### 3.2 Repository — SQL only
@@ -349,7 +352,14 @@ export async function submitApplication(formData: FormData) {
 ```
 
 - Use `requireRole("organizer")` for organizer-only pages. It returns a 404 to everyone
-  else.
+  else. `superadmin` passes every role gate (`hasRole()` in `lib/auth/roles.ts`), so never
+  list it alongside `organizer`.
+- For "this role or above", use `requireMinRole("volunteer")` (or `withAuth(…, { minRole })`).
+  Ranks mirror `app_role.rank`: user < hacker < volunteer < organizer < superadmin.
+- **Staff portal pages** (`app/(staff)/staff/*`, `app/(staff)/admin/*`) get an entry in
+  `STAFF_NAV` (`lib/staff/nav.ts`) and start with `await requireStaffPage("<href>")`. The
+  entry's `minRole` drives both the sidebar and the gate. Guard every page, not just the
+  layout: a layout check does not stop its pages from rendering.
 - Use `getAuthContext()` only for pages that must work for signed-out or unverified users,
   such as `/verify-email`.
 - **Prefer Server Components and Server Actions for the app's own pages.** Add an
@@ -384,8 +394,11 @@ export async function fetchMyApplication(): Promise<Application | null> {
   migration that checks the caller's authority itself, grant `EXECUTE` to `app_public`,
   and call it from a repository. `grant_user_role()` in the rls-policies migration is the
   model.
-- **Organizer reads across users** belong in RLS (`OR (SELECT app_current_role()) =
-  'organizer'`), not in the app layer.
+- **Organizer reads across users** belong in RLS (`OR (SELECT app_role_at_least('organizer'))`),
+  not in the app layer.
+- **Names and emails** live in `neon_auth."user"`, which only `app_admin` can read (columns
+  `id, name, email, "createdAt"`). Reach them through a rank-checking `SECURITY DEFINER`
+  function, like the `staff_*` functions in the staff-directory migration.
 
 ### 4.1 Application launch
 
@@ -441,6 +454,56 @@ export class ResumeService extends StorageService {
 - **Adding a feature** (e.g. photos): create the bucket on each Neon branch, then a subclass
   with its own policy (`types: [JPEG, PNG, WEBP]`). The base needs no changes. Credentials
   are the shared `AWS_*` env vars; bucket names are not configuration.
+
+### 4.3 Application review
+
+Staff score applications in `server/review/`. The rubric (criteria, weights, reviews per
+application, hold length, flags) is `config/review-rubric.ts`; take the numbers from there.
+
+- **Who reviews:** `REVIEWER_MIN_ROLE` in `lib/auth/roles.ts` and its SQL twin
+  `app_can_review()`. Change both together.
+- **Reviewing is blind.** `ReviewService` hands reviewers a `ReviewView`, whose fields are
+  picked one by one in `review.rules.ts`. Never add a name, email, university, or storage
+  key to it. The resume and links stay `null` until the written answers are scored.
+- **Applications come from `ApplicationService`** (`getForReview`, `getReviewResumeUrl`,
+  `getApplicantNames`), never from the applications repository.
+- **Writes go through the `review_*` SQL functions.** `app_public` can't write `review`,
+  `review_assignment`, `review_edit`, or `review_recusal`. `review_queue()` holds the
+  counting rule (how many reviews an application has and needs); reuse it.
+- **Claiming is a POST, never a page render.** `/admin/review` only shows the application the
+  reviewer already holds.
+- **Concerns:** an application is blocked while a Concern is newer than its
+  `concern_resolution`, or once it is disqualified. Only organizers settle them.
+  `concern_is_open()` is that rule; don't write it again in TypeScript.
+- **Scores come from `application_scores()`**, organizers only: raw, adjusted for each
+  reviewer's harshness, and what still blocks a decision. Anything that ranks applications
+  reads it instead of averaging reviews itself.
+- **`ReviewStatsService`** feeds the stats page with grouped rows, never whole reviews. Its
+  highlight limits are `monitoring` in the rubric.
+- **Practice comes first.** Reviewers score the made-up applications in
+  `config/practice-applications.ts` before `review_claim_next()` hands them a real one.
+  `practice` in the rubric turns that off or starts everyone over. `PracticeService` keeps
+  the scores in `practice_review`; never read that table for anything about real applications.
+
+### 4.4 Admissions
+
+`server/admissions/` turns scores into offer rounds (`/admin/admissions`). A round is a draft:
+nothing decides or sends anything yet.
+
+- **Organizers read, superadmins write.** RLS on `decision_round` and
+  `decision_round_override` enforces it, and only drafts can change. There is one draft per
+  kind at a time.
+- **`application_ranking()` ranks; `decision_round_list()` picks.** Who is in a round is
+  decided only there. Never work it out again in TypeScript, and freeze its rows when sending.
+- **`app_public` can't change a round's `status`.** Sending needs its own `SECURITY DEFINER`
+  function.
+- **Names show here, unlike in review.** `getApplication()` returns nothing until an
+  application is fully reviewed, so nobody reads other scores before giving their own.
+- **Organizers set the number of offers.** Never suggest or calculate it.
+- **Only superadmins download the ranking CSV** (`exportRanking()`, guarded by the route). It has
+  names, emails and the draft round, but never answers, resume links or reviewer names.
+
+---
 
 ## 5. Self-check before you finish
 

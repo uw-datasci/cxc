@@ -7,7 +7,7 @@ import { RaftResponse, withRaft } from "@uw-datasci/raft";
 
 import { UserService } from "@/server/users/users.service";
 import type { AuthContext } from "@/types/auth";
-import type { Role } from "./roles";
+import { hasRole, roleAtLeast, type Role } from "./roles";
 import { AUTH_ROUTES } from "./routes";
 import { auth } from "./server";
 
@@ -73,7 +73,8 @@ export async function redirectIfSignedIn(destination: string): Promise<void> {
 }
 
 /**
- * Requires an authenticated caller holding one of `roles`.
+ * Requires an authenticated caller holding one of `roles`. A superadmin always
+ * passes.
  *
  * A caller with the wrong role gets a 404, not a 403: confirming that a page
  * exists but is off-limits leaks the shape of the organizer surface to anyone
@@ -81,18 +82,17 @@ export async function redirectIfSignedIn(destination: string): Promise<void> {
  */
 export async function requireRole(...roles: Role[]): Promise<AuthContext> {
   const ctx = await requireUser();
-  if (!roles.includes(ctx.role)) notFound();
+  if (!hasRole(ctx.role, roles)) notFound();
   return ctx;
 }
 
-/**
- * Route segment params, in the shape `withRaft` constrains its context to.
- *
- * Declare a route's params as a **type alias**, not an `interface` —
- * `type Params = { id: string }` picks up an implicit index signature and
- * satisfies this, whereas an equivalent `interface` does not and will not
- * compile.
- */
+/** Requires a caller ranked at or above `min`; anyone below gets a 404. */
+export async function requireMinRole(min: Role): Promise<AuthContext> {
+  const ctx = await requireUser();
+  if (!roleAtLeast(ctx.role, min)) notFound();
+  return ctx;
+}
+
 type RouteParams = Record<string, string | string[]>;
 
 type RouteContext<TParams extends RouteParams = RouteParams> = {
@@ -130,7 +130,7 @@ type RouteHandler<TParams extends RouteParams> = (
  */
 export function withAuth<TParams extends RouteParams = Record<string, string>>(
   handler: RouteHandler<TParams>,
-  options?: { roles?: readonly Role[]; allowUnverified?: boolean }
+  options?: { roles?: readonly Role[]; minRole?: Role; allowUnverified?: boolean }
 ) {
   return withRaft<RouteContext<TParams>>(async (request, context) => {
     const ctx = await getAuthContext();
@@ -144,7 +144,10 @@ export function withAuth<TParams extends RouteParams = Record<string, string>>(
       );
     }
 
-    if (options?.roles && !options.roles.includes(ctx.role)) return RaftResponse.notFound();
+    if (options?.roles && !hasRole(ctx.role, options.roles)) return RaftResponse.notFound();
+    if (options?.minRole && !roleAtLeast(ctx.role, options.minRole)) {
+      return RaftResponse.notFound();
+    }
 
     return handler(request, context, ctx);
   });

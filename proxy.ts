@@ -3,6 +3,7 @@ import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { auth } from "@/lib/auth/server";
 
 const requireSession = auth.middleware({ loginUrl: AUTH_ROUTES.signIn });
+const STAFF_AREAS = ["/staff", "/admin"];
 
 /**
  * Query param Neon Auth appends to `callbackURL` when returning from Google / GitHub. Only
@@ -19,7 +20,9 @@ export default function proxy(request: NextRequest) {
     return requireSession(request);
   }
 
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) return requireSession(request);
+  if (STAFF_AREAS.some((area) => pathname === area || pathname.startsWith(`${area}/`))) {
+    return requireSession(request);
+  }
 
   return NextResponse.next();
 }

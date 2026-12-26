@@ -1,5 +1,4 @@
 export interface TeamMember {
-  /** `<first>-<last>`; also names the photo, `public/team/<id>.webp`. */
   id: string;
   name: string;
   role: string;

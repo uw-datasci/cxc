@@ -3,8 +3,10 @@ import {
   type Application,
   type ApplicationAgreements,
   type ApplicationStep,
-  type ResumeUploadTicket,
 } from "@/types/application";
+import type { UploadTicket } from "@/types/storage";
+
+import { readApiError } from "./errors";
 
 /** Error from the applications API, with the fields still missing when submit is refused. */
 export class ApplicationApiError extends Error {
@@ -20,16 +22,11 @@ export class ApplicationApiError extends Error {
 async function parse<T = Application>(response: Response): Promise<T> {
   if (response.ok) return response.json() as Promise<T>;
 
-  const body = (await response.json().catch(() => null)) as {
-    error?: string;
-    message?: string;
-    missing?: string[];
-  } | null;
-  throw new ApplicationApiError(
-    body?.message ?? body?.error ?? `Request failed (${response.status})`,
-    response.status,
-    body?.missing
+  const { message, missing } = await readApiError(
+    response,
+    `Request failed (${response.status})`
   );
+  throw new ApplicationApiError(message, response.status, missing);
 }
 
 /** The signed-in user's application, or `null` if they have not started one. */
@@ -87,7 +84,7 @@ export async function uploadResume(
   file: File,
   { onProgress, signal }: { onProgress?: (fraction: number) => void; signal?: AbortSignal } = {}
 ): Promise<Application> {
-  const ticket = await parse<ResumeUploadTicket>(
+  const ticket = await parse<UploadTicket>(
     await fetch("/api/applications/resume/upload-url", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

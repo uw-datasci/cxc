@@ -6,6 +6,7 @@ import { NotOpenScreen } from "@/components/portal/NotOpenScreen";
 import { clientConfig } from "@/config/client";
 import { isPast } from "@/lib/utils/date";
 import { requireUser } from "@/lib/auth/guard";
+import { formatDateTime } from "@/lib/utils/date";
 import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import {
   APPLICATION_STEPS_INFO,
@@ -15,12 +16,6 @@ import {
 import { applicationService } from "@/server/applications/applications.service";
 
 export const metadata: Metadata = { title: RESUME_SCREEN_COPY.title };
-
-const LAST_SAVED_FORMAT = new Intl.DateTimeFormat("en-CA", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "America/Toronto",
-});
 
 /**
  * Entry point for a signed-in applicant ("My application", sign-in, email verification).
@@ -75,7 +70,7 @@ export default async function ContinueApplicationPage() {
       resumeStep={resumeStep}
       resumeHref={steps[resumeStep - 1].href}
       steps={steps}
-      lastSaved={LAST_SAVED_FORMAT.format(new Date(application.updatedAt))}
+      lastSaved={formatDateTime(application.updatedAt)}
     />
   );
 }

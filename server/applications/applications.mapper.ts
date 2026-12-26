@@ -5,58 +5,86 @@ import {
   type HackathonExperience,
   type Skill,
 } from "@/types/application";
+import type { ReviewableApplication } from "@/types/review";
 
-import type { ApplicationRow } from "./applications.types";
+import type { ApplicationRecord, ReviewableRecord } from "./applications.types";
 
-/** Maps a database row to the shape the API returns. */
-export function toApplication(row: ApplicationRow): Application {
+/**
+ * Nests a flat record into the API shape. Fields are picked explicitly so extra columns
+ * (e.g. `previousResumeKey`) never leak into a response.
+ */
+export function toApplication(record: ApplicationRecord): Application {
   return {
-    id: row.id,
-    status: row.status === "submitted" ? "submitted" : "draft",
+    id: record.id,
+    status: record.status === "submitted" ? "submitted" : "draft",
     profile: {
-      firstName: row.first_name,
-      lastName: row.last_name,
-      preferredName: row.preferred_name,
+      firstName: record.firstName,
+      lastName: record.lastName,
+      preferredName: record.preferredName,
     },
     personal: {
-      phone: row.phone,
-      country: row.country,
-      university: row.university,
-      program: row.program,
-      yearOfStudy: row.year_of_study,
-      age: row.age,
-      ethnicity: row.ethnicity,
-      dietaryRestrictions: row.dietary_restrictions,
-      gender: row.gender,
-      tshirtSize: row.tshirt_size,
-      hackathonExperience: row.hackathon_experience.filter(
-        (item): item is HackathonExperience =>
-          (HACKATHON_EXPERIENCE as readonly string[]).includes(item)
-      ),
-      hackathonsAttended: row.hackathons_attended,
-      skills: row.skills.filter((item): item is Skill =>
-        (SKILLS as readonly string[]).includes(item)
-      ),
-      discord: row.discord,
-      github: row.github,
-      linkedin: row.linkedin,
-      xHandle: row.x_handle,
-      resumeSponsorConsent: row.resume_sponsor_consent,
-      resumeKey: row.resume_key,
+      phone: record.phone,
+      country: record.country,
+      university: record.university,
+      program: record.program,
+      yearOfStudy: record.yearOfStudy,
+      age: record.age,
+      ethnicity: record.ethnicity,
+      dietaryRestrictions: record.dietaryRestrictions,
+      gender: record.gender,
+      tshirtSize: record.tshirtSize,
+      hackathonExperience: record.hackathonExperience.filter(isHackathonExperience),
+      hackathonsAttended: record.hackathonsAttended,
+      skills: record.skills.filter(isSkill),
+      discord: record.discord,
+      github: record.github,
+      linkedin: record.linkedin,
+      xHandle: record.xHandle,
+      resumeSponsorConsent: record.resumeSponsorConsent,
+      resumeKey: record.resumeKey,
     },
     questions: {
-      project: row.answer_project,
-      aiHallucination: row.answer_ai_hallucination,
-      prompt: row.answer_prompt,
-      cxcName: row.answer_cxc_name,
+      project: record.project,
+      aiHallucination: record.aiHallucination,
+      prompt: record.prompt,
+      cxcName: record.cxcName,
     },
     agreements: {
-      mlhCodeOfConduct: row.mlh_code_of_conduct,
-      mlhDataSharing: row.mlh_data_sharing,
-      mlhEmails: row.mlh_emails,
-      cxcTerms: row.cxc_terms,
+      mlhCodeOfConduct: record.mlhCodeOfConduct,
+      mlhDataSharing: record.mlhDataSharing,
+      mlhEmails: record.mlhEmails,
+      cxcTerms: record.cxcTerms,
     },
-    submittedAt: row.submitted_at ? new Date(row.submitted_at).toISOString() : null,
-    updatedAt: new Date(row.updated_at).toISOString(),
+    submittedAt: record.submittedAt ? new Date(record.submittedAt).toISOString() : null,
+    updatedAt: new Date(record.updatedAt).toISOString(),
   };
+}
+
+/** The blinded shape for reviewers. Leaves out the owner and the resume's storage key. */
+export function toReviewable(record: ReviewableRecord): ReviewableApplication {
+  return {
+    id: record.id,
+    program: record.program,
+    yearOfStudy: record.yearOfStudy,
+    skills: record.skills.filter(isSkill),
+    hackathonExperience: record.hackathonExperience.filter(isHackathonExperience),
+    hackathonsAttended: record.hackathonsAttended,
+    github: record.github,
+    linkedin: record.linkedin,
+    hasResume: Boolean(record.resumeKey?.trim()),
+    answers: {
+      project: record.project,
+      aiHallucination: record.aiHallucination,
+      prompt: record.prompt,
+      cxcName: record.cxcName,
+    },
+  };
+}
+
+function isSkill(value: string): value is Skill {
+  return (SKILLS as readonly string[]).includes(value);
+}
+
+function isHackathonExperience(value: string): value is HackathonExperience {
+  return (HACKATHON_EXPERIENCE as readonly string[]).includes(value);
 }

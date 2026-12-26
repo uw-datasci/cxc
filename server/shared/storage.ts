@@ -13,42 +13,29 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { getStorageConfig } from "@/config/server";
+import { isUuid } from "@/lib/utils/validation";
+import type { UploadTicket } from "@/types/storage";
 
 /**
  * Neon Object Storage (S3-compatible). Each file feature extends {@link StorageService}
  * with its own bucket and {@link FilePolicy}.
  */
 
-/** A parsed value, or an error message for the client. */
 export type Parsed<T> = { ok: true; value: T } | { ok: false; message: string };
 
-/** An accepted file type. */
 export interface FileType {
   contentType: string;
-  /** Without the dot. */
   extension: string;
-  /** Shown to users, e.g. "PDF". */
   name: string;
-  /** Bytes a real file of this type contains; every run must match. */
   signature: readonly { offset?: number; bytes: readonly number[] }[];
 }
 
-/** What a storage feature accepts. */
 export interface FilePolicy {
-  /** Shown to users, e.g. "resume". */
   label: string;
   maxBytes: number;
   types: readonly FileType[];
 }
 
-/** A presigned URL the browser uploads one object to. */
-export interface UploadTicket {
-  key: string;
-  uploadUrl: string;
-  expiresAt: string;
-}
-
-/** The file a client says it will upload. */
 export interface DeclaredFile {
   type: FileType;
   size: number;
@@ -88,7 +75,6 @@ export const WEBP: FileType = {
 const MEGABYTE = 1024 * 1024;
 /** S3's limit per `DeleteObjects` request. */
 const DELETE_BATCH_SIZE = 1000;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 let sharedClient: S3Client | undefined;
 
@@ -175,7 +161,7 @@ export abstract class StorageService {
     return (
       rest.length === 0 &&
       id !== undefined &&
-      UUID.test(id) &&
+      isUuid(id) &&
       this.policy.types.some((type) => type.extension === extension)
     );
   }

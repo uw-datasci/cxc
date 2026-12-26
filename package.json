@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build:local",
+    "test": "vitest run",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build:local",
     "ui:add": "node scripts/ui-add.mjs",
     "migrate": "node scripts/migrate.js",
     "migrate:down": "node scripts/migrate.js down",
@@ -71,7 +72,8 @@
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.7.4",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.8.1"
 }

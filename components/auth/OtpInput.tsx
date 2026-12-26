@@ -6,13 +6,9 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type OtpInputProps = {
-  /** Name of the hidden input that carries the joined code in the form's `FormData`. */
   name: string;
-  /** Number of digits; the emailed codes are 6. */
   length?: number;
-  /** `id` of the element that labels the group. */
   labelledBy: string;
-  /** `id` of an error message to announce with the group. */
   describedBy?: string;
   invalid?: boolean;
   disabled?: boolean;

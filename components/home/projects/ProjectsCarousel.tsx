@@ -115,7 +115,6 @@ type Mode =
   | { kind: "drag" }
   | { kind: "rest" };
 
-/** What holds the drift still regardless of the resume timer. */
 type Hold = "hover" | "drag" | "modal";
 
 interface Drag {
@@ -125,7 +124,6 @@ interface Drag {
   moved: boolean;
   lastX: number;
   lastT: number;
-  /** Release speed, in cards per ms. */
   velocity: number;
 }
 

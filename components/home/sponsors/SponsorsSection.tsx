@@ -9,7 +9,9 @@ export function SponsorsSection() {
       <HudMarkers />
 
       <SectionBar number="03" title="Our sponsors" className="relative" />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pt-14 sm:px-10 lg:w-[min(100%,calc(124svh-21rem))] lg:gap-[clamp(1.5rem,4.5svh,4.5rem)] lg:px-0 lg:pt-[clamp(1rem,3svh,3.5rem)]">
+      {/* On desktop the width follows the screen's height, so all the tiers fit one screen.
+          The caps keep the cards clear of the vertical hairline. */}
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pt-14 sm:px-10 lg:w-[min(84%,67rem,max(145svh-23.5rem,40rem))] lg:gap-[clamp(1rem,3.5svh,4.5rem)] lg:px-0 lg:pt-[clamp(1rem,3svh,3.5rem)]">
         {SPONSOR_TIERS.map((tier) => (
           <TierBlock key={tier.id} tier={tier} />
         ))}
@@ -44,7 +46,7 @@ function TierBlock({ tier }: Readonly<TierBlockProps>) {
 
       <ul
         className={cn(
-          "flex flex-wrap justify-center gap-x-3 gap-y-6 sm:justify-evenly sm:gap-x-0 sm:gap-y-9 lg:gap-y-[clamp(0.75rem,2svh,2.25rem)]",
+          "flex flex-wrap justify-center gap-x-3 gap-y-6 sm:justify-evenly sm:gap-x-0 sm:gap-y-9 md:justify-center md:gap-x-[2%] lg:gap-y-[clamp(0.75rem,2svh,2.25rem)]",
           tier.row
         )}
       >
@@ -104,7 +106,7 @@ function HudMarkers() {
       <div className="relative mx-auto h-full w-full max-w-7xl">
         <span className="absolute top-[9.8%] left-[91.5%] size-2.25 border-2 border-primary" />
         <span className="absolute top-[10.1%] left-[84.2%] h-px w-[6.6%] bg-foreground" />
-        <span className="absolute top-[11.2%] left-[91.9%] h-[21.4%] w-px bg-foreground" />
+        <span className="absolute top-[11.2%] left-[91.9%] h-[21.4%] w-px bg-foreground md:max-lg:hidden" />
         <span className="absolute top-[91.6%] left-[8.2%] h-[5.7%] w-px bg-foreground" />
         <span className="absolute top-[97.8%] left-[7.8%] size-2.25 border-2 border-primary" />
         <span className="absolute top-[98.9%] left-[7.8%] size-2.25 border-2 border-primary" />

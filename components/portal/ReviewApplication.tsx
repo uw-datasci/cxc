@@ -114,9 +114,7 @@ const EDIT_HREF: Record<Exclude<StepKey, "profile">, string> = {
 type Field = {
   label: string;
   value: string | null;
-  /** Key in `missing`, for required fields. */
   requiredKey?: string;
-  /** Spans both columns (long answers). */
   wide?: boolean;
 };
 
