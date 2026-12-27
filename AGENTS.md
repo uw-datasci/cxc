@@ -5,7 +5,7 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 ·
 (`radix-vega` style) · pnpm. Path alias `@/*` maps to the repo root (there is no `src/`).
 
 Commands: `pnpm dev`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm ui:add <component>`,
-`pnpm test` (Vitest, `*.test.ts` next to the code),
+`pnpm test` (Vitest, `*.test.ts` next to the code; role access tests in `tests/access/`),
 `pnpm check` (lint + typecheck + test + build, mirroring CI). Git hooks (husky): pre-commit runs
 lint-staged (prettier + eslint --fix on staged files), typecheck and tests; pre-push runs `pnpm check`.
 

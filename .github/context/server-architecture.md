@@ -525,3 +525,7 @@ nothing decides or sends anything yet.
    `RaftResponse.*`.
 6. Route `params` use a `type` alias and are `await`ed.
 7. `pnpm lint` passes. The restricted-import rule catches layer violations.
+8. New admin routes and staff pages are listed, with who may use them, in
+   `tests/access/routes.test.ts` or `pages.test.ts`; `pnpm test` fails until they are. New
+   policies and `SECURITY DEFINER` functions get a case in `tests/access/database.test.ts`,
+   which runs every migration on an in-memory Postgres (PGlite) and queries it as each role.
