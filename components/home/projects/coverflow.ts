@@ -39,7 +39,7 @@ export const shortestSteps = (from: number, to: number, n: number) =>
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** How a card at `offset` from the centre looks, interpolated between the keyframes. */
+/** How a card at `offset` from the centre looks, interpolated between the keyframes. Nearer cards stack on top. */
 export function lookAt(offset: number): CardLook {
   const side = Math.sign(offset) || 1;
   const d = Math.min(Math.abs(offset), KEYFRAMES[KEYFRAMES.length - 1][0]);
@@ -54,7 +54,6 @@ export function lookAt(offset: number): CardLook {
     x: side * lerp(x0, x1, t),
     scale: lerp(s0, s1, t),
     opacity: lerp(a0, a1, t),
-    // Nearer cards stack on top.
     z: Math.round(40 - d * 10),
   };
 }

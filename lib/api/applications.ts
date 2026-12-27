@@ -78,6 +78,9 @@ export async function submitApplication(
  * 2. `PUT`s the file straight to storage (XHR, so `onProgress` gets real upload progress),
  * 3. confirms the upload, which the server verifies before attaching it.
  *
+ * It always declares a PDF, because some systems report no MIME type for one; the server
+ * checks the bytes regardless.
+ *
  * Throws `ApplicationApiError` on any failure; its `message` is safe to show to the user.
  */
 export async function uploadResume(
@@ -88,7 +91,6 @@ export async function uploadResume(
     await fetch("/api/applications/resume/upload-url", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      // Some systems report no MIME type for PDFs; the server checks the bytes regardless.
       body: JSON.stringify({ contentType: RESUME_CONTENT_TYPE, size: file.size }),
       signal,
     })

@@ -19,16 +19,14 @@ const FORM_ID = "sign-up-form";
 /** Matches the minimum enforced on reset (see ResetPasswordForm). */
 const MIN_PASSWORD_LENGTH = 8;
 
-/** A light shape check; the auth server is the real judge of an address. */
-
 type SignUpValues = Record<AccountField, string>;
 
+/** Passwords aren't trimmed: spaces are legitimate characters in them. */
 function readValues(form: HTMLFormElement): SignUpValues {
   const data = new FormData(form);
   const text = (name: AccountField) => String(data.get(name) ?? "");
   return {
     email: text("email").trim(),
-    // Not trimmed: spaces are legitimate password characters.
     password: text("password"),
     confirmPassword: text("confirmPassword"),
   };

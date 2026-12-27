@@ -68,8 +68,8 @@ async function call(route: string) {
   const [method] = route.split(" ");
   let reached = false;
   const id = uuid(999);
+  // Only the handler reads params, so this tells its own 404 from the guard's.
   const context = {
-    // Only the handler reads params, so this tells its own 404 from the guard's.
     get params() {
       reached = true;
       return Promise.resolve({

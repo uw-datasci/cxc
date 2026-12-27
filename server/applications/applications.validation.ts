@@ -118,14 +118,15 @@ export function parseAgreements(input: unknown): Parsed<ApplicationAgreements> {
   }
 }
 
-/** Fields the design marks with `*`, keyed the way the client names them. */
+/**
+ * Fields the design marks with `*`, keyed the way the client names them. A partial phone
+ * number, or "Other" without saying what it is (see joinChoices), is not an answer yet.
+ */
 export function missingRequiredFields(app: Application): string[] {
   const { profile, personal, questions } = app;
   const required: Record<string, unknown> = {
     "profile.firstName": profile.firstName,
     "profile.lastName": profile.lastName,
-    // "Other" without saying what it is (see joinChoices) is not an answer yet.
-    // A partial number saved as a draft is not an answer yet.
     "personal.phone": personal.phone && isValidPhone(personal.phone) ? personal.phone : null,
     "personal.country": personal.country,
     "personal.university": hasUnfinishedOther(personal.university) ? null : personal.university,

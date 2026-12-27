@@ -116,11 +116,11 @@ function toNames(profile: ProfileStep | null): NameValues {
   };
 }
 
+/** Dropdown choices only; an "Other" detail lives in its own state (see the form). */
 function toValues(personal: PersonalStep | null): PersonalValues {
   return {
     phone: personal?.phone ?? "",
     country: personal?.country ?? "",
-    // The dropdown choice only; an "Other" detail lives in its own state (see the form).
     university: splitChoices(personal?.university ?? null).choices[0] ?? "",
     program: personal?.program ?? "",
     yearOfStudy: personal?.yearOfStudy ?? "",

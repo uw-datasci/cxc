@@ -4,20 +4,22 @@ import { defineConfig } from "vitest/config";
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
+/**
+ * - `server-only` is swapped for an empty file: its real entry throws outside a Server Component.
+ * - `env` is made up, so config/server.ts loads and no test can reach a real service.
+ * - Raft is inlined because it imports "next/server" in a way plain Node can't resolve.
+ */
 export default defineConfig({
   resolve: {
     alias: {
       "@": local("."),
-      // Next swaps this out itself; its real entry throws outside a Server Component.
       "server-only": local("node_modules/server-only/empty.js"),
     },
   },
   test: {
     include: ["**/*.test.ts"],
     exclude: ["node_modules/**", ".next/**"],
-    // It imports "next/server" without an extension, which plain Node can't resolve.
     server: { deps: { inline: ["@uw-datasci/raft"] } },
-    // Made up, so config/server.ts loads and no test can reach a real service.
     env: {
       ADMIN_DATABASE_URL: "postgres://test:test@db.invalid/test",
       DATABASE_URL: "postgres://test:test@db.invalid/test",

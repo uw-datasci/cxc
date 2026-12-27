@@ -27,10 +27,10 @@ export default function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
+// Every route except Next internals, the app/ favicon and icon, and static files from
+// public/ (/home/* landing-page assets, /team/* photos, /sponsors/* logos). Don't exclude
+// by file extension: a dynamic route such as /api/auth/[...path] would then be reachable
+// as /api/auth/anything.json.
 export const config = {
-  // Every route except Next internals, the app/ favicon and icon, and static files from
-  // public/ (/home/* landing-page assets, /team/* photos, /sponsors/* logos). Don't exclude
-  // by file extension: a dynamic route such as /api/auth/[...path] would then be reachable
-  // as /api/auth/anything.json.
   matcher: ["/((?!_next/|__nextjs|favicon\\.ico$|icon\\.png$|home/|team/|sponsors/).*)"],
 };

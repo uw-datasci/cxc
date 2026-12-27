@@ -14,13 +14,18 @@ export interface SponsorTier {
   gradient: string;
 }
 
+/**
+ * In-kind sponsors are in the silver tier. Where some logos came from:
+ * - Équité: primary logo (EN, with tagline), cut from their supplied EPS. Their brand guide
+ *   puts the full-colour version on light backgrounds.
+ * - Sovereign: crest only, from their site header; swap for a full lockup if they send one.
+ * - CEIMIA: their site logo has a white wordmark for dark headers; recoloured to BLACK here.
+ */
 export const SPONSOR_TIERS: readonly SponsorTier[] = [
   {
     id: "platinum",
     label: "Platinum sponsors",
     sponsors: [
-      // Équité's primary logo (EN, with tagline), cut from their supplied EPS. Their brand
-      // guide puts the full-colour version on light backgrounds.
       {
         name: "Équité Association",
         href: "https://www.equiteassociation.com",
@@ -39,7 +44,6 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
     sponsors: [
       { name: "Huawei", href: "https://www.huawei.com", logo: "/sponsors/huawei.svg" },
       { name: "Pax AI", href: "https://www.paxai.com", logo: "/sponsors/pax.svg" },
-      // Crest only, from their site header; swap for a full lockup if they send one.
       {
         name: "Sovereign PSG Corp",
         href: "https://sovereigncorp.ca",
@@ -54,7 +58,6 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
   {
     id: "silver",
     label: "Silver sponsors",
-    // In-kind sponsors, shown in the silver tier.
     sponsors: [
       { name: "Backboard.io", href: "https://backboard.io", logo: "/sponsors/backboard.svg" },
       { name: "Billennium", href: "https://billennium.com", logo: "/sponsors/billennium.svg" },
@@ -75,7 +78,6 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
     label: "Bronze sponsors",
     sponsors: [
       { name: "Accenture", href: "https://www.accenture.com", logo: "/sponsors/accenture.svg" },
-      // CEIMIA's site logo has a white wordmark for dark headers; recoloured to BLACK here.
       { name: "CEIMIA", href: "https://ceimia.org/en", logo: "/sponsors/ceimia.svg" },
       {
         name: "Environics Analytics",

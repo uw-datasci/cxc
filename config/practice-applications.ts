@@ -6,9 +6,18 @@ import type { PracticeApplication } from "@/types/review";
  * Edit them through a PR. Reviewers see `label` only after they've scored it, so keep it
  * neutral. Scores are stored by `id`: never reuse one for a different application, and raise
  * `practice.round` in config/review-rubric.ts if people should start over.
+ *
+ * What each one is for:
+ * - bus-delays: Strong project, clearly owned and explained.
+ * - library-seats: A modest class project, explained very well. Should beat ai-platform.
+ * - ai-platform: Sounds impressive, says nothing specific.
+ * - plant-journal: Little experience, real enthusiasm.
+ * - one-liners: Strong resume, barely tried on the answers.
+ * - polished-essay: Polished and general: does it read as AI-written, and does that change the score?
+ * - chess-engine: Good technical answers, careless everywhere else.
+ * - grocery-prices: Decent answers with no resume: the resume criterion scores 1 on its own.
  */
 export const practiceApplications: readonly PracticeApplication[] = [
-  // Strong project, clearly owned and explained.
   {
     id: "bus-delays",
     label: "Bus delay forecaster",
@@ -32,7 +41,6 @@ export const practiceApplications: readonly PracticeApplication[] = [
     resume:
       "EXPERIENCE\nData analyst intern, city parks department (4 months): cleaned ten years of permit records and built the dashboard staff now use every week.\n\nPROJECTS\nBus delay forecaster: Python, LightGBM, 5 months of live data.\nCourse planner: small web app, about 200 student users.\n\nEDUCATION\nBMath Statistics, 3rd year.",
   },
-  // A modest class project, explained very well. Should beat the startup below.
   {
     id: "library-seats",
     label: "Library seat survey",
@@ -55,7 +63,6 @@ export const practiceApplications: readonly PracticeApplication[] = [
     resume:
       "EXPERIENCE\nLibrary page, part time (1 year).\nCampus tour guide (2 years).\n\nPROJECTS\nLibrary seat survey (group of 4): survey design, R, short report to library staff.\n\nEDUCATION\nBA Geography, 3rd year. GIS and statistics courses.",
   },
-  // Sounds impressive, says nothing specific.
   {
     id: "ai-platform",
     label: "AI platform founder",
@@ -78,7 +85,6 @@ export const practiceApplications: readonly PracticeApplication[] = [
     resume:
       "EXPERIENCE\nFounder and CEO, AI learning startup (8 months): led a team of 5, pitched at 4 competitions.\nSoftware intern, bank (4 months): worked on internal tools.\n\nPROJECTS\nAI learning platform: web app using a language model API.\n\nEDUCATION\nBASc Computer Engineering, 3rd year.",
   },
-  // Little experience, real enthusiasm.
   {
     id: "plant-journal",
     label: "Plant watering log",
@@ -101,7 +107,6 @@ export const practiceApplications: readonly PracticeApplication[] = [
     resume:
       "EXPERIENCE\nGarden centre assistant (2 summers).\n\nACTIVITIES\nBiology student society, events volunteer.\nCompleted a free online Python course.\n\nEDUCATION\nBSc Biology, 1st year.",
   },
-  // Strong resume, barely tried on the answers.
   {
     id: "one-liners",
     label: "One-line answers",
@@ -122,7 +127,6 @@ export const practiceApplications: readonly PracticeApplication[] = [
     resume:
       "EXPERIENCE\nMachine learning intern, logistics company (8 months): shipped a demand forecasting model used in 12 warehouses.\nResearch assistant, time series lab (1 year): co-author on one workshop paper.\n\nPROJECTS\nOpen source forecasting library: maintainer, 300 stars, 14 contributors.\n\nEDUCATION\nMMath Computer Science, 1st year. BCS with distinction.",
   },
-  // Polished and general: does it read as AI-written, and does that change the score?
   {
     id: "polished-essay",
     label: "Health data dashboard",
@@ -145,7 +149,6 @@ export const practiceApplications: readonly PracticeApplication[] = [
     resume:
       "EXPERIENCE\nClinic volunteer (1 year): front desk and scheduling.\n\nPROJECTS\nHealth data dashboard: Tableau, public dataset.\n\nEDUCATION\nBSc Health Sciences, 2nd year.",
   },
-  // Good technical answers, careless everywhere else.
   {
     id: "chess-engine",
     label: "Chess mistake finder",
@@ -167,7 +170,6 @@ export const practiceApplications: readonly PracticeApplication[] = [
     resume:
       "EXPERIENCE\nMath tutor (2 years).\n\nPROJECTS\nChess mistake finder: Python, clustering, 900 games.\n\nEDUCATION\nBMath, 2nd year. Regional chess team.",
   },
-  // Decent answers with no resume: the resume criterion scores 1 on its own.
   {
     id: "grocery-prices",
     label: "Grocery price tracker",

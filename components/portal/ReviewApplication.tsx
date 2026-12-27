@@ -124,7 +124,8 @@ type Field = {
  * its page (which returns here). Step 1's row also shows the account email, read-only.
  * Below them are the agreements: MLH's three member-event checkboxes and the CxC Terms and
  * Privacy Policy. "Submit" needs the required ones ticked, sends all four with
- * `POST /api/applications/submit`, then shows the confirmation screen.
+ * `POST /api/applications/submit`, then shows the confirmation screen. `missing` lists the
+ * required fields still blank, as keyed by that endpoint.
  */
 export function ReviewApplication({
   application,
@@ -133,7 +134,6 @@ export function ReviewApplication({
 }: {
   application: Application;
   email: string;
-  /** Required fields still blank, as keyed by the submit endpoint. */
   missing: string[];
 }) {
   const router = useRouter();

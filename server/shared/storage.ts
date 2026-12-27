@@ -16,11 +16,6 @@ import { getStorageConfig } from "@/config/server";
 import { isUuid } from "@/lib/utils/validation";
 import type { UploadTicket } from "@/types/storage";
 
-/**
- * Neon Object Storage (S3-compatible). Each file feature extends {@link StorageService}
- * with its own bucket and {@link FilePolicy}.
- */
-
 export type Parsed<T> = { ok: true; value: T } | { ok: false; message: string };
 
 export interface FileType {
@@ -41,11 +36,12 @@ export interface DeclaredFile {
   size: number;
 }
 
+// The signature bytes spell "%PDF-" for PDF, and "RIFF" then "WEBP" for WebP.
 export const PDF: FileType = {
   contentType: "application/pdf",
   extension: "pdf",
   name: "PDF",
-  signature: [{ bytes: [0x25, 0x50, 0x44, 0x46, 0x2d] }], // "%PDF-"
+  signature: [{ bytes: [0x25, 0x50, 0x44, 0x46, 0x2d] }],
 };
 
 export const JPEG: FileType = {
@@ -67,8 +63,8 @@ export const WEBP: FileType = {
   extension: "webp",
   name: "WebP",
   signature: [
-    { bytes: [0x52, 0x49, 0x46, 0x46] }, // "RIFF"
-    { offset: 8, bytes: [0x57, 0x45, 0x42, 0x50] }, // "WEBP"
+    { bytes: [0x52, 0x49, 0x46, 0x46] },
+    { offset: 8, bytes: [0x57, 0x45, 0x42, 0x50] },
   ],
 };
 
@@ -82,6 +78,7 @@ let sharedClient: S3Client | undefined;
 function storageClient(): S3Client {
   if (!sharedClient) {
     const config = getStorageConfig();
+    // `WHEN_REQUIRED`, per Neon's docs, avoids checksum errors on presigned requests.
     sharedClient = new S3Client({
       endpoint: config.endpoint,
       region: config.region,
@@ -90,7 +87,6 @@ function storageClient(): S3Client {
         secretAccessKey: config.secretAccessKey,
       },
       forcePathStyle: true,
-      // Per Neon's docs: avoids checksum errors on presigned requests.
       requestChecksumCalculation: "WHEN_REQUIRED",
       responseChecksumValidation: "WHEN_REQUIRED",
     });
@@ -99,8 +95,8 @@ function storageClient(): S3Client {
 }
 
 /**
- * Base class for a storage feature: one bucket, one policy. Subclasses own the key layout
- * and expose only their use cases.
+ * Base class for a storage feature on Neon Object Storage (S3-compatible): one bucket, one
+ * {@link FilePolicy}. Subclasses own the key layout and expose only their use cases.
  */
 export abstract class StorageService {
   protected constructor(

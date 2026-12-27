@@ -44,15 +44,16 @@ export class ReviewStatsService {
     const distribution = toDistribution(scoreCounts);
     const { lastHour, lastDay, firstReviewAt } = totals;
     const finish = estimateFinish({ reviewsLeft, lastDay, firstReviewAt }, now);
+    // Always 0 up to a third review, so the bar keeps its shape as review moves along.
+    const byReviewCount = Array.from({ length: rubric.targetReviews + 2 }, (_, reviews) => ({
+      reviews,
+      applications: progress.find((row) => row.reviews === reviews)?.applications ?? 0,
+    }));
 
     return {
       generatedAt: now.toISOString(),
       progress: {
-        // Always 0 up to a third review, so the bar keeps its shape as review moves along.
-        byReviewCount: Array.from({ length: rubric.targetReviews + 2 }, (_, reviews) => ({
-          reviews,
-          applications: progress.find((row) => row.reviews === reviews)?.applications ?? 0,
-        })),
+        byReviewCount,
         applications: progress.reduce((sum, row) => sum + row.applications, 0),
         reviewsLeft,
         lastHour,
