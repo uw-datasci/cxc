@@ -5,7 +5,7 @@ import { REVIEW_ROUTES } from "@/lib/constants/review";
 import { cn } from "@/lib/utils";
 import type { RankedApplicant, ScoreMode } from "@/types/admissions";
 
-import { ApplicantDetails } from "./ApplicantDetails";
+import { ApplicantRow } from "./ApplicantRow";
 
 const CELL = "px-3 py-3";
 const NUMBER = `${CELL} text-right tabular-nums`;
@@ -18,7 +18,7 @@ type ApplicantTableProps<T extends RankedApplicant> = {
   action?: (applicant: T) => React.ReactNode;
 };
 
-/** Applicants by rank. The score they're ranked by is bold. */
+/** Applicants by rank, inside an `ApplicantDrawer`. The score they're ranked by is bold. */
 export function ApplicantTable<T extends RankedApplicant>({
   label,
   applicants,
@@ -51,12 +51,17 @@ export function ApplicantTable<T extends RankedApplicant>({
           {applicants.map((applicant) => {
             const text = note?.(applicant);
             return (
-              <tr key={applicant.applicationId}>
+              <ApplicantRow key={applicant.applicationId} applicant={applicant}>
                 <td className={NUMBER}>{applicant.rank}</td>
                 <td className={cn(CELL, "min-w-40")}>
-                  <span className="font-sans text-sm">
-                    <ApplicantDetails applicant={applicant} />
-                  </span>
+                  <button
+                    type="button"
+                    data-row-trigger
+                    aria-haspopup="dialog"
+                    className="cursor-pointer text-left font-sans text-sm font-bold underline-offset-4 focus-visible:underline"
+                  >
+                    {applicant.name}
+                  </button>
                   {text ? <span className="block pt-1">{text}</span> : null}
                   {applicant.concernOpen ? (
                     <Link
@@ -76,7 +81,7 @@ export function ApplicantTable<T extends RankedApplicant>({
                 {action ? (
                   <td className={cn(CELL, "text-right")}>{action(applicant)}</td>
                 ) : null}
-              </tr>
+              </ApplicantRow>
             );
           })}
         </tbody>

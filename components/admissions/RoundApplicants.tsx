@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { OVERRIDE_LABELS } from "@/lib/constants/admissions";
 import type { OfferRoundDetail, RoundApplicant } from "@/types/admissions";
 
+import { ApplicantDrawer } from "./ApplicantDrawer";
 import { ApplicantTable } from "./ApplicantTable";
 import { OverrideDialog } from "./OverrideDialog";
 
@@ -46,37 +47,39 @@ export function RoundApplicants({
         onChange={(event) => setQuery(event.target.value)}
         className="max-w-sm bg-card"
       />
-      <section className="flex flex-col gap-4">
-        <h3 className="text-header-tiny font-bold uppercase">
-          In this round ({picked.length})
-        </h3>
-        {picked.length > 0 ? (
-          <ApplicantTable label="In this round" applicants={picked} {...tableProps} />
-        ) : (
-          <p className="font-mono text-sm">{term ? "No matches." : "Nobody yet."}</p>
-        )}
-      </section>
-      <section className="flex flex-col gap-4">
-        <h3 className="text-header-tiny font-bold uppercase">Not in it ({below.length})</h3>
-        {below.length > 0 ? (
-          <ApplicantTable
-            label="Not in this round"
-            applicants={below.slice(0, shown)}
-            {...tableProps}
-          />
-        ) : (
-          <p className="font-mono text-sm">{term ? "No matches." : "Nobody."}</p>
-        )}
-        {below.length > shown ? (
-          <Button
-            variant="outline"
-            className="self-start"
-            onClick={() => setShown(shown + BELOW_STEP)}
-          >
-            Show {Math.min(BELOW_STEP, below.length - shown)} more
-          </Button>
-        ) : null}
-      </section>
+      <ApplicantDrawer>
+        <section className="flex flex-col gap-4">
+          <h3 className="text-header-tiny font-bold uppercase">
+            In this round ({picked.length})
+          </h3>
+          {picked.length > 0 ? (
+            <ApplicantTable label="In this round" applicants={picked} {...tableProps} />
+          ) : (
+            <p className="font-mono text-sm">{term ? "No matches." : "Nobody yet."}</p>
+          )}
+        </section>
+        <section className="flex flex-col gap-4">
+          <h3 className="text-header-tiny font-bold uppercase">Not in it ({below.length})</h3>
+          {below.length > 0 ? (
+            <ApplicantTable
+              label="Not in this round"
+              applicants={below.slice(0, shown)}
+              {...tableProps}
+            />
+          ) : (
+            <p className="font-mono text-sm">{term ? "No matches." : "Nobody."}</p>
+          )}
+          {below.length > shown ? (
+            <Button
+              variant="outline"
+              className="self-start"
+              onClick={() => setShown(shown + BELOW_STEP)}
+            >
+              Show {Math.min(BELOW_STEP, below.length - shown)} more
+            </Button>
+          ) : null}
+        </section>
+      </ApplicantDrawer>
     </div>
   );
 }

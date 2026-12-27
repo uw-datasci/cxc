@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 
+import { ApplicantDrawer } from "@/components/admissions/ApplicantDrawer";
 import { ApplicantTable } from "@/components/admissions/ApplicantTable";
 import { RoundSettingsForm } from "@/components/admissions/RoundSettingsForm";
 import { StaffPageHeader } from "@/components/staff/StaffPageHeader";
@@ -144,7 +145,9 @@ function RankingSection({ ranking, canExport }: { ranking: Ranking; canExport: b
         </p>
       ) : null}
       {applicants.length > 0 ? (
-        <ApplicantTable label="Ranking" applicants={applicants} scoreMode={scoreMode} />
+        <ApplicantDrawer key={`${scoreMode}-${page}`}>
+          <ApplicantTable label="Ranking" applicants={applicants} scoreMode={scoreMode} />
+        </ApplicantDrawer>
       ) : (
         <p className="font-mono text-sm">No application has all its reviews yet.</p>
       )}
