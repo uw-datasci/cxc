@@ -105,13 +105,13 @@ export class PracticeService {
 
   /** Organizer: everyone's practice, including people who haven't started. */
   async results(): Promise<PracticeResults> {
-    const [rows, team] = await Promise.all([
+    const [rows, reviewers] = await Promise.all([
       this.repository.findAll(PRACTICE_IDS),
-      peopleService.search(this.userId, "", true),
+      peopleService.reviewers(this.userId),
     ]);
     const scores = rows.map((row) => ({ ...row, scores: readScores(row.scores) }));
 
-    const names = new Map(team.map(({ userId, name }) => [userId, name]));
+    const names = new Map(reviewers.map(({ userId, name }) => [userId, name]));
     const others = await peopleService.namesFor(
       this.userId,
       rows.map(({ reviewerId }) => reviewerId).filter((id) => !names.has(id))

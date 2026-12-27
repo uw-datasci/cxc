@@ -192,7 +192,7 @@ export class ReviewService {
     return updated ? { ok: true } : { ok: false, reason: "not_found" };
   }
 
-  /** Organizer: every application with a Concern, open ones first. */
+  /** Superadmin: every application with a Concern, open ones first. */
   async listConcerns(): Promise<ConcernCase[]> {
     const concerns = await this.repository.findConcerns();
     if (concerns.length === 0) return [];
@@ -239,7 +239,7 @@ export class ReviewService {
       .sort((a, b) => Number(b.open) - Number(a.open));
   }
 
-  /** Organizer: clears or disqualifies, covering the Concerns raised up to `seenAt`. */
+  /** Superadmin: clears or disqualifies, covering the Concerns raised up to `seenAt`. */
   async resolveConcern(
     applicationId: string,
     input: { outcome: unknown; note: unknown; seenAt: unknown }
@@ -262,7 +262,7 @@ export class ReviewService {
     return resolved ? { ok: true } : { ok: false, reason: "out_of_date" };
   }
 
-  /** Organizer: who sent an application that has a Concern. `null` for any other. */
+  /** Superadmin: who sent an application that has a Concern. `null` for any other. */
   async revealApplicant(applicationId: string): Promise<ApplicantIdentity | null> {
     if (!isUuid(applicationId)) return null;
     const concerns = await this.repository.findConcerns();

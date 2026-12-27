@@ -37,6 +37,12 @@ export class PeopleRepository extends BaseRepository {
     );
   }
 
+  async findReviewers(): Promise<PersonName[]> {
+    return this.query<PersonName>(
+      (txn) => txn`select user_id as "userId", name, email from staff_reviewers()`
+    );
+  }
+
   async teamLog(limit: number): Promise<TeamLogEntry[]> {
     return this.query<TeamLogEntry>(
       (txn) => txn`

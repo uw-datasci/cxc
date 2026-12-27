@@ -46,6 +46,11 @@ class PeopleService {
     return new Map(rows.map((row) => [row.userId, row]));
   }
 
+  /** Organizer+: everyone who can review, including people who haven't started. */
+  async reviewers(userId: string): Promise<PersonName[]> {
+    return new PeopleRepository(userId).findReviewers();
+  }
+
   /** Superadmin: recent changes into or out of the CxC team. */
   async teamLog(userId: string): Promise<TeamLogEntry[]> {
     const rows = await new PeopleRepository(userId).teamLog(50);

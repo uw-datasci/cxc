@@ -12,5 +12,5 @@ export const GET = withAuth<Params>(
     const applicant = await new ReviewService(auth.userId).revealApplicant(applicationId);
     return applicant ? RaftResponse.ok(applicant) : RaftResponse.notFound();
   },
-  { minRole: "organizer" }
+  { minRole: "superadmin" }
 );

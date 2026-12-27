@@ -43,7 +43,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/admin/peo
         description={
           isSuperadmin
             ? "Find anyone by name or email and change their role, or invite someone who hasn't signed up yet. Organizers are the CxC team; superadmins are its VPs."
-            : "Find anyone by name or email. You can set or invite hackers and volunteers; only a superadmin can make organizers."
+            : "Find anyone by name or email. You can set or invite hackers, volunteers and reviewers; only a superadmin can make organizers."
         }
       />
 

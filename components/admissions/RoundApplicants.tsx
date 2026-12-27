@@ -31,6 +31,7 @@ export function RoundApplicants({
 
   const tableProps = {
     scoreMode: round.scoreMode,
+    linkConcerns: canEdit,
     note: ({ override }: RoundApplicant) => override && OVERRIDE_LABELS[override],
     action: canEdit
       ? (applicant: RoundApplicant) => <RowAction roundId={round.id} applicant={applicant} />

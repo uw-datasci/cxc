@@ -59,7 +59,7 @@ export function ReviewFlagFields({ flags, onChange }: ReviewFlagFieldsProps) {
           <FlagToggle
             id={`${id}-concern`}
             label="Concern"
-            help="Something an organizer should look at. They can't get an offer until it's cleared."
+            help="Something a superadmin should look at. They can't get an offer until it's cleared."
             checked={concern !== null}
             onChange={(checked) =>
               onChange({ ...flags, concern: checked ? { kind: "ai_written", note: "" } : null })

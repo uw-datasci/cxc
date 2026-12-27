@@ -50,7 +50,7 @@ export default async function AdmissionsPage({ searchParams }: PageProps<"/admin
         description="Every fully reviewed application, best first, and the round of offers you're putting together. Unlike in review, names show here."
       />
       <OfferRounds rounds={rounds} canEdit={isSuperadmin} />
-      <RankingSection ranking={ranking} canExport={isSuperadmin} />
+      <RankingSection ranking={ranking} isSuperadmin={isSuperadmin} />
     </div>
   );
 }
@@ -94,7 +94,13 @@ function OfferRounds({ rounds, canEdit }: { rounds: OfferRoundSummary[]; canEdit
   );
 }
 
-function RankingSection({ ranking, canExport }: { ranking: Ranking; canExport: boolean }) {
+function RankingSection({
+  ranking,
+  isSuperadmin,
+}: {
+  ranking: Ranking;
+  isSuperadmin: boolean;
+}) {
   const { applicants, scoreMode, total, stillInReview, page, pages } = ranking;
 
   return (
@@ -121,7 +127,7 @@ function RankingSection({ ranking, canExport }: { ranking: Ranking; canExport: b
               </Button>
             ))}
           </nav>
-          {canExport && total > 0 ? (
+          {isSuperadmin && total > 0 ? (
             <Button asChild size="sm" variant="outline">
               <a href={rankingCsvPath(scoreMode)} download>
                 <DownloadSimpleIcon aria-hidden />
@@ -131,7 +137,7 @@ function RankingSection({ ranking, canExport }: { ranking: Ranking; canExport: b
           ) : null}
         </div>
       </div>
-      {canExport && total > 0 ? (
+      {isSuperadmin && total > 0 ? (
         <p className="max-w-prose font-mono text-sm leading-relaxed">
           The CSV has all {total} fully reviewed applications, ranked by{" "}
           {SCORE_MODE_LABELS[scoreMode].toLowerCase()}. It includes emails, so keep it within
@@ -146,7 +152,12 @@ function RankingSection({ ranking, canExport }: { ranking: Ranking; canExport: b
       ) : null}
       {applicants.length > 0 ? (
         <ApplicantDrawer key={`${scoreMode}-${page}`}>
-          <ApplicantTable label="Ranking" applicants={applicants} scoreMode={scoreMode} />
+          <ApplicantTable
+            label="Ranking"
+            applicants={applicants}
+            scoreMode={scoreMode}
+            linkConcerns={isSuperadmin}
+          />
         </ApplicantDrawer>
       ) : (
         <p className="font-mono text-sm">No application has all its reviews yet.</p>

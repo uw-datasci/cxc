@@ -112,7 +112,7 @@ export function ConcernCard({ concern }: { concern: ConcernCase }) {
   );
 }
 
-/** Reviewing is blind, so the applicant is fetched only when an organizer asks. */
+/** Reviewing is blind, so the applicant is fetched only when a superadmin asks. */
 function ApplicantReveal({ applicationId }: { applicationId: string }) {
   const [applicant, setApplicant] = useState<ApplicantIdentity | null>(null);
   const [failed, setFailed] = useState(false);

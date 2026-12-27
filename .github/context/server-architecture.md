@@ -355,10 +355,14 @@ export async function submitApplication(formData: FormData) {
   else. `superadmin` passes every role gate (`hasRole()` in `lib/auth/roles.ts`), so never
   list it alongside `organizer`.
 - For "this role or above", use `requireMinRole("volunteer")` (or `withAuth(…, { minRole })`).
-  Ranks mirror `app_role.rank`: user < hacker < volunteer < organizer < superadmin.
+  Ranks mirror `app_role.rank`: user < hacker < volunteer < reviewer <
+  organizer < superadmin.
+- **Reviewers rank above volunteers but only review.** Gate desk tools with `DESK_ROLES`
+  (`withAuth(…, { roles: DESK_ROLES })`), never `minRole: "volunteer"`, which lets reviewers in.
+  A minimum of volunteer means "is staff", as in the portal layout and `canApply()`.
 - **Staff portal pages** (`app/(staff)/staff/*`, `app/(staff)/admin/*`) get an entry in
   `STAFF_NAV` (`lib/staff/nav.ts`) and start with `await requireStaffPage("<href>")`. The
-  entry's `minRole` drives both the sidebar and the gate. Guard every page, not just the
+  entry's `minRole` or `roles` drives both the sidebar and the gate. Guard every page, not just the
   layout: a layout check does not stop its pages from rendering.
 - Use `getAuthContext()` only for pages that must work for signed-out or unverified users,
   such as `/verify-email`.
@@ -461,7 +465,8 @@ Staff score applications in `server/review/`. The rubric (criteria, weights, rev
 application, hold length, flags) is `config/review-rubric.ts`; take the numbers from there.
 
 - **Who reviews:** `REVIEWER_MIN_ROLE` in `lib/auth/roles.ts` and its SQL twin
-  `app_can_review()`. Change both together.
+  `app_can_review()`. Change both together. That is the `reviewer` role and up: reviewers see
+  only the review pages, and organizers and superadmins can review too.
 - **Reviewing is blind.** `ReviewService` hands reviewers a `ReviewView`, whose fields are
   picked one by one in `review.rules.ts`. Never add a name, email, university, or storage
   key to it. The resume and links stay `null` until the written answers are scored.
@@ -473,8 +478,9 @@ application, hold length, flags) is `config/review-rubric.ts`; take the numbers 
 - **Claiming is a POST, never a page render.** `/admin/review` only shows the application the
   reviewer already holds.
 - **Concerns:** an application is blocked while a Concern is newer than its
-  `concern_resolution`, or once it is disqualified. Only organizers settle them.
-  `concern_is_open()` is that rule; don't write it again in TypeScript.
+  `concern_resolution`, or once it is disqualified. Only superadmins see the
+  Concerns page and settle them. `concern_is_open()` is the blocking rule; don't write it again
+  in TypeScript.
 - **Scores come from `application_scores()`**, organizers only: raw, adjusted for each
   reviewer's harshness, and what still blocks a decision. Anything that ranks applications
   reads it instead of averaging reviews itself.

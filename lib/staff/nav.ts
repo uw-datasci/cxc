@@ -1,13 +1,18 @@
-import { REVIEWER_MIN_ROLE, roleAtLeast, type Role } from "@/lib/auth/roles";
+import {
+  DESK_ROLES,
+  hasRole,
+  REVIEWER_MIN_ROLE,
+  roleAtLeast,
+  type Role,
+} from "@/lib/auth/roles";
 
 export type StaffNavGroup = "desk" | "review" | "manage";
 
 export type StaffNavItem = {
   href: string;
   label: string;
-  minRole: Role;
   group: StaffNavGroup;
-};
+} & ({ minRole: Role } | { roles: readonly Role[] });
 
 export type StaffNavSection = { group: StaffNavGroup; items: StaffNavItem[] };
 
@@ -16,10 +21,10 @@ export type StaffNavSection = { group: StaffNavGroup; items: StaffNavItem[] };
  * (`requireStaffPage`), so who sees a link and who can open the page never drift apart.
  */
 export const STAFF_NAV = [
-  { href: "/staff", label: "Desk home", minRole: "volunteer", group: "desk" },
-  { href: "/staff/lookup", label: "Lookup", minRole: "volunteer", group: "desk" },
-  { href: "/staff/badges", label: "Badge desk", minRole: "volunteer", group: "desk" },
-  { href: "/staff/shifts", label: "My shifts", minRole: "volunteer", group: "desk" },
+  { href: "/staff", label: "Desk home", roles: DESK_ROLES, group: "desk" },
+  { href: "/staff/lookup", label: "Lookup", roles: DESK_ROLES, group: "desk" },
+  { href: "/staff/badges", label: "Badge desk", roles: DESK_ROLES, group: "desk" },
+  { href: "/staff/shifts", label: "My shifts", roles: DESK_ROLES, group: "desk" },
   {
     href: "/admin/applications",
     label: "Applications",
@@ -39,7 +44,7 @@ export const STAFF_NAV = [
     minRole: REVIEWER_MIN_ROLE,
     group: "review",
   },
-  { href: "/admin/review/concerns", label: "Concerns", minRole: "organizer", group: "review" },
+  { href: "/admin/review/concerns", label: "Concerns", minRole: "superadmin", group: "review" },
   { href: "/admin/review/stats", label: "Stats", minRole: "organizer", group: "review" },
   {
     href: "/admin/admissions",
@@ -73,9 +78,13 @@ export function staffItem(href: StaffHref): StaffNavItem {
   return STAFF_NAV.find((item) => item.href === href)!;
 }
 
+function canOpen(role: Role, item: StaffNavItem): boolean {
+  return "roles" in item ? hasRole(role, item.roles) : roleAtLeast(role, item.minRole);
+}
+
 /** The groups `role` can see, in order, each with its visible items. */
 export function staffNavFor(role: Role): StaffNavSection[] {
-  const visible: StaffNavItem[] = STAFF_NAV.filter((item) => roleAtLeast(role, item.minRole));
+  const visible: StaffNavItem[] = STAFF_NAV.filter((item) => canOpen(role, item));
   return (Object.keys(STAFF_GROUP_LABEL) as StaffNavGroup[])
     .map((group) => ({ group, items: visible.filter((item) => item.group === group) }))
     .filter(({ items }) => items.length > 0);
@@ -84,6 +93,7 @@ export function staffNavFor(role: Role): StaffNavSection[] {
 /** Where the profile menu's "Staff portal" link goes, or `null` below volunteer. */
 export function staffHomeFor(role: Role): StaffHref | null {
   if (roleAtLeast(role, "organizer")) return "/admin";
+  if (roleAtLeast(role, REVIEWER_MIN_ROLE)) return "/admin/applications";
   if (roleAtLeast(role, "volunteer")) return "/staff";
   return null;
 }

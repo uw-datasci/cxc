@@ -21,5 +21,5 @@ export const POST = withAuth<Params>(
     if (result.reason === "invalid_input") return RaftResponse.badRequest(result.message);
     return RaftResponse.json({ error: "Conflict", message: REVIEW_COPY.concernOutOfDate }, 409);
   },
-  { minRole: "organizer" }
+  { minRole: "superadmin" }
 );

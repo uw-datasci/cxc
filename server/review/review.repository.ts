@@ -196,7 +196,7 @@ export class ReviewRepository extends BaseRepository {
     );
   }
 
-  /** Organizer: applications with a Concern and how each was settled, newest concern first. */
+  /** Superadmin: applications with a Concern and how each was settled, newest concern first. */
   async findConcerns(): Promise<ConcernRow[]> {
     return this.query<ConcernRow>(
       (txn) => txn`
@@ -217,8 +217,8 @@ export class ReviewRepository extends BaseRepository {
   }
 
   /**
-   * Organizer: settles the Concerns raised up to `seenAt`. False when there are none, or a
-   * newer one has come in since the organizer loaded the page.
+   * Superadmin: settles the Concerns raised up to `seenAt`. False when there are none, or a
+   * newer one has come in since the superadmin loaded the page.
    */
   async resolveConcern(
     applicationId: string,

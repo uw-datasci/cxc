@@ -1,6 +1,6 @@
 import "server-only";
 
-import { requireMinRole } from "@/lib/auth/guard";
+import { requireMinRole, requireRole } from "@/lib/auth/guard";
 import type { AuthContext } from "@/types/auth";
 
 import { staffItem, type StaffHref } from "./nav";
@@ -10,5 +10,6 @@ import { staffItem, type StaffHref } from "./nav";
  * layout's check does not stop its pages from rendering.
  */
 export function requireStaffPage(href: StaffHref): Promise<AuthContext> {
-  return requireMinRole(staffItem(href).minRole);
+  const item = staffItem(href);
+  return "roles" in item ? requireRole(...item.roles) : requireMinRole(item.minRole);
 }

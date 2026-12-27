@@ -14,6 +14,7 @@ type ApplicantTableProps<T extends RankedApplicant> = {
   label: string;
   applicants: T[];
   scoreMode: ScoreMode;
+  linkConcerns: boolean;
   note?: (applicant: T) => string | null;
   action?: (applicant: T) => React.ReactNode;
 };
@@ -23,6 +24,7 @@ export function ApplicantTable<T extends RankedApplicant>({
   label,
   applicants,
   scoreMode,
+  linkConcerns,
   note,
   action,
 }: ApplicantTableProps<T>) {
@@ -63,15 +65,7 @@ export function ApplicantTable<T extends RankedApplicant>({
                     {applicant.name}
                   </button>
                   {text ? <span className="block pt-1">{text}</span> : null}
-                  {applicant.concernOpen ? (
-                    <Link
-                      href={REVIEW_ROUTES.concerns}
-                      className="flex items-center gap-1 pt-1 underline underline-offset-4"
-                    >
-                      <WarningIcon aria-hidden weight="fill" className="size-3.5 shrink-0" />
-                      Open Concern
-                    </Link>
-                  ) : null}
+                  {applicant.concernOpen ? <OpenConcern linked={linkConcerns} /> : null}
                 </td>
                 <td className={cn(CELL, "min-w-40")}>{applicant.university ?? "–"}</td>
                 <td className={scoreClass("adjusted")}>{applicant.adjusted.toFixed(2)}</td>
@@ -87,6 +81,26 @@ export function ApplicantTable<T extends RankedApplicant>({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** Links to the Concerns page for the people who can open it. */
+function OpenConcern({ linked }: { linked: boolean }) {
+  const className = "flex items-center gap-1 pt-1";
+  const content = (
+    <>
+      <WarningIcon aria-hidden weight="fill" className="size-3.5 shrink-0" />
+      Open Concern
+    </>
+  );
+  if (!linked) return <span className={className}>{content}</span>;
+  return (
+    <Link
+      href={REVIEW_ROUTES.concerns}
+      className={cn(className, "underline underline-offset-4")}
+    >
+      {content}
+    </Link>
   );
 }
 

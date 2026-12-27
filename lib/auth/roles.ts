@@ -10,7 +10,14 @@
  * be granted; a role in `app_role` but missing here is invisible to the type
  * system and will not satisfy any guard.
  */
-export const ROLES = ["user", "hacker", "volunteer", "organizer", "superadmin"] as const;
+export const ROLES = [
+  "user",
+  "hacker",
+  "volunteer",
+  "reviewer",
+  "organizer",
+  "superadmin",
+] as const;
 
 export type Role = (typeof ROLES)[number];
 
@@ -26,6 +33,7 @@ export const ROLE_RANK: Record<Role, number> = {
   user: 0,
   hacker: 10,
   volunteer: 20,
+  reviewer: 25,
   organizer: 30,
   superadmin: 40,
 };
@@ -35,6 +43,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   user: "User",
   hacker: "Hacker",
   volunteer: "Volunteer",
+  reviewer: "Reviewer",
   organizer: "Organizer",
   superadmin: "Superadmin",
 };
@@ -72,9 +81,15 @@ export function canChangeRole(caller: Role, current: Role, next: Role): boolean 
 /**
  * Lowest role that can review applications. SQL twin: `app_can_review()`; change both together.
  */
-export const REVIEWER_MIN_ROLE: Role = "organizer";
+export const REVIEWER_MIN_ROLE: Role = "reviewer";
 
-/** Volunteers and up run CxC, so they can't apply to it. Mirrors the `application` RLS policies. */
+/**
+ * Who works the desk. Reviewers rank above volunteers but only review, so gate desk tools with
+ * this list (`hasRole`), never with a minimum role of volunteer.
+ */
+export const DESK_ROLES: readonly Role[] = ["volunteer", "organizer"];
+
+/** Volunteers, reviewers and up run CxC, so they can't apply to it. Mirrors the `application` RLS policies. */
 export function canApply(role: Role): boolean {
   return !roleAtLeast(role, "volunteer");
 }
