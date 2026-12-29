@@ -2,12 +2,10 @@ import "server-only";
 
 import { BaseRepository } from "@/server/shared/base.repository";
 
-/** Row shape of `user_role`. */
 interface UserRoleRow {
   role: string;
 }
 
-/** Row shape of `user_profile`. */
 interface UserProfileRow {
   user_id: string;
   school: string | null;
@@ -35,11 +33,17 @@ export class UsersRepository extends BaseRepository {
    * The user's role as stored, or `null` when they have no `user_role` row.
    *
    * The absent case is normal: rows are only written when someone is promoted,
-   * so every new sign-up has none.
+   * so every new sign-up has none. Without a row, `claim_role_invite()` applies a
+   * pending invite for their verified email (staff-directory migration); `coalesce`
+   * only calls it then, so users with a role pay nothing extra.
    */
   async findRole(): Promise<string | null> {
     const row = await this.queryOne<UserRoleRow>(
-      (txn) => txn`select role from user_role where user_id = ${this.userId}::uuid`
+      (txn) => txn`
+        select coalesce(
+          (select role from user_role where user_id = ${this.userId}::uuid),
+          claim_role_invite()
+        ) as role`
     );
 
     return row?.role ?? null;

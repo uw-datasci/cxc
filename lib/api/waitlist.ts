@@ -1,4 +1,5 @@
-/** The public response deliberately contains no new-versus-duplicate signal. */
+import { readApiError } from "./errors";
+
 export interface JoinWaitlistResponse {
   success: true;
   message: string;
@@ -13,11 +14,8 @@ export async function joinWaitlist(email: string): Promise<JoinWaitlistResponse>
   });
 
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as {
-      error?: string;
-      message?: string;
-    } | null;
-    throw new Error(body?.message ?? body?.error ?? "Could not join the waiting list.");
+    const { message } = await readApiError(response, "Could not join the waiting list.");
+    throw new Error(message);
   }
 
   return response.json() as Promise<JoinWaitlistResponse>;

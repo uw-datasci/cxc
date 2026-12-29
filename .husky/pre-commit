@@ -5,6 +5,7 @@ if ! command -v pnpm >/dev/null 2>&1; then
   exit 1
 fi
 
-# Format staged files and lint staged .ts/.tsx (auto-fixes and re-stages), then typecheck the project.
+# Format staged files and lint staged .ts/.tsx (auto-fixes and re-stages), then typecheck and test the project.
 pnpm exec lint-staged
 pnpm typecheck
+pnpm test

@@ -36,16 +36,9 @@ function initialGlyph(char: string, i: number, length: number) {
 
 type ScrambleTextProps = {
   text: string;
-  /** When the first character resolves (ms after mount). */
   delay?: number;
-  /** Time from the first character resolving to the last. */
   duration?: number;
-  /** Keep scrambling two or three letters every few seconds after the decode. */
   idle?: boolean;
-  /**
-   * For monospaced fonts: render plain text, since every glyph is the same width. This keeps
-   * ancestor styles like underlines working. Proportional text gets width-locked letters.
-   */
   monospace?: boolean;
 };
 

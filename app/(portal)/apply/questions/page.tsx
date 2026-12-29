@@ -15,10 +15,10 @@ import { applicationService } from "@/server/applications/applications.service";
 
 export const metadata: Metadata = { title: "Your story" };
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
 /** Step 2: application questions. Loads the saved draft so answers persist across visits. */
-export default async function ApplicationQuestionsPage({ searchParams }: Props) {
+export default async function ApplicationQuestionsPage({
+  searchParams,
+}: PageProps<"/apply/questions">) {
   const auth = await requireUser();
   if (!isPast(clientConfig.launchAt)) return <NotOpenScreen />;
 

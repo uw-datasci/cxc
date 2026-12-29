@@ -1,4 +1,3 @@
-/** One step of the application portal, as shown in the step header and progress bar. */
 export interface ApplicationStepInfo {
   number: number;
   name: string;

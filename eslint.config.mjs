@@ -2,12 +2,11 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+// The `*.repository` pattern also keeps server/shared/base.repository out of the app layer.
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
@@ -49,10 +48,6 @@ const eslintConfig = defineConfig([
           ],
           patterns: [
             {
-              // server/README.md: repositories are internal to their domain,
-              // and the app layer depends on services. This also keeps
-              // server/shared/base.repository out of reach, since calling its
-              // helpers directly would skip the domain boundary entirely.
               group: ["@/server/*/*.repository"],
               message:
                 "Repositories are internal to their domain. Import that domain's service instead (see server/README.md).",

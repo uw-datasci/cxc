@@ -1,6 +1,5 @@
 import "server-only";
 
-/** Outcome of a {@link RateLimiter.check} call. */
 export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
 interface Window {

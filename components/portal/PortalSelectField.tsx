@@ -14,14 +14,11 @@ type PortalSelectFieldProps = {
   id: string;
   label: string;
   options: readonly string[];
-  /** The chosen option, or `""` for none. */
   value: string;
   onValueChange: (value: string) => void;
   required?: boolean;
   disabled?: boolean;
-  /** Inline error under the field; also marks the trigger `aria-invalid`. */
   error?: string | null;
-  /** Classes for the wrapper (grid placement, width). */
   className?: string;
 };
 

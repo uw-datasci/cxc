@@ -184,6 +184,7 @@ function QuestionField({
   const overLimit = characters > limit;
   const counterId = `${id}-count`;
   const errorId = `${id}-error`;
+  // `maxLength` is a hard cap far above every limit, so going over shows in the counter.
   const answerProps = {
     id,
     name: id,
@@ -191,7 +192,6 @@ function QuestionField({
     placeholder: "Enter response here...",
     required: true,
     disabled,
-    // A hard cap only, far above every limit, so going over shows in the counter.
     maxLength: MAX_ANSWER_CHARS,
     "aria-invalid": error || overLimit ? true : undefined,
     "aria-describedby": error ? `${counterId} ${errorId}` : counterId,

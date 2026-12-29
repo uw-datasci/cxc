@@ -14,7 +14,6 @@ interface SocialLink {
   href: string;
   icon: PhosphorIcon;
   weight: "regular" | "fill";
-  /** Platform brand colour on hover. */
   hoverClassName: string;
 }
 

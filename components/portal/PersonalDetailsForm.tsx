@@ -57,10 +57,6 @@ const COUNTRY_OPTIONS = [
 /** Focus target for the resume field, whose input id is generated inside ResumeUpload. */
 const RESUME_ANCHOR_ID = "resume";
 
-/**
- * The personal step as edited in the form: blank text is `""`; the server stores `null`.
- * Age is edited as text too and sent as a number (see `draft` in the form).
- */
 type PersonalValues = {
   [K in keyof Omit<PersonalStep, "resumeKey" | "dietaryRestrictions">]: PersonalStep[K] extends
     string | number | null
@@ -120,11 +116,11 @@ function toNames(profile: ProfileStep | null): NameValues {
   };
 }
 
+/** Dropdown choices only; an "Other" detail lives in its own state (see the form). */
 function toValues(personal: PersonalStep | null): PersonalValues {
   return {
     phone: personal?.phone ?? "",
     country: personal?.country ?? "",
-    // The dropdown choice only; an "Other" detail lives in its own state (see the form).
     university: splitChoices(personal?.university ?? null).choices[0] ?? "",
     program: personal?.program ?? "",
     yearOfStudy: personal?.yearOfStudy ?? "",

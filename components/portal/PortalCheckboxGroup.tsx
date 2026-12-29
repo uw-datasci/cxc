@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 type PortalCheckboxGroupProps<T extends string> = {
   id: string;
   legend: string;
-  /** Option values with their visible labels, in display order. */
   options: Readonly<Record<T, string>>;
   value: readonly T[];
   onValueChange: (value: T[]) => void;

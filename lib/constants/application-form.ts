@@ -1,5 +1,5 @@
 import { clientConfig } from "@/config/client";
-import { formatDate } from "@/lib/utils/date";
+import { formatLongDate } from "@/lib/utils/date";
 import type { HackathonExperience, QuestionsStep, Skill } from "@/types/application";
 
 /**
@@ -183,7 +183,15 @@ export const REQUIRED_FIELD_LABELS: Record<string, string> = {
 /** Shown on the application steps, and returned by the API, before `clientConfig.launchAt`. */
 export const APPLICATIONS_NOT_OPEN_COPY = {
   title: "Applications not open yet",
-  body: `Applications open ${formatDate(clientConfig.launchAt, "date")}. Your account is all set, so come back then to start your application.`,
+  body: `Applications open ${formatLongDate(clientConfig.launchAt, "date")}. Your account is all set, so come back then to start your application.`,
   cta: "Back to home",
-  apiMessage: `Applications open ${formatDate(clientConfig.launchAt)}.`,
+  apiMessage: `Applications open ${formatLongDate(clientConfig.launchAt)}.`,
+} as const;
+
+/** Shown to staff (volunteer and up) who wander into the application. */
+export const STAFF_APPLY_COPY = {
+  title: "Nice try!",
+  body: "You're on the CxC crew, and staff applying is like the referee trying to score a goal. Your seat is on the other side of the table. It has better snacks anyway.",
+  cta: "Back to the staff portal",
+  apiMessage: "Staff can't apply to CxC. The referee doesn't get to score goals.",
 } as const;

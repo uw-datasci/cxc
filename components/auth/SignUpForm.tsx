@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
 import { AUTH_ROUTES } from "@/lib/auth/routes";
+import { isEmail } from "@/lib/utils/validation";
 import { APPLICATION_ROUTES } from "@/lib/constants/application-form";
 import { ApplicationStepContent } from "@/components/portal/ApplicationStep";
 import { StepNav } from "@/components/portal/StepNav";
@@ -18,17 +19,14 @@ const FORM_ID = "sign-up-form";
 /** Matches the minimum enforced on reset (see ResetPasswordForm). */
 const MIN_PASSWORD_LENGTH = 8;
 
-/** A light shape check; the auth server is the real judge of an address. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 type SignUpValues = Record<AccountField, string>;
 
+/** Passwords aren't trimmed: spaces are legitimate characters in them. */
 function readValues(form: HTMLFormElement): SignUpValues {
   const data = new FormData(form);
   const text = (name: AccountField) => String(data.get(name) ?? "");
   return {
     email: text("email").trim(),
-    // Not trimmed: spaces are legitimate password characters.
     password: text("password"),
     confirmPassword: text("confirmPassword"),
   };
@@ -37,7 +35,7 @@ function readValues(form: HTMLFormElement): SignUpValues {
 function validate(values: SignUpValues): AccountFieldErrors {
   const errors: AccountFieldErrors = {};
   if (!values.email) errors.email = "Enter your email address.";
-  else if (!EMAIL_PATTERN.test(values.email)) errors.email = "Enter a valid email address.";
+  else if (!isEmail(values.email)) errors.email = "Enter a valid email address.";
   if (values.password.length < MIN_PASSWORD_LENGTH) {
     errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
   } else if (values.confirmPassword !== values.password) {

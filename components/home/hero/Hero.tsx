@@ -9,6 +9,7 @@ import { HeroGrid } from "./HeroGrid";
 import { HeroReticle } from "./HeroReticle";
 import {
   vars,
+  STAGE_VARS,
   MAIN_RETICLE,
   place,
   LANE_VARS,
@@ -23,18 +24,27 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="@container relative isolate flex flex-col gap-6 overflow-hidden bg-background pt-6 pb-8 lg:block lg:aspect-1452/870 lg:p-0"
+      style={STAGE_VARS}
+      className="relative isolate flex flex-col gap-6 overflow-hidden bg-background pt-6 pb-8 lg:block lg:h-(--stage-h) lg:p-0"
     >
       {/* Background grid */}
+      {/* Cells scale with the stage to stay aligned with the blue blocks; the extra columns
+          fill the space left of the stage on wide, short screens. */}
+      <div
+        aria-hidden
+        className="absolute inset-y-0 right-0 left-[10.4%] -z-10 hidden overflow-hidden lg:block"
+      >
+        <HeroGrid
+          cols={30}
+          rows={7}
+          cell="var(--stage-w) * 0.07"
+          className="absolute right-[calc(var(--stage-w)*0.036)] bottom-1/12 max-w-none"
+        />
+      </div>
       <HeroGrid
         cols={12}
         rows={7}
-        className="absolute right-[3.6%] -z-10 hidden w-[86%] lg:bottom-1/6 lg:block"
-      />
-      <HeroGrid
-        cols={12}
-        rows={7}
-        className="absolute right-[4.6%] bottom-[40%] -z-10 lg:right-[3.6%] lg:bottom-1/6 lg:hidden"
+        className="absolute right-[4.6%] bottom-[40%] -z-10 lg:hidden"
       />
       {/* Meta */}
       <ul className="flex flex-col gap-1 px-4 lg:absolute lg:top-[3.5%] lg:left-[1.2%] lg:z-10 lg:px-0">
@@ -46,13 +56,13 @@ export function Hero() {
       {/* Vertical hairline under the meta markers */}
       <span
         aria-hidden
-        className="absolute top-[11%] left-[calc(1.2%+5.5px)] hidden h-[24.5%] w-px bg-foreground lg:block"
+        className="absolute top-[max(11%,calc(3.5%+3.5rem))] left-[calc(1.2%+5.5px)] hidden h-[24.5%] w-px bg-foreground lg:block"
       />
 
       {/* Visual */}
       <div
         aria-hidden
-        className="relative aspect-1117/800 lg:absolute lg:inset-0 lg:aspect-auto"
+        className="@container relative aspect-1117/800 sm:max-lg:ml-auto sm:max-lg:w-[min(100%,calc(max(100svh-var(--nav-h)-24.5rem,16rem)*1117/800))] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-(--stage-w)"
       >
         {/* Main reticle */}
         <HeroReticle
@@ -95,7 +105,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="flex flex-col px-4 lg:absolute lg:bottom-1/6 lg:left-[1.2%] lg:z-10 lg:w-[44%] lg:px-0">
+      <div className="flex flex-col px-4 lg:absolute lg:bottom-1/12 lg:left-[1.2%] lg:z-10 lg:w-[calc(var(--stage-w)*0.44)] lg:px-0">
         <HeroRule className="mb-8 ml-50 hidden w-[47%] lg:flex" />
 
         <div className="mb-6 flex items-center gap-3 lg:mb-8">

@@ -67,7 +67,7 @@ export function MobileNav() {
                 src="/home/cxc-logo.svg"
                 alt="UW Data Science Club"
                 width={75}
-                height={27}
+                height={22}
                 priority
                 className="brightness-0"
               />

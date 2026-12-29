@@ -6,7 +6,6 @@ import { render } from "@react-email/render";
 import { resend } from "@/config/resend";
 import { serverConfig } from "@/config/server";
 
-/** Everything needed to send one transactional email. */
 export interface SendEmailInput {
   to: string;
   subject: string;
