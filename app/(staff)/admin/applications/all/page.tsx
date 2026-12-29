@@ -57,14 +57,16 @@ export default async function AllApplicationsPage({
               </Button>
             ))}
           </nav>
-          <PersonSearch
-            key={search}
-            action={PAGE_PATH}
-            query={search}
-            label="Search applications"
-            placeholder="Name, university or program"
-            params={{ status: filter }}
-          />
+          <div className="w-full sm:w-96">
+            <PersonSearch
+              key={search}
+              action={PAGE_PATH}
+              query={search}
+              label="Search applications"
+              placeholder="Name, university or program"
+              params={{ status: filter }}
+            />
+          </div>
         </div>
         {search ? (
           <p className="font-mono text-sm">
