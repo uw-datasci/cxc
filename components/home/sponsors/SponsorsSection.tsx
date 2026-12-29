@@ -38,7 +38,12 @@ function TierBlock({ tier }: Readonly<TierBlockProps>) {
   return (
     <div className="flex flex-col items-center gap-4 lg:gap-[clamp(0.25rem,0.8svh,1rem)]">
       <h3
-        className="bg-clip-text text-center font-mono text-base font-bold text-transparent uppercase sm:text-2xl md:text-3xl lg:text-[clamp(1rem,2.3svh,1.875rem)]"
+        className={cn(
+          "text-center font-mono uppercase",
+          tier.gradient
+            ? "bg-clip-text text-base font-bold text-transparent sm:text-2xl md:text-3xl lg:text-[clamp(1rem,2.3svh,1.875rem)]"
+            : "text-sm text-muted-foreground sm:text-lg md:text-xl lg:text-[clamp(0.8125rem,1.8svh,1.5rem)]"
+        )}
         style={{ backgroundImage: tier.gradient }}
       >
         {tier.label}

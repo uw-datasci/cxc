@@ -11,7 +11,7 @@ export interface SponsorTier {
   row: string;
   tile: string;
   aspect: string;
-  gradient: string;
+  gradient?: string;
 }
 
 /**
@@ -104,6 +104,5 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
     row: "w-full",
     tile: "w-[42%] sm:w-[26%] md:w-[18%]",
     aspect: "aspect-8/3",
-    gradient: "linear-gradient(90deg, #c0a793 0%, #7d5c47 100%)",
   },
 ];
