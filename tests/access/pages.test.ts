@@ -28,6 +28,7 @@ const ACCESS: Record<string, Role[]> = {
   "/staff/badges": DESK,
   "/staff/shifts": DESK,
   "/admin/applications": REVIEWERS,
+  "/admin/applications/all": SUPERADMINS,
   "/admin/review": REVIEWERS,
   "/admin/review/practice": REVIEWERS,
   "/admin/review/mine": REVIEWERS,

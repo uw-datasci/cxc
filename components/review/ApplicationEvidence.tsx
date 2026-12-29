@@ -1,9 +1,7 @@
 "use client";
 
-import { ArrowSquareOutIcon, LockSimpleIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { LockSimpleIcon } from "@phosphor-icons/react";
 
-import { Button } from "@/components/ui/button";
 import { fetchResumeUrl } from "@/lib/api/review";
 import {
   APPLICATION_QUESTIONS,
@@ -12,6 +10,8 @@ import {
 } from "@/lib/constants/application-form";
 import type { QuestionsStep } from "@/types/application";
 import type { ResumeEvidence, ReviewView, RubricCriterion } from "@/types/review";
+
+import { ResumeButton } from "./ResumeButton";
 
 type ApplicationEvidenceProps = {
   criterion: RubricCriterion;
@@ -104,8 +104,6 @@ type ResumePanelProps = {
 };
 
 function ResumePanel({ applicationId, resume, resumeText }: ResumePanelProps) {
-  const [error, setError] = useState<string | null>(null);
-
   if (!resume) {
     return (
       <p className="flex items-start gap-3 font-mono text-sm leading-relaxed">
@@ -116,40 +114,15 @@ function ResumePanel({ applicationId, resume, resumeText }: ResumePanelProps) {
     );
   }
 
-  async function handleOpen() {
-    setError(null);
-    // Opened before the request, or the browser blocks it as a pop-up.
-    const tab = window.open("", "_blank");
-    if (tab) tab.opener = null;
-    try {
-      const url = await fetchResumeUrl(applicationId);
-      if (tab) tab.location.href = url;
-      else window.location.assign(url);
-    } catch (failure) {
-      tab?.close();
-      setError(failure instanceof Error ? failure.message : "The resume couldn't be opened.");
-    }
-  }
-
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-start gap-2">
-        {resumeText ? (
-          <Fact label="Resume" value={resumeText} />
-        ) : resume.hasResume ? (
-          <Button variant="outline" onClick={handleOpen}>
-            Open resume
-            <ArrowSquareOutIcon aria-hidden />
-          </Button>
-        ) : (
-          <p className="font-mono text-sm">No resume.</p>
-        )}
-        {error ? (
-          <p role="alert" className="font-mono text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-      </div>
+      {resumeText ? (
+        <Fact label="Resume" value={resumeText} />
+      ) : resume.hasResume ? (
+        <ResumeButton getUrl={() => fetchResumeUrl(applicationId)} />
+      ) : (
+        <p className="font-mono text-sm">No resume.</p>
+      )}
       <ProfileLink label="GitHub" value={resume.github} />
       <ProfileLink label="LinkedIn" value={resume.linkedin} />
       <Fact label="Hackathons attended" value={resume.hackathonsAttended} />
@@ -158,7 +131,7 @@ function ResumePanel({ applicationId, resume, resumeText }: ResumePanelProps) {
 }
 
 /** Applicants type these by hand, so only a real web address becomes a link. */
-function ProfileLink({ label, value }: { label: string; value: string | null }) {
+export function ProfileLink({ label, value }: { label: string; value: string | null }) {
   if (!value || !isWebAddress(value)) return <Fact label={label} value={value} />;
   return (
     <div className="flex flex-col gap-1">

@@ -20,11 +20,13 @@ describe("staffNavFor", () => {
     expect(staffNavFor("volunteer").map(({ group }) => group)).toEqual(["desk"]);
   });
 
-  it("keeps the desk and reviewing for organizers, but not Concerns", () => {
+  it("keeps the desk and reviewing for organizers, but not superadmin pages", () => {
     const pages = pagesFor("organizer");
     expect(pages).toEqual(expect.arrayContaining(["/staff", "/admin/review", "/admin/people"]));
-    expect(pages).not.toContain("/admin/review/concerns");
-    expect(pagesFor("superadmin")).toContain("/admin/review/concerns");
+    for (const href of ["/admin/review/concerns", "/admin/applications/all"]) {
+      expect(pages).not.toContain(href);
+      expect(pagesFor("superadmin")).toContain(href);
+    }
   });
 });
 

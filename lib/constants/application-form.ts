@@ -1,6 +1,12 @@
 import { clientConfig } from "@/config/client";
 import { formatLongDate } from "@/lib/utils/date";
-import type { HackathonExperience, QuestionsStep, Skill } from "@/types/application";
+import type {
+  ApplicationFilter,
+  ApplicationStatus,
+  HackathonExperience,
+  QuestionsStep,
+  Skill,
+} from "@/types/application";
 
 /**
  * Routes of the application portal, in flow order. `welcome` is the public entry screen
@@ -120,6 +126,17 @@ export const SKILL_LABELS: Record<Skill, string> = {
   programming: "Programming",
   ui_ux_design: "UI/UX design",
   project_management: "Project management",
+};
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  submitted: "Submitted",
+  draft: "Draft",
+};
+
+export const APPLICATION_FILTER_LABELS: Record<ApplicationFilter, string> = {
+  submitted: "Submitted",
+  draft: "Drafts",
+  all: "All",
 };
 
 /**

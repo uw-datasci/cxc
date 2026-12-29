@@ -3,9 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 
-import { ApplicantDrawer } from "@/components/admissions/ApplicantDrawer";
 import { ApplicantTable } from "@/components/admissions/ApplicantTable";
 import { RoundSettingsForm } from "@/components/admissions/RoundSettingsForm";
+import { PageNav } from "@/components/staff/PageNav";
+import { RowDrawer } from "@/components/staff/RowDrawer";
 import { StaffPageHeader } from "@/components/staff/StaffPageHeader";
 import { Button } from "@/components/ui/button";
 import { roleAtLeast } from "@/lib/auth/roles";
@@ -17,7 +18,7 @@ import {
 } from "@/lib/constants/admissions";
 import { requireStaffPage } from "@/lib/staff/guard";
 import { formatDate } from "@/lib/utils/date";
-import { textParam } from "@/lib/utils/search-params";
+import { pageParam, textParam } from "@/lib/utils/search-params";
 import { AdmissionsService } from "@/server/admissions/admissions.service";
 import {
   SCORE_MODES,
@@ -32,7 +33,7 @@ export default async function AdmissionsPage({ searchParams }: PageProps<"/admin
   const auth = await requireStaffPage("/admin/admissions");
   const params = await searchParams;
   const scoreMode: ScoreMode = textParam(params.score) === "raw" ? "raw" : "adjusted";
-  const page = Math.min(Math.max(1, Math.trunc(Number(textParam(params.page))) || 1), 10_000);
+  const page = pageParam(params.page);
 
   const isSuperadmin = roleAtLeast(auth.role, "superadmin");
   const admissions = new AdmissionsService(auth.userId);
@@ -151,34 +152,23 @@ function RankingSection({
         </p>
       ) : null}
       {applicants.length > 0 ? (
-        <ApplicantDrawer key={`${scoreMode}-${page}`}>
+        <RowDrawer key={`${scoreMode}-${page}`}>
           <ApplicantTable
             label="Ranking"
             applicants={applicants}
             scoreMode={scoreMode}
             linkConcerns={isSuperadmin}
           />
-        </ApplicantDrawer>
+        </RowDrawer>
       ) : (
         <p className="font-mono text-sm">No application has all its reviews yet.</p>
       )}
-      {pages > 1 ? (
-        <nav aria-label="Ranking pages" className="flex items-center gap-4 font-mono text-sm">
-          {page > 1 ? (
-            <Button asChild size="sm" variant="outline">
-              <Link href={rankingHref(scoreMode, page - 1)}>Previous</Link>
-            </Button>
-          ) : null}
-          <span>
-            Page {page} of {pages}
-          </span>
-          {page < pages ? (
-            <Button asChild size="sm" variant="outline">
-              <Link href={rankingHref(scoreMode, page + 1)}>Next</Link>
-            </Button>
-          ) : null}
-        </nav>
-      ) : null}
+      <PageNav
+        label="Ranking pages"
+        page={page}
+        pages={pages}
+        hrefFor={(next) => rankingHref(scoreMode, next)}
+      />
     </section>
   );
 }

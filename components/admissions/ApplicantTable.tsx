@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { WarningIcon } from "@phosphor-icons/react/dist/ssr";
 
+import { DrawerRow } from "@/components/staff/RowDrawer";
 import { REVIEW_ROUTES } from "@/lib/constants/review";
 import { cn } from "@/lib/utils";
 import type { RankedApplicant, ScoreMode } from "@/types/admissions";
 
-import { ApplicantRow } from "./ApplicantRow";
+import { ApplicantPanel } from "./ApplicantPanel";
 
 const CELL = "px-3 py-3";
 const NUMBER = `${CELL} text-right tabular-nums`;
@@ -19,7 +20,7 @@ type ApplicantTableProps<T extends RankedApplicant> = {
   action?: (applicant: T) => React.ReactNode;
 };
 
-/** Applicants by rank, inside an `ApplicantDrawer`. The score they're ranked by is bold. */
+/** Applicants by rank, inside a `RowDrawer`. The score they're ranked by is bold. */
 export function ApplicantTable<T extends RankedApplicant>({
   label,
   applicants,
@@ -53,7 +54,11 @@ export function ApplicantTable<T extends RankedApplicant>({
           {applicants.map((applicant) => {
             const text = note?.(applicant);
             return (
-              <ApplicantRow key={applicant.applicationId} applicant={applicant}>
+              <DrawerRow
+                key={applicant.applicationId}
+                id={applicant.applicationId}
+                panel={<ApplicantPanel applicant={applicant} />}
+              >
                 <td className={NUMBER}>{applicant.rank}</td>
                 <td className={cn(CELL, "min-w-40")}>
                   <button
@@ -75,7 +80,7 @@ export function ApplicantTable<T extends RankedApplicant>({
                 {action ? (
                   <td className={cn(CELL, "text-right")}>{action(applicant)}</td>
                 ) : null}
-              </ApplicantRow>
+              </DrawerRow>
             );
           })}
         </tbody>

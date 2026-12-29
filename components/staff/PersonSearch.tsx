@@ -7,6 +7,7 @@ type PersonSearchProps = {
   action: string;
   query: string;
   label?: string;
+  placeholder?: string;
   params?: Record<string, string>;
 };
 
@@ -15,6 +16,7 @@ export function PersonSearch({
   action,
   query,
   label = "Search people",
+  placeholder = "Name or email",
   params = {},
 }: PersonSearchProps) {
   return (
@@ -26,7 +28,7 @@ export function PersonSearch({
         type="search"
         name="q"
         defaultValue={query}
-        placeholder="Name or email"
+        placeholder={placeholder}
         aria-label={label}
         className="bg-card"
       />

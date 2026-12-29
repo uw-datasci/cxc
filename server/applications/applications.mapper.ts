@@ -2,12 +2,20 @@ import {
   HACKATHON_EXPERIENCE,
   SKILLS,
   type Application,
+  type ApplicationListItem,
+  type ApplicationStatus,
   type HackathonExperience,
+  type ProfileStep,
   type Skill,
 } from "@/types/application";
+import type { PersonName } from "@/types/people";
 import type { ReviewableApplication } from "@/types/review";
 
-import type { ApplicationRecord, ReviewableRecord } from "./applications.types";
+import type {
+  ApplicationListRecord,
+  ApplicationRecord,
+  ReviewableRecord,
+} from "./applications.types";
 
 /**
  * Nests a flat record into the API shape. Fields are picked explicitly so extra columns
@@ -16,7 +24,7 @@ import type { ApplicationRecord, ReviewableRecord } from "./applications.types";
 export function toApplication(record: ApplicationRecord): Application {
   return {
     id: record.id,
-    status: record.status === "submitted" ? "submitted" : "draft",
+    status: toStatus(record.status),
     profile: {
       firstName: record.firstName,
       lastName: record.lastName,
@@ -60,6 +68,31 @@ export function toApplication(record: ApplicationRecord): Application {
   };
 }
 
+/** Uses the account's name until the applicant has given one. */
+export function toListItem(
+  record: ApplicationListRecord,
+  account: PersonName | undefined
+): ApplicationListItem {
+  return {
+    id: record.id,
+    name: fullName(record) || account?.name || null,
+    email: account?.email ?? null,
+    status: toStatus(record.status),
+    university: record.university,
+    program: record.program,
+    submittedAt: record.submittedAt ? new Date(record.submittedAt).toISOString() : null,
+    updatedAt: new Date(record.updatedAt).toISOString(),
+  };
+}
+
+/** First and last name, or `""` when neither is filled in. */
+export function fullName({
+  firstName,
+  lastName,
+}: Pick<ProfileStep, "firstName" | "lastName">): string {
+  return [firstName, lastName].filter(Boolean).join(" ");
+}
+
 /** The blinded shape for reviewers. Leaves out the owner and the resume's storage key. */
 export function toReviewable(record: ReviewableRecord): ReviewableApplication {
   return {
@@ -79,6 +112,10 @@ export function toReviewable(record: ReviewableRecord): ReviewableApplication {
       cxcName: record.cxcName,
     },
   };
+}
+
+function toStatus(status: string): ApplicationStatus {
+  return status === "submitted" ? "submitted" : "draft";
 }
 
 function isSkill(value: string): value is Skill {

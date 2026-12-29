@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 
+import { RowDrawer } from "@/components/staff/RowDrawer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OVERRIDE_LABELS } from "@/lib/constants/admissions";
 import type { OfferRoundDetail, RoundApplicant } from "@/types/admissions";
 
-import { ApplicantDrawer } from "./ApplicantDrawer";
 import { ApplicantTable } from "./ApplicantTable";
 import { OverrideDialog } from "./OverrideDialog";
 
@@ -48,7 +48,7 @@ export function RoundApplicants({
         onChange={(event) => setQuery(event.target.value)}
         className="max-w-sm bg-card"
       />
-      <ApplicantDrawer>
+      <RowDrawer>
         <section className="flex flex-col gap-4">
           <h3 className="text-header-tiny font-bold uppercase">
             In this round ({picked.length})
@@ -80,7 +80,7 @@ export function RoundApplicants({
             </Button>
           ) : null}
         </section>
-      </ApplicantDrawer>
+      </RowDrawer>
     </div>
   );
 }

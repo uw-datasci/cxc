@@ -2,17 +2,22 @@ import "server-only";
 
 import { clientConfig } from "@/config/client";
 import { canApply } from "@/lib/auth/roles";
+import { MAX_SHORT_LENGTH } from "@/lib/constants/application-form";
 import { isPast } from "@/lib/utils/date";
+import { isUuid } from "@/lib/utils/validation";
+import { peopleService } from "@/server/people/people.service";
 import { ResumeService } from "@/server/resumes/resumes.service";
 import {
   REQUIRED_AGREEMENTS,
   type Application,
+  type ApplicationFilter,
+  type ApplicationList,
   type ApplicationStep,
   type QuestionsStep,
 } from "@/types/application";
 import type { ReviewableApplication } from "@/types/review";
 
-import { toApplication, toReviewable } from "./applications.mapper";
+import { fullName, toApplication, toListItem, toReviewable } from "./applications.mapper";
 import { ApplicationsRepository } from "./applications.repository";
 import type {
   Applicant,
@@ -25,6 +30,8 @@ import type {
   SubmitResult,
 } from "./applications.types";
 import { missingRequiredFields, parseAgreements, parseStep } from "./applications.validation";
+
+const LIST_PAGE_SIZE = 100;
 
 /** How each step's parsed payload is written; keeps `saveStep` free of per-step branches. */
 const WRITERS: {
@@ -191,9 +198,55 @@ class ApplicationService {
     return new Map(
       rows.map(({ id, firstName, lastName, ...row }) => [
         id,
-        { ...row, name: [firstName, lastName].filter(Boolean).join(" ") },
+        { ...row, name: fullName({ firstName, lastName }) },
       ])
     );
+  }
+
+  /**
+   * Everyone's applications, newest first, a page at a time. Superadmins only, which the page
+   * enforces: the database also lets organizers read these rows, for admissions.
+   */
+  async listAll(
+    userId: string,
+    { filter, search, page }: { filter: ApplicationFilter; search: string; page: number }
+  ): Promise<ApplicationList> {
+    const { rows, counts } = await new ApplicationsRepository(userId).findPage({
+      status: filter === "all" ? null : filter,
+      search: search.slice(0, MAX_SHORT_LENGTH),
+      limit: LIST_PAGE_SIZE,
+      offset: (page - 1) * LIST_PAGE_SIZE,
+    });
+    const accounts = await peopleService.namesFor(
+      userId,
+      rows.map((row) => row.userId)
+    );
+    return {
+      applications: rows.map((row) => toListItem(row, accounts.get(row.userId))),
+      counts: {
+        submitted: counts.submitted,
+        draft: counts.draft,
+        all: counts.submitted + counts.draft,
+      },
+      total: counts.total,
+      page,
+      pages: Math.max(1, Math.ceil(counts.total / LIST_PAGE_SIZE)),
+    };
+  }
+
+  /** One application in full, drafts included. Superadmins only, which the route enforces. */
+  async getById(userId: string, id: string): Promise<Application | null> {
+    if (!isUuid(id)) return null;
+    const row = await new ApplicationsRepository(userId).findById(id);
+    return row && toApplication(row);
+  }
+
+  /** A short-lived link to that application's resume, or `null` if there isn't one to open. */
+  async getResumeUrl(userId: string, id: string): Promise<string | null> {
+    if (!isUuid(id)) return null;
+    const row = await new ApplicationsRepository(userId).findById(id);
+    if (!row?.resumeKey) return null;
+    return new ResumeService(row.userId).getReadUrl(row.resumeKey);
   }
 
   /** Organizer: a submitted application's written answers, whoever reviewed it. */

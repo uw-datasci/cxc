@@ -1,6 +1,7 @@
 import type {
   Application,
   ApplicationAgreements,
+  ApplicationStatus,
   PersonalStep,
   ProfileStep,
   QuestionsStep,
@@ -88,5 +89,27 @@ export type ApplicantNameRecord = Pick<ProfileStep, "firstName" | "lastName"> & 
 export type ApplicantName = Pick<ApplicantNameRecord, "userId" | "university"> & {
   name: string;
 };
+
+export type ApplicationListRecord = Pick<
+  ApplicationRecord,
+  | "id"
+  | "userId"
+  | "status"
+  | "firstName"
+  | "lastName"
+  | "university"
+  | "program"
+  | "submittedAt"
+  | "updatedAt"
+>;
+
+export type ApplicationListQuery = {
+  status: ApplicationStatus | null;
+  search: string;
+  limit: number;
+  offset: number;
+};
+
+export type ApplicationListCounts = { submitted: number; draft: number; total: number };
 
 export type Applicant = { userId: string; role: Role };

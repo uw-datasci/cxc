@@ -475,6 +475,10 @@ application, hold length, flags) is `config/review-rubric.ts`; take the numbers 
 - **Writes go through the `review_*` SQL functions.** `app_public` can't write `review`,
   `review_assignment`, `review_edit`, or `review_recusal`. `review_queue()` holds the
   counting rule (how many reviews an application has and needs); reuse it.
+- **Reading everyone's applications is for superadmins** (`/admin/applications/all`): names,
+  answers, resumes and drafts, but never scores. `ApplicationService.listAll`, `getById` and
+  `getResumeUrl` rely on the page and routes for that gate, because RLS also lets organizers read
+  applications for admissions. Never call them for a lower role.
 - **Claiming is a POST, never a page render.** `/admin/review` only shows the application the
   reviewer already holds.
 - **Concerns:** an application is blocked while a Concern is newer than its

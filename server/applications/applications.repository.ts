@@ -5,6 +5,9 @@ import type { ApplicationAgreements, ProfileStep, QuestionsStep } from "@/types/
 
 import type {
   ApplicantNameRecord,
+  ApplicationListCounts,
+  ApplicationListQuery,
+  ApplicationListRecord,
   ApplicationRecord,
   PersonalStepInput,
   ResumeUpdateRecord,
@@ -49,6 +52,14 @@ const COLUMNS = (txn: Txn) => txn`
   application.submitted_at            as "submittedAt",
   application.created_at              as "createdAt",
   application.updated_at              as "updatedAt"`;
+
+/** Rows with this status (any when null) whose name, university or program contains `search`. */
+const MATCHES = (txn: Txn, { status, search }: ApplicationListQuery) => txn`
+  (${status}::text is null or status = ${status}::text)
+  and position(
+    lower(${search}::text)
+    in lower(concat_ws(' ', first_name, last_name, preferred_name, university, program))
+  ) > 0`;
 
 /**
  * Data access for the applications domain. Internal to this folder — the app layer goes
@@ -214,6 +225,46 @@ export class ApplicationsRepository extends BaseRepository {
           university
         from application
         where id = any (${ids}::uuid[])`
+    );
+  }
+
+  /** Organizer: applications of any status, newest first, with how many there are. */
+  async findPage(
+    query: ApplicationListQuery
+  ): Promise<{ rows: ApplicationListRecord[]; counts: ApplicationListCounts }> {
+    const [rows, counts] = await this.transaction((txn) => [
+      txn`
+        select
+          id,
+          user_id      as "userId",
+          status,
+          first_name   as "firstName",
+          last_name    as "lastName",
+          university,
+          program,
+          submitted_at as "submittedAt",
+          updated_at   as "updatedAt"
+        from application
+        where ${MATCHES(txn, query)}
+        order by coalesce(submitted_at, updated_at) desc, id
+        limit ${query.limit}::int offset ${query.offset}::int`,
+      txn`
+        select
+          count(*) filter (where status = 'submitted')::int as "submitted",
+          count(*) filter (where status = 'draft')::int     as "draft",
+          count(*) filter (where ${MATCHES(txn, query)})::int as "total"
+        from application`,
+    ]);
+    return {
+      rows: rows as unknown as ApplicationListRecord[],
+      counts: counts[0] as unknown as ApplicationListCounts,
+    };
+  }
+
+  /** Organizer: one application, whoever sent it. RLS hides other people's rows. */
+  async findById(id: string): Promise<ApplicationRecord | null> {
+    return this.queryOne<ApplicationRecord>(
+      (txn) => txn`select ${COLUMNS(txn)} from application where id = ${id}::uuid`
     );
   }
 

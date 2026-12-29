@@ -28,6 +28,8 @@ const ACCESS: Record<string, Role[]> = {
   "DELETE admissions/rounds/[roundId]": SUPERADMINS,
   "PUT admissions/rounds/[roundId]/overrides/[applicationId]": SUPERADMINS,
   "DELETE admissions/rounds/[roundId]/overrides/[applicationId]": SUPERADMINS,
+  "GET applications/[applicationId]": SUPERADMINS,
+  "GET applications/[applicationId]/resume": SUPERADMINS,
   "PUT review/[applicationId]/draft": REVIEWERS,
   "POST review/[applicationId]/recuse": REVIEWERS,
   "GET review/[applicationId]/resume": REVIEWERS,

@@ -110,6 +110,28 @@ export function isValidPhone(phone: string): boolean {
 
 export type ApplicationStatus = "draft" | "submitted";
 
+export const APPLICATION_FILTERS = ["submitted", "draft", "all"] as const;
+export type ApplicationFilter = (typeof APPLICATION_FILTERS)[number];
+
+export interface ApplicationListItem {
+  id: string;
+  name: string | null;
+  email: string | null;
+  status: ApplicationStatus;
+  university: string | null;
+  program: string | null;
+  submittedAt: string | null;
+  updatedAt: string;
+}
+
+export interface ApplicationList {
+  applications: ApplicationListItem[];
+  counts: Record<ApplicationFilter, number>;
+  total: number;
+  page: number;
+  pages: number;
+}
+
 export interface ProfileStep {
   firstName: string | null;
   lastName: string | null;

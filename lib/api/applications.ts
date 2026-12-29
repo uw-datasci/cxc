@@ -36,6 +36,19 @@ export async function fetchMyApplication(): Promise<Application | null> {
   return parse(response);
 }
 
+/** Superadmin: anyone's application. */
+export async function fetchApplication(applicationId: string): Promise<Application> {
+  return parse(await fetch(`/api/admin/applications/${applicationId}`));
+}
+
+/** Superadmin: a link to an applicant's resume that works for a minute. */
+export async function fetchApplicationResumeUrl(applicationId: string): Promise<string> {
+  const { url } = await parse<{ url: string }>(
+    await fetch(`/api/admin/applications/${applicationId}/resume`)
+  );
+  return url;
+}
+
 /**
  * Saves one step of the draft. Send every field of the step; omitted fields are cleared.
  * Pass `keepalive` for a save that must outlive the page (e.g. on `pagehide`).
