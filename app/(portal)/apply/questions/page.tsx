@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 
 import { ApplicationQuestionsForm } from "@/components/portal/ApplicationQuestionsForm";
 import { NotOpenScreen } from "@/components/portal/NotOpenScreen";
-import { clientConfig } from "@/config/client";
-import { isPast } from "@/lib/utils/date";
 import { requireUser } from "@/lib/auth/guard";
 import {
   APPLICATION_ROUTES,
@@ -20,10 +18,12 @@ export default async function ApplicationQuestionsPage({
   searchParams,
 }: PageProps<"/apply/questions">) {
   const auth = await requireUser();
-  if (!isPast(clientConfig.launchAt)) return <NotOpenScreen />;
+  const phase = applicationService.getPhase();
+  if (phase === "not_open") return <NotOpenScreen phase={phase} />;
 
   const application = await applicationService.getMine(auth.userId);
   if (application?.status === "submitted") redirect(APPLICATION_ROUTES.submitted);
+  if (phase === "closed") return <NotOpenScreen phase={phase} />;
 
   const returnToReview = (await searchParams)[FROM_REVIEW_PARAM] === FROM_REVIEW_VALUE;
 

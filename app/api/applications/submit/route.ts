@@ -1,7 +1,11 @@
 import { RaftResponse } from "@uw-datasci/raft";
 
 import { withAuth } from "@/lib/auth/guard";
-import { APPLICATIONS_NOT_OPEN_COPY, STAFF_APPLY_COPY } from "@/lib/constants/application-form";
+import {
+  APPLICATIONS_CLOSED_COPY,
+  APPLICATIONS_NOT_OPEN_COPY,
+  STAFF_APPLY_COPY,
+} from "@/lib/constants/application-form";
 import { applicationService } from "@/server/applications/applications.service";
 
 /**
@@ -21,6 +25,8 @@ export const POST = withAuth(async (request, _context, auth) => {
       return RaftResponse.forbidden(STAFF_APPLY_COPY.apiMessage);
     case "not_open":
       return RaftResponse.forbidden(APPLICATIONS_NOT_OPEN_COPY.apiMessage);
+    case "closed":
+      return RaftResponse.forbidden(APPLICATIONS_CLOSED_COPY.apiMessage);
     case "not_started":
       return RaftResponse.notFound("No application yet");
     case "already_submitted":

@@ -1,9 +1,7 @@
 import "server-only";
 
-import { clientConfig } from "@/config/client";
 import { canApply } from "@/lib/auth/roles";
 import { MAX_SHORT_LENGTH } from "@/lib/constants/application-form";
-import { isPast } from "@/lib/utils/date";
 import { isUuid } from "@/lib/utils/validation";
 import { peopleService } from "@/server/people/people.service";
 import { ResumeService } from "@/server/resumes/resumes.service";
@@ -12,13 +10,16 @@ import {
   type Application,
   type ApplicationFilter,
   type ApplicationList,
+  type ApplicationPhase,
   type ApplicationStep,
+  type DeadlineNotice,
   type QuestionsStep,
 } from "@/types/application";
 import type { ReviewableApplication } from "@/types/review";
 
 import { fullName, toApplication, toListItem, toReviewable } from "./applications.mapper";
 import { ApplicationsRepository } from "./applications.repository";
+import { applicationPhase, deadlineNotice } from "./applications.rules";
 import type {
   Applicant,
   ApplicantName,
@@ -52,9 +53,20 @@ const WRITERS: {
  * repository bound to that user is created per call. Use the shared
  * {@link applicationService} instance rather than constructing one per request.
  *
- * Every write is refused with `not_open` until `clientConfig.launchAt`.
+ * Every write is refused with `not_open` until `clientConfig.launchAt`, and with `closed` once
+ * the final deadline (`serverConfig.applicationsExtendedTo`) has passed.
  */
 class ApplicationService {
+  /** Where applications are between launch and closing. Call it per request. */
+  getPhase(): ApplicationPhase {
+    return applicationPhase();
+  }
+
+  /** The deadline to show applicants right now, or `null` before launch. */
+  getDeadlineNotice(): DeadlineNotice | null {
+    return deadlineNotice();
+  }
+
   /** The user's application, or `null` if they have not started one. */
   async getMine(userId: string): Promise<Application | null> {
     const row = await new ApplicationsRepository(userId).findMine();
@@ -76,7 +88,8 @@ class ApplicationService {
     input: unknown
   ): Promise<SaveStepResult> {
     if (!canApply(role)) return { ok: false, reason: "staff" };
-    if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
+    const refusal = this.writeRefusal();
+    if (refusal) return { ok: false, reason: refusal };
     const repository = new ApplicationsRepository(userId);
 
     const existing = await repository.findMine();
@@ -91,7 +104,8 @@ class ApplicationService {
    */
   async submit({ userId, role }: Applicant, input: unknown): Promise<SubmitResult> {
     if (!canApply(role)) return { ok: false, reason: "staff" };
-    if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
+    const refusal = this.writeRefusal();
+    if (refusal) return { ok: false, reason: refusal };
     const agreements = parseAgreements(input);
     if (!agreements.ok) {
       return { ok: false, reason: "invalid_input", message: agreements.message };
@@ -120,7 +134,8 @@ class ApplicationService {
     input: unknown
   ): Promise<CreateResumeUploadResult> {
     if (!canApply(role)) return { ok: false, reason: "staff" };
-    if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
+    const refusal = this.writeRefusal();
+    if (refusal) return { ok: false, reason: refusal };
     const existing = await new ApplicationsRepository(userId).findMine();
     if (existing?.status === "submitted") return { ok: false, reason: "already_submitted" };
 
@@ -135,7 +150,8 @@ class ApplicationService {
    */
   async attachResume({ userId, role }: Applicant, input: unknown): Promise<AttachResumeResult> {
     if (!canApply(role)) return { ok: false, reason: "staff" };
-    if (!isPast(clientConfig.launchAt)) return { ok: false, reason: "not_open" };
+    const refusal = this.writeRefusal();
+    if (refusal) return { ok: false, reason: refusal };
     const resumes = new ResumeService(userId);
     const parsed = resumes.parseKey(input);
     if (!parsed.ok) return { ok: false, reason: "invalid_input", message: parsed.message };
@@ -252,6 +268,11 @@ class ApplicationService {
   /** Organizer: a submitted application's written answers, whoever reviewed it. */
   async getAnswers(userId: string, id: string): Promise<QuestionsStep | null> {
     return new ApplicationsRepository(userId).findAnswers(id);
+  }
+
+  private writeRefusal(): "not_open" | "closed" | null {
+    const phase = this.getPhase();
+    return phase === "not_open" || phase === "closed" ? phase : null;
   }
 
   private async write<S extends ApplicationStep>(

@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { DeadlineLabel } from "@/components/portal/DeadlineLabel";
 import { PortalArtwork } from "@/components/portal/PortalArtwork";
 import { PortalBrand } from "@/components/portal/PortalBrand";
 import { cn } from "@/lib/utils";
@@ -7,6 +8,7 @@ import { cn } from "@/lib/utils";
 type PortalSidePanelProps = {
   wordmark?: boolean;
   homeLink?: boolean;
+  deadline?: boolean;
   className?: string;
 };
 
@@ -16,12 +18,13 @@ type PortalSidePanelProps = {
  * panel's small wordmark with `wordmark={false}`. With `homeLink`, the corner shows the
  * {@link PortalBrand} lockup, whose CxC wordmark links home, in place of the lone DSC logo.
  *
- * Everything but that link is decorative, so `aria-hidden` sits on the pieces rather than
+ * Everything but that link and the deadline is decorative, so `aria-hidden` sits on the pieces rather than
  * on the whole panel (a link inside an `aria-hidden` subtree is unreachable for screen readers).
  */
 export function PortalSidePanel({
   wordmark = true,
   homeLink = false,
+  deadline = true,
   className,
 }: PortalSidePanelProps) {
   return (
@@ -50,6 +53,7 @@ export function PortalSidePanel({
       )}
 
       <PortalArtwork />
+      {deadline && <DeadlineLabel className="absolute top-27 left-6.25 py-1 pr-3" />}
     </aside>
   );
 }

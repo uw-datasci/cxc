@@ -19,8 +19,15 @@ import {
   CORNER_RETICLE,
 } from "lib/constants/hero";
 import { MetaLine, HeroRule } from "./HeroDecor";
+import { HeroDeadline } from "./HeroDeadline";
+import type { DeadlineNotice } from "@/types/application";
 
-export function Hero() {
+type HeroProps = {
+  deadline: DeadlineNotice | null;
+  closed: boolean;
+};
+
+export function Hero({ deadline, closed }: Readonly<HeroProps>) {
   return (
     <section
       aria-labelledby="hero-title"
@@ -108,11 +115,16 @@ export function Hero() {
       <div className="flex flex-col px-4 lg:absolute lg:bottom-1/12 lg:left-[1.2%] lg:z-10 lg:w-[calc(var(--stage-w)*0.44)] lg:px-0">
         <HeroRule className="mb-8 ml-50 hidden w-[47%] lg:flex" />
 
-        <div className="mb-6 flex items-center gap-3 lg:mb-8">
-          <PlayIcon aria-hidden weight="fill" className="size-4 text-primary" />
-          <Button asChild size="lg" className="px-10 py-6 text-lg font-normal uppercase">
-            <Link href={APPLICATION_ROUTES.welcome}>Apply now</Link>
-          </Button>
+        <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-4 lg:mb-8 xl:w-max">
+          <div className="flex items-center gap-3">
+            <PlayIcon aria-hidden weight="fill" className="size-4 text-primary" />
+            <Button asChild size="lg" className="px-10 py-6 text-lg font-normal uppercase">
+              <Link href={APPLICATION_ROUTES.welcome}>
+                {closed ? "My application" : "Apply now"}
+              </Link>
+            </Button>
+          </div>
+          {deadline && <HeroDeadline notice={deadline} />}
         </div>
 
         <Image

@@ -205,6 +205,14 @@ export const APPLICATIONS_NOT_OPEN_COPY = {
   apiMessage: `Applications open ${formatLongDate(clientConfig.launchAt)}.`,
 } as const;
 
+/** Shown on the application steps, and returned by the API, once applications have closed. */
+export const APPLICATIONS_CLOSED_COPY = {
+  title: "Applications are closed",
+  body: "The deadline has passed, so applications can’t be started or submitted anymore. Thank you for your interest in CxC!",
+  cta: "Back to home",
+  apiMessage: "Applications are closed.",
+} as const;
+
 /** Shown to staff (volunteer and up) who wander into the application. */
 export const STAFF_APPLY_COPY = {
   title: "Nice try!",

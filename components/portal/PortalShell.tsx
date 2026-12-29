@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+import { DeadlineLabel } from "@/components/portal/DeadlineLabel";
 import { PortalBrand } from "@/components/portal/PortalBrand";
 import { PortalSidePanel } from "@/components/portal/PortalSidePanel";
 import { cn } from "@/lib/utils";
@@ -20,21 +21,31 @@ import { cn } from "@/lib/utils";
  *
  * Pass `homeLink` to put the CxC | DSC lockup ({@link PortalBrand}) in the top-left
  * corner, with the CxC wordmark linking back to the home page.
+ *
+ * The application deadline shows in the side panel, or under the mobile header, wherever a
+ * {@link DeadlineProvider} supplies one. Pass `deadline={false}` where it no longer matters.
  */
 export function PortalShell({
   children,
   wordmark = true,
   homeLink = false,
+  deadline = true,
   className,
 }: {
   children: ReactNode;
   wordmark?: boolean;
   homeLink?: boolean;
+  deadline?: boolean;
   className?: string;
 }) {
   return (
     <div className="min-h-dvh bg-card text-foreground lg:flex">
-      <PortalSidePanel wordmark={wordmark} homeLink={homeLink} className="hidden lg:block" />
+      <PortalSidePanel
+        wordmark={wordmark}
+        homeLink={homeLink}
+        deadline={deadline}
+        className="hidden lg:block"
+      />
       <div
         className={cn(
           "flex min-h-dvh min-w-0 flex-1 flex-col lg:border-l lg:border-border",
@@ -42,6 +53,9 @@ export function PortalShell({
         )}
       >
         <PortalMobileHeader wordmark={wordmark} homeLink={homeLink} className="lg:hidden" />
+        {deadline && (
+          <DeadlineLabel className="mt-6 border-y border-border px-6.25 py-3 lg:hidden" />
+        )}
         {children}
       </div>
     </div>

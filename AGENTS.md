@@ -103,10 +103,12 @@ It walks through adding a domain end to end. The `users` domain (`server/users/`
     (`pnpm migrate:create <name>`). New tables default to full DML for `app_public`.
 12. **Privileged writes** use a `SECURITY DEFINER` function (model: `grant_user_role()`),
     never `adminSql`.
-13. **Application launch:** applications open at `clientConfig.launchAt` (`config/client.ts`);
-    check it with `isPast()` (`lib/utils/date.ts`) per request. `ApplicationService` refuses writes before
-    then (`not_open`, a 403), and the apply step pages show `NotOpenScreen`. Sign-up and
-    sign-in are always open (guide §4.1).
+13. **Application dates:** applications open at `clientConfig.launchAt` (`config/client.ts`) and close at
+    `serverConfig.applicationsExtendedTo` (`config/server.ts`); `applicationsDueAt` is only the date shown first.
+    Ask `applicationService.getPhase()` per request, never at module scope. `ApplicationService` refuses writes
+    outside that window (`not_open` / `closed`, a 403), and the apply step pages show `NotOpenScreen`. Never put the
+    extended date or its wording in client code: the UI gets `getDeadlineNotice()`. Sign-up and sign-in are
+    always open (guide §4.1).
 14. **Application review:** `ReviewService` (`server/review/`) returns only the blinded `ReviewView`;
     never add identifying fields to it. The rubric lives in `config/review-rubric.ts`, and review
     writes go through the `review_*` SQL functions (guide §4.3). The `reviewer` role only reviews:

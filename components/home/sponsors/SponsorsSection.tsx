@@ -11,13 +11,13 @@ export function SponsorsSection() {
       <SectionBar number="03" title="Our sponsors" className="relative" />
       {/* On desktop the width follows the screen's height, so all the tiers fit one screen.
           The caps keep the cards clear of the vertical hairline. */}
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pt-14 sm:px-10 lg:w-[min(84%,67rem,max(145svh-23.5rem,40rem))] lg:gap-[clamp(1rem,3.5svh,4.5rem)] lg:px-0 lg:pt-[clamp(1rem,3svh,3.5rem)]">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pt-14 sm:px-10 lg:w-[min(84%,67rem,max(145svh-28rem,40rem))] lg:gap-[clamp(0.75rem,2.4svh,4.5rem)] lg:px-0 lg:pt-[clamp(0.75rem,2.4svh,3.5rem)]">
         {SPONSOR_TIERS.map((tier) => (
           <TierBlock key={tier.id} tier={tier} />
         ))}
       </div>
 
-      <p className="relative mx-auto mt-16 max-w-7xl px-6 text-center font-mono text-xs uppercase sm:px-10 sm:text-xl lg:mt-[clamp(1rem,3svh,4rem)] lg:text-[clamp(0.875rem,2.2svh,1.25rem)]">
+      <p className="relative mx-auto mt-16 max-w-7xl px-6 text-center font-mono text-xs uppercase sm:px-10 sm:text-xl lg:mt-[clamp(0.75rem,2.4svh,4rem)] lg:text-[clamp(0.875rem,2.2svh,1.25rem)]">
         Want to become a sponsor?{" "}
         <a
           href="mailto:outreach@uwdatascience.ca"
@@ -36,9 +36,9 @@ interface TierBlockProps {
 
 function TierBlock({ tier }: Readonly<TierBlockProps>) {
   return (
-    <div className="flex flex-col items-center gap-4 lg:gap-[clamp(0.5rem,1.4svh,1rem)]">
+    <div className="flex flex-col items-center gap-4 lg:gap-[clamp(0.25rem,0.8svh,1rem)]">
       <h3
-        className="bg-clip-text text-center font-mono text-base font-bold text-transparent uppercase sm:text-2xl md:text-3xl lg:text-[clamp(1rem,2.6svh,1.875rem)]"
+        className="bg-clip-text text-center font-mono text-base font-bold text-transparent uppercase sm:text-2xl md:text-3xl lg:text-[clamp(1rem,2.3svh,1.875rem)]"
         style={{ backgroundImage: tier.gradient }}
       >
         {tier.label}
@@ -85,16 +85,25 @@ function SponsorTile({ sponsor, className }: Readonly<SponsorTileProps>) {
         className="absolute right-0 bottom-0 h-1/4 w-1/5 border-r-2 border-b-2 border-primary group-hover:border-dark-blue"
       />
       <div className="absolute inset-1.5 bg-card sm:inset-2.5">
-        <div className="absolute inset-[12%]">
-          <GreyscaleImage
-            colourOnMobile
-            src={sponsor.logo}
-            alt={`${sponsor.name} (opens in a new tab)`}
-            fill
-            sizes="(min-width: 1024px) 40vw, 90vw"
-            className="object-contain"
-          />
-        </div>
+        {sponsor.logo ? (
+          <div className="absolute inset-[12%]">
+            <GreyscaleImage
+              colourOnMobile
+              src={sponsor.logo}
+              alt={`${sponsor.name} (opens in a new tab)`}
+              fill
+              sizes="(min-width: 1024px) 40vw, 90vw"
+              className="object-contain"
+            />
+          </div>
+        ) : (
+          <div className="@container flex h-full items-center justify-center text-center">
+            <span className="font-mono text-[10cqw] leading-tight font-bold uppercase">
+              {sponsor.name}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </span>
+          </div>
+        )}
       </div>
     </a>
   );

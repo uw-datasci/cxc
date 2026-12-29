@@ -31,11 +31,12 @@ export type SaveStepResult =
   | { ok: false; reason: "invalid_input"; message: string }
   | { ok: false; reason: "already_submitted" }
   | { ok: false; reason: "not_open" }
+  | { ok: false; reason: "closed" }
   | { ok: false; reason: "staff" };
 
 export type SubmitResult =
   | { ok: true; application: Application }
-  | { ok: false; reason: "not_started" | "already_submitted" | "not_open" }
+  | { ok: false; reason: "not_started" | "already_submitted" | "not_open" | "closed" }
   | { ok: false; reason: "invalid_input"; message: string }
   | { ok: false; reason: "agreements_required" }
   | { ok: false; reason: "incomplete"; missing: string[] }
@@ -56,6 +57,7 @@ export type CreateResumeUploadResult =
   | { ok: false; reason: "invalid_input"; message: string }
   | { ok: false; reason: "already_submitted" }
   | { ok: false; reason: "not_open" }
+  | { ok: false; reason: "closed" }
   | { ok: false; reason: "staff" };
 
 export type AttachResumeResult =
@@ -63,6 +65,7 @@ export type AttachResumeResult =
   | { ok: false; reason: "invalid_input" | "invalid_file"; message: string }
   | { ok: false; reason: "already_submitted" }
   | { ok: false; reason: "not_open" }
+  | { ok: false; reason: "closed" }
   | { ok: false; reason: "staff" };
 
 export type ResumeUpdateRecord = ApplicationRecord & { previousResumeKey: string | null };

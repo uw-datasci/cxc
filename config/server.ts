@@ -17,7 +17,11 @@ function requireEnv(name: string): string {
   return raw;
 }
 
+// The application dates are plain constants, kept here rather than in `clientConfig` so a later
+// deadline never reaches the browser before it is announced.
 export const serverConfig = {
+  applicationsDueAt: "2027-01-08T23:59:59-05:00",
+  applicationsExtendedTo: "2027-01-10T23:59:59-05:00",
   adminDatabaseUrl: requireEnv("ADMIN_DATABASE_URL"),
   databaseUrl: requireEnv("DATABASE_URL"),
   neonAuthBaseUrl: requireEnv("NEON_AUTH_BASE_URL"),

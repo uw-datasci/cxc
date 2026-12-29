@@ -404,18 +404,30 @@ export async function fetchMyApplication(): Promise<Application | null> {
   `id, name, email, "createdAt"`). Reach them through a rank-checking `SECURITY DEFINER`
   function, like the `staff_*` functions in the staff-directory migration.
 
-### 4.1 Application launch
+### 4.1 Application launch and deadline
 
 `clientConfig.launchAt` in `config/client.ts` is a plain constant, not an env var: when
-applications open. Check it with `isPast(clientConfig.launchAt)` from `lib/utils/date.ts`, per request (never at module scope, or
-a static render freezes the build-time answer). The rest of the site, sign-up and sign-in
+applications open. The rest of the site, sign-up and sign-in
 included, is open the whole time.
 
-| Layer | Before `launchAt` |
-| --- | --- |
-| `ApplicationService` (primary) | Every write (`saveStep`, `submit`, resume upload and attach) returns `not_open`; the routes answer 403 |
-| `app/(portal)/apply/*` step pages | Render `NotOpenScreen` after `requireUser()` |
-| `app/page.tsx` | Shows the countdown instead of the hero |
+The deadline is two constants in `config/server.ts`: `applicationsDueAt`, the date applicants see
+first, and `applicationsExtendedTo`, which they see once the first has passed and which is the only
+cutoff enforced. Both stay out of `config/client.ts` and out of any constant a Client Component
+imports, because everything there reaches the browser and would give the extension away early.
+
+`server/applications/applications.rules.ts` turns those dates into a phase (`not_open`, `open`,
+`extended`, `closed`) and into the wording to show. Read them per request through
+`applicationService.getPhase()` and `applicationService.getDeadlineNotice()`, never at module scope,
+or a static render freezes the build-time answer.
+
+| Layer | `not_open` | `open` / `extended` | `closed` |
+| --- | --- | --- | --- |
+| `ApplicationService` (primary) | Every write (`saveStep`, `submit`, resume upload and attach) returns `not_open`; the routes answer 403 | Writes go through | Every write returns `closed`; the routes answer 403 |
+| `app/(portal)/apply/*` step pages | Render `NotOpenScreen` after `requireUser()` | The form | `NotOpenScreen`, or the confirmation for someone who submitted |
+| `app/page.tsx` | Shows the countdown instead of the hero | `HeroDeadline` beside "Apply now" | "Applications closed" |
+| `PortalShell` | No deadline | `DeadlineLabel`, through the layout's `DeadlineProvider` | "Applications closed" on the welcome and auth pages |
+
+`RefreshAt` refreshes pages left open when the shown deadline passes.
 
 The proxy matcher excludes
 `_next/`, `favicon.ico`, and `home/` (static landing-page assets); don't widen it to "any

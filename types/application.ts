@@ -110,6 +110,17 @@ export function isValidPhone(phone: string): boolean {
 
 export type ApplicationStatus = "draft" | "submitted";
 
+export type ApplicationPhase = "not_open" | "open" | "extended" | "closed";
+
+export type DeadlineNotice = {
+  label: string;
+  summary: string;
+  tag?: string;
+  date?: string;
+  previousDate?: string;
+  refreshAt?: string;
+};
+
 export const APPLICATION_FILTERS = ["submitted", "draft", "all"] as const;
 export type ApplicationFilter = (typeof APPLICATION_FILTERS)[number];
 

@@ -13,7 +13,7 @@ import { DASHBOARD_PATH } from "@/lib/constants/application-form";
  */
 export function SubmittedScreen() {
   return (
-    <PortalShell wordmark={false}>
+    <PortalShell wordmark={false} deadline={false}>
       <main className="flex flex-1 flex-col items-center px-6 pt-21.75 pb-14 lg:items-start lg:justify-end lg:px-11.25 lg:pt-24 lg:pb-11">
         <div className="flex w-full max-w-sm flex-col items-center text-center lg:max-w-181.5 lg:items-start lg:text-left">
           <Image

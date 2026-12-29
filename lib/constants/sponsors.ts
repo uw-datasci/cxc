@@ -1,7 +1,7 @@
 export interface Sponsor {
   name: string;
   href: string;
-  logo: string;
+  logo?: string;
 }
 
 export interface SponsorTier {
@@ -15,7 +15,7 @@ export interface SponsorTier {
 }
 
 /**
- * In-kind sponsors are in the silver tier. Where some logos came from:
+ * Where some logos came from:
  * - Équité: primary logo (EN, with tagline), cut from their supplied EPS. Their brand guide
  *   puts the full-colour version on light backgrounds.
  * - Sovereign: crest only, from their site header; swap for a full lockup if they send one.
@@ -59,7 +59,6 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
     id: "silver",
     label: "Silver sponsors",
     sponsors: [
-      { name: "Backboard.io", href: "https://backboard.io", logo: "/sponsors/backboard.svg" },
       { name: "Billennium", href: "https://billennium.com", logo: "/sponsors/billennium.svg" },
       { name: "DEG Services", href: "https://www.degservices.ca", logo: "/sponsors/deg.svg" },
       {
@@ -89,5 +88,17 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
     tile: "w-[47%] sm:w-[29.7%] md:w-[20%]",
     aspect: "aspect-8/3",
     gradient: "linear-gradient(90deg, #ddc1a1 0%, #b6763e 100%)",
+  },
+  {
+    id: "in-kind",
+    label: "In-kind sponsors",
+    sponsors: [
+      { name: "Backboard.io", href: "https://backboard.io", logo: "/sponsors/backboard.svg" },
+      { name: "AWAKE Chocolate", href: "https://awakechocolate.com" },
+    ],
+    row: "w-full",
+    tile: "w-[42%] sm:w-[26%] md:w-[18%]",
+    aspect: "aspect-8/3",
+    gradient: "linear-gradient(90deg, #c4a598 0%, #8a6152 100%)",
   },
 ];
