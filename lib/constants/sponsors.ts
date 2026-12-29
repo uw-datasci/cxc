@@ -20,6 +20,7 @@ export interface SponsorTier {
  *   puts the full-colour version on light backgrounds.
  * - Sovereign: crest only, from their site header; swap for a full lockup if they send one.
  * - AWAKE: wordmark from their site header; swap for an SVG if they send one.
+ * - Red Bull: from Wikipedia, with the "Energy Drink" line removed.
  * - CEIMIA: their site logo has a white wordmark for dark headers; recoloured to BLACK here.
  */
 export const SPONSOR_TIERS: readonly SponsorTier[] = [
@@ -99,6 +100,11 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
         name: "AWAKE Chocolate",
         href: "https://awakechocolate.com",
         logo: "/sponsors/awake.png",
+      },
+      {
+        name: "Red Bull",
+        href: "https://www.redbull.com/ca-en",
+        logo: "/sponsors/redbull.svg",
       },
     ],
     row: "w-full",
