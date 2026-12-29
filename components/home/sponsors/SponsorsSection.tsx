@@ -85,25 +85,16 @@ function SponsorTile({ sponsor, className }: Readonly<SponsorTileProps>) {
         className="absolute right-0 bottom-0 h-1/4 w-1/5 border-r-2 border-b-2 border-primary group-hover:border-dark-blue"
       />
       <div className="absolute inset-1.5 bg-card sm:inset-2.5">
-        {sponsor.logo ? (
-          <div className="absolute inset-[12%]">
-            <GreyscaleImage
-              colourOnMobile
-              src={sponsor.logo}
-              alt={`${sponsor.name} (opens in a new tab)`}
-              fill
-              sizes="(min-width: 1024px) 40vw, 90vw"
-              className="object-contain"
-            />
-          </div>
-        ) : (
-          <div className="@container flex h-full items-center justify-center text-center">
-            <span className="font-mono text-[10cqw] leading-tight font-bold uppercase">
-              {sponsor.name}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </span>
-          </div>
-        )}
+        <div className="absolute inset-[12%]">
+          <GreyscaleImage
+            colourOnMobile
+            src={sponsor.logo}
+            alt={`${sponsor.name} (opens in a new tab)`}
+            fill
+            sizes="(min-width: 1024px) 40vw, 90vw"
+            className="object-contain"
+          />
+        </div>
       </div>
     </a>
   );

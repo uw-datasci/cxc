@@ -1,7 +1,7 @@
 export interface Sponsor {
   name: string;
   href: string;
-  logo?: string;
+  logo: string;
 }
 
 export interface SponsorTier {
@@ -19,6 +19,7 @@ export interface SponsorTier {
  * - Équité: primary logo (EN, with tagline), cut from their supplied EPS. Their brand guide
  *   puts the full-colour version on light backgrounds.
  * - Sovereign: crest only, from their site header; swap for a full lockup if they send one.
+ * - AWAKE: wordmark from their site header; swap for an SVG if they send one.
  * - CEIMIA: their site logo has a white wordmark for dark headers; recoloured to BLACK here.
  */
 export const SPONSOR_TIERS: readonly SponsorTier[] = [
@@ -94,11 +95,15 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
     label: "In-kind sponsors",
     sponsors: [
       { name: "Backboard.io", href: "https://backboard.io", logo: "/sponsors/backboard.svg" },
-      { name: "AWAKE Chocolate", href: "https://awakechocolate.com" },
+      {
+        name: "AWAKE Chocolate",
+        href: "https://awakechocolate.com",
+        logo: "/sponsors/awake.png",
+      },
     ],
     row: "w-full",
     tile: "w-[42%] sm:w-[26%] md:w-[18%]",
     aspect: "aspect-8/3",
-    gradient: "linear-gradient(90deg, #c4a598 0%, #8a6152 100%)",
+    gradient: "linear-gradient(90deg, #c0a793 0%, #7d5c47 100%)",
   },
 ];
