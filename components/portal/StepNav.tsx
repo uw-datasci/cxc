@@ -14,6 +14,9 @@ type StepNavProps = {
   className?: string;
 };
 
+const CONTINUE_CLASS =
+  "h-14 w-51.25 min-w-0 shrink justify-end gap-0 pr-3 text-right text-lg leading-tight whitespace-normal sm:w-auto sm:min-w-51.25 sm:whitespace-nowrap";
+
 /**
  * Bottom bar with "Go back" and "Continue" (Figma "Frame 235"/"Frame 238"), 107px tall.
  * It is sticky, so it stays pinned to the bottom of the viewport on every step.
@@ -56,11 +59,11 @@ export function StepNav({
           <Button
             asChild
             variant="outline"
-            className="h-14 w-31.25 justify-start gap-0 border-2 border-primary bg-card pl-0 text-lg text-primary shadow-none hover:border-dark-blue hover:bg-card hover:text-dark-blue"
+            className="h-14 justify-start gap-0 border-2 border-primary bg-card pl-0 text-lg text-primary shadow-none hover:border-dark-blue hover:bg-card hover:text-dark-blue max-[360px]:px-2 min-[360px]:w-31.25"
           >
             <Link href={backHref}>
               <CaretLeftIcon aria-hidden className="size-7.5" />
-              Go back
+              <span className="max-[360px]:sr-only">Go back</span>
             </Link>
           </Button>
         ) : (
@@ -68,10 +71,7 @@ export function StepNav({
         )}
 
         {continueHref ? (
-          <Button
-            asChild
-            className="h-14 w-51.25 min-w-0 shrink justify-end gap-0 pr-3 text-lg"
-          >
+          <Button asChild className={CONTINUE_CLASS}>
             <Link href={continueHref}>{continueContent}</Link>
           </Button>
         ) : (
@@ -80,7 +80,7 @@ export function StepNav({
             form={formId}
             disabled={pending}
             aria-busy={pending || undefined}
-            className="h-14 w-51.25 min-w-0 shrink justify-end gap-0 pr-3 text-lg"
+            className={CONTINUE_CLASS}
           >
             {continueContent}
           </Button>
